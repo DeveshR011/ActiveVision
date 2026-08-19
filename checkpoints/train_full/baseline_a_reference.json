@@ -1,0 +1,9 @@
+{
+  "seed": 0,
+  "backbone": "smallcnn",
+  "accuracy": {
+    "bracket": 0.9886363636363636,
+    "panel": 0.9886363636363636,
+    "weave": 1.0
+  }
+}

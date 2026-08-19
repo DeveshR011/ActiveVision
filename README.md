@@ -5,6 +5,9 @@ decides where to look, whether to invoke restoration (classical, GAN, or
 diffusion), and when to stop — trading accuracy against compute — and flags its
 own predictions as unreliable when restoration changes the answer.
 
+**Resuming work?** Start with [RESUME.md](RESUME.md) — it restores the committed
+checkpoint in three commands and lists what to do next.
+
 Implements `ActiveVision_MVP_Plus_Spec.md`. Design and risk analysis:
 [docs/superpowers/specs/2026-08-19-activevision-step1-design.md](docs/superpowers/specs/2026-08-19-activevision-step1-design.md).
 

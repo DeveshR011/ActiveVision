@@ -1,0 +1,5130 @@
+{
+  "category": "weave",
+  "seed": 0,
+  "train": [
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\104.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\104_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\085.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\085_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\039.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\039_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\005.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\005_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\016.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\016_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\075.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\075_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\027.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\027_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\013.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\013_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\020.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\020_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\091.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\091_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\034.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\034_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\090.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\090_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\083.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\083_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\010.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\010_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\080.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\080_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\092.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\092_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\068.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\068_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\011.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\011_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\023.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\023_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\008.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\008_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\094.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\094_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\009.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\009_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\036.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\036_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\107.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\107_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\022.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\022_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\019.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\019_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\064.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\064_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\103.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\103_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\088.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\088_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\052.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\052_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\086.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\086_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\044.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\044_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\004.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\004_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\025.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\025_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\084.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\084_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\037.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\037_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\042.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\042_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\066.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\066_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\089.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\089_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\055.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\055_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\067.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\067_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\074.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\074_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\015.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\015_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\030.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\030_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\002.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\002_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\035.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\035_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\050.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\050_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\072.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\072_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\043.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\043_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\017.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\017_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\082.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\082_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\028.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\028_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\065.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\065_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\018.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\018_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\006.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\006_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\003.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\003_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\001.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\001_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\081.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\081_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\053.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\053_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\024.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\024_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\096.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\096_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\101.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\101_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\057.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\057_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\021.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\021_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\071.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\071_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\099.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\099_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\108.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\083.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\007.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\186.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\038.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\170.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\190.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\018.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\183.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\134.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\000.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\020.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\160.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\005.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\164.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\120.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\101.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\215.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\031.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\115.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\047.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\044.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\036.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\116.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\205.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\098.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\078.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\163.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\162.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\143.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\159.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\197.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\181.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\141.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\187.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\168.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\200.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\195.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\202.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\158.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\010.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\151.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\063.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\041.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\114.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\034.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\185.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\147.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\039.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\088.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\144.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\084.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\073.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\212.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\121.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\056.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\017.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\040.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\106.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\140.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\033.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\145.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\075.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\176.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\070.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\059.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\109.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\117.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\123.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\071.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\153.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\042.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\189.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\079.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\135.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\064.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\161.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\058.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\173.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\130.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\107.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\025.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\126.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\008.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\169.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\068.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\133.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\074.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\090.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\093.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\092.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\167.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\188.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\065.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\210.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\203.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\043.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\148.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\006.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\054.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\094.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\119.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\026.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\061.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\132.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\081.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\103.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\149.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\055.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\111.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\174.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\193.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\013.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\097.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\057.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\021.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\124.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\201.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\191.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\199.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\045.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\154.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\024.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\118.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\069.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\208.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\128.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\072.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\150.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\179.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\076.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\003.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\033.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\033_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\078.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\078_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\003.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\003_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\002.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\002_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\040.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\040_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\014.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\014_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\101.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\101_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\054.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\054_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\005.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\005_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\001.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\001_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\027.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\027_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\028.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\028_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\067.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\067_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\011.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\011_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\022.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\022_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\017.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\017_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\013.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\013_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\046.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\046_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\050.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\050_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\083.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\083_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\026.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\026_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\053.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\053_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\063.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\063_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\049.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\049_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\098.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\098_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\041.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\041_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\070.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\070_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\034.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\034_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\007.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\007_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\095.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\095_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\109.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\109_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\039.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\039_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\071.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\071_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\064.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\064_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\051.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\051_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\068.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\068_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\043.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\043_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\100.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\100_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\048.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\048_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\008.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\008_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\089.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\089_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\018.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\018_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\023.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\023_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\082.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\082_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\045.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\045_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\086.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\086_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\079.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\079_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\103.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\103_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\107.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\107_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\091.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\091_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\057.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\057_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\088.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\088_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\058.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\058_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\021.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\021_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\097.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\097_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\019.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\019_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\047.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\047_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\025.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\025_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\094.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\094_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\035.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\035_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\038.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\038_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\065.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\065_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\075.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\075_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\012.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\012_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\061.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\061_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\037.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\037_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00000.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00000_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00001.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00001_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00002.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00002_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00003.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00003_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00004.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00004_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00005.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00005_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00006.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00006_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00007.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00007_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00008.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00008_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00009.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00009_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00010.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00010_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00011.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00011_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00012.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00012_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00013.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00013_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00014.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00014_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00015.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00015_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00016.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00016_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00017.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00017_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00018.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00018_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00019.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00019_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00020.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00020_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00021.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00021_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00022.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00022_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00023.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00023_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00024.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00024_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00025.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00025_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00026.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00026_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00027.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00027_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00028.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00028_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00029.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00029_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00030.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00030_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00031.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00031_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00032.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00032_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00033.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00033_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00034.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00034_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00035.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00035_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00036.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00036_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00037.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00037_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00038.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00038_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00039.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00039_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00040.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00040_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00041.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00041_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00042.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00042_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00043.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00043_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00044.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00044_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00045.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00045_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00046.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00046_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00047.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00047_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00048.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00048_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00049.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00049_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00050.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00050_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00051.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00051_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00052.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00052_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00053.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00053_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00054.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00054_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00055.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00055_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00056.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00056_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00057.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00057_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00058.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00058_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00059.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00059_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00060.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00060_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00061.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00061_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00062.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00062_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00063.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00063_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00064.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00064_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00065.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00065_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00066.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00066_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00067.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00067_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00068.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00068_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00069.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00069_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00070.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00070_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00071.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00071_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00072.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00072_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00073.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00073_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00074.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00074_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00075.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00075_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00076.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00076_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00077.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00077_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00078.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00078_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00079.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00079_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00080.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00080_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00081.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00081_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00082.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00082_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00083.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00083_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00084.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00084_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00085.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00085_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00086.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00086_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00087.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00087_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00088.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00088_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00089.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00089_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00090.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00090_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00091.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00091_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00092.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00092_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00093.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00093_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00094.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00094_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00095.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00095_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00096.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00096_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00097.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00097_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00098.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00098_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00099.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00099_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00100.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00100_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00101.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00101_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00102.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00102_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00103.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00103_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00104.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00104_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00105.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00105_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00106.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00106_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00107.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00107_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00108.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00108_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00109.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00109_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00110.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00110_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00111.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00111_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00112.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00112_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00113.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00113_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00114.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00114_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00115.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00115_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00116.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00116_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00117.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00117_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00118.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00118_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00119.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00119_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00120.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00120_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00121.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00121_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00122.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00122_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00123.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00123_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00124.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00124_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00125.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00125_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00126.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00126_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00127.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00127_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00128.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00128_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00129.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00129_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00130.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00130_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00131.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00131_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00132.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00132_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00133.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00133_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00134.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00134_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00135.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00135_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00136.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00136_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00137.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00137_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00138.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00138_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00139.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00139_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00140.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00140_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00141.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00141_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00142.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00142_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00143.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00143_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00144.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00144_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00145.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00145_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00146.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00146_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00147.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00147_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00148.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00148_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00149.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00149_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00150.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00150_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00151.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00151_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00152.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00152_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00153.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00153_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00154.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00154_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00155.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00155_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00156.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00156_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00157.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00157_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00158.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00158_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00159.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00159_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00160.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00160_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00161.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00161_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00162.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00162_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00163.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00163_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00164.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00164_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00165.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00165_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00166.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00166_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00167.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00167_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00168.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00168_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00169.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00169_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00170.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00170_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00171.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00171_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00172.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00172_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00173.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00173_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00174.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00174_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00175.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00175_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00176.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00176_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00177.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00177_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00178.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00178_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00179.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00179_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00180.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00180_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00181.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00181_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00182.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00182_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00183.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00183_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00184.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00184_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00185.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00185_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00186.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00186_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00187.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00187_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00188.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00188_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00189.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00189_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00190.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00190_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00191.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00191_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00192.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00192_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00193.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00193_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00194.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00194_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00195.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00195_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00196.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00196_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00197.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00197_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00198.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00198_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    },
+    {
+      "path": "outputs\\train_full\\cache\\weave\\images\\synth_00199.png",
+      "mask_path": "outputs\\train_full\\cache\\weave\\masks\\synth_00199_mask.png",
+      "label": 1,
+      "defect_type": "synthetic",
+      "category": "weave",
+      "synthetic": true
+    }
+  ],
+  "val": [
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\100.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\100_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\047.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\047_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\000.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\000_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\060.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\060_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\070.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\070_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\062.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\062_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\045.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\045_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\093.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\093_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\026.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\026_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\051.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\051_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\049.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\049_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\087.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\087_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\102.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\102_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\105.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\105_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\040.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\040_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\061.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\061_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\012.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\012_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\108.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\108_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\032.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\032_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\106.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\106_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\046.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\046_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\058.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\058_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\037.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\028.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\218.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\211.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\066.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\184.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\099.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\004.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\052.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\213.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\216.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\046.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\091.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\127.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\049.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\060.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\166.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\155.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\062.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\178.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\102.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\082.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\198.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\050.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\138.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\196.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\035.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\122.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\027.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\152.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\014.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\023.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\182.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\139.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\015.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\089.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\080.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\142.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\019.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\137.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\086.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\053.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\214.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\100.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\062.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\062_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\104.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\104_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\036.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\036_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\084.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\084_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\020.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\020_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\081.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\081_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\073.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\073_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\108.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\108_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\052.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\052_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\010.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\010_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\099.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\099_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\093.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\093_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\106.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\106_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\092.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\092_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\090.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\090_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\105.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\105_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\024.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\024_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\076.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\076_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\006.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\006_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\055.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\055_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\085.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\085_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\077.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\077_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    }
+  ],
+  "test": [
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\014.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\014_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\073.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\073_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\038.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\038_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\097.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\097_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\031.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\031_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\098.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\098_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\048.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\048_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\077.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\077_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\076.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\076_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\007.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\007_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\063.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\063_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\109.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\109_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\069.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\069_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\078.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\078_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\059.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\059_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\054.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\054_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\029.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\029_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\041.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\041_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\056.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\056_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\033.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\033_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\079.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\079_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\blob\\095.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\blob\\095_mask.png",
+      "label": 1,
+      "defect_type": "blob",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\096.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\095.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\207.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\032.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\009.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\087.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\156.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\146.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\217.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\022.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\131.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\157.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\016.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\175.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\105.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\171.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\204.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\136.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\085.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\192.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\077.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\110.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\113.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\030.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\206.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\194.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\129.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\029.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\172.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\209.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\001.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\067.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\002.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\104.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\012.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\177.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\125.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\112.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\011.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\219.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\048.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\165.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\180.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\good\\051.png",
+      "mask_path": null,
+      "label": 0,
+      "defect_type": "good",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\031.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\031_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\032.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\032_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\044.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\044_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\102.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\102_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\009.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\009_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\030.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\030_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\087.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\087_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\080.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\080_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\066.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\066_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\096.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\096_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\015.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\015_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\074.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\074_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\004.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\004_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\059.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\059_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\042.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\042_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\029.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\029_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\056.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\056_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\072.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\072_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\016.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\016_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\069.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\069_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\000.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\000_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    },
+    {
+      "path": "outputs\\synthetic_mvtec_large\\weave\\test\\scratch\\060.png",
+      "mask_path": "outputs\\synthetic_mvtec_large\\weave\\ground_truth\\scratch\\060_mask.png",
+      "label": 1,
+      "defect_type": "scratch",
+      "category": "weave",
+      "synthetic": false
+    }
+  ]
+}

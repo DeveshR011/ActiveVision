@@ -1,0 +1,10 @@
+{
+  "reference_seconds": 0.0037610199997288873,
+  "backbone": "smallcnn",
+  "resolution": 128,
+  "tier_costs": {
+    "CLASSICAL": 0.3038,
+    "SUPER_RESOLUTION": 28.969,
+    "GENERATIVE": 16180.5252
+  }
+}

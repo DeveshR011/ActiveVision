@@ -1,0 +1,11 @@
+method,cost_weight,accuracy,mean_cost,mean_steps,mean_pixel_fraction
+"F (RL, inspection only)",0.0,0.9886363636363636,0.25,0.0,1.0
+"F (RL, inspection only)",0.01,0.9886363636363636,0.25,0.0,1.0
+"F (RL, inspection only)",0.03,0.9886363636363636,0.25,0.0,1.0
+"F (RL, inspection only)",0.08,0.9886363636363636,0.25,0.0,1.0
+"F (RL, inspection only)",0.2,0.9886363636363636,0.25,0.0,1.0
+G (RL + restoration),0.0,0.9886363636363636,0.25,0.0,1.0
+G (RL + restoration),0.01,0.9886363636363636,0.25,0.0,1.0
+G (RL + restoration),0.03,0.9886363636363636,0.25,0.0,1.0
+G (RL + restoration),0.08,0.9886363636363636,0.25,0.0,1.0
+G (RL + restoration),0.2,0.9886363636363636,0.25,0.0,1.0

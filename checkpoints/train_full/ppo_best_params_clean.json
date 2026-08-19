@@ -1,0 +1,12 @@
+{
+  "category": "weave",
+  "selected_on": "validation split",
+  "cost_weight": 0.05,
+  "learning_rate": 0.001,
+  "ent_coef": 0.01,
+  "n_steps": 256,
+  "batch_size": 64,
+  "n_epochs": 10,
+  "val_accuracy": 0.9772727272727273,
+  "val_cost": 0.26136363636363635
+}

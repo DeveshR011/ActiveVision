@@ -1,0 +1,35 @@
+{
+  "n": 270,
+  "overall_error_rate": 0.15185185185185185,
+  "corr_agreement_vs_error": -0.6015677480087436,
+  "corr_prob_std_vs_error": -0.09578377743154926,
+  "flagged_fraction": 0.025925925925925925,
+  "error_rate_flagged": 0.8571428571428571,
+  "error_rate_unflagged": 0.13307984790874525,
+  "n_flagged": 7,
+  "n_errors": 41,
+  "flag_precision": 0.8571428571428571,
+  "flag_recall": 0.14634146341463414,
+  "flagging_lift": 0.7240630092341118,
+  "small_sample": true,
+  "claim_supported": false,
+  "caveats": [
+    "only 7 images flagged; lift rests on a tiny sample",
+    "recall 0.15: most errors are never flagged",
+    "corr(prob_std, error) has the wrong sign; the spread variant of the signal does not hold here"
+  ],
+  "by_agreement": {
+    "0.5": {
+      "n": 7,
+      "error_rate": 0.8571428571428572
+    },
+    "0.75": {
+      "n": 24,
+      "error_rate": 0.75
+    },
+    "1.0": {
+      "n": 239,
+      "error_rate": 0.07112970711297073
+    }
+  }
+}

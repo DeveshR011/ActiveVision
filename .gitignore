@@ -15,3 +15,8 @@ wandb/
 *.pth
 *.ckpt
 *.safetensors
+
+# Checkpoints ARE tracked: they are small and make a run resumable.
+# The 450 MB synthetic dataset is not -- it regenerates exactly from its seed.
+!checkpoints/
+!checkpoints/**
