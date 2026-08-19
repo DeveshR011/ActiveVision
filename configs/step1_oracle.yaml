@@ -1,0 +1,49 @@
+# Step 1: baseline classifier + oracle-crop kill check.
+#
+# dataset_root points at the synthetic MVTec-layout stand-in by default.
+# When the licenced MVTec AD download lands, change this one path -- no code
+# changes are required, because the stand-in is layout-compatible.
+
+dataset_root: outputs/synthetic_mvtec
+output_dir: outputs/step1
+
+# Empty means "every category found under dataset_root".
+categories: []
+
+# MobileNetV3-Small is the default deliberately (spec section 4): it is called
+# at every RL step in Step 2, so its latency multiplies by millions, and a
+# cheap baseline is what gives a cost-aware agent something to economise
+# against. resnet18 / vit_b_16 are the documented ablation, not a swap.
+backbone: mobilenetv3_small
+image_size: 224
+
+batch_size: 32
+epochs: 15
+learning_rate: 0.0003
+weight_decay: 0.0001
+seed: 0
+device: cuda
+# Windows spawns rather than forks; extra workers each re-import torch, so 0
+# is usually fastest for these small splits.
+num_workers: 0
+
+# Degradation axis and severities the whole experiment sweeps.
+# MVTec images are clean studio photographs, so without this the restoration
+# tiers in Steps 4-5 have no input distribution to act on (spec section 2.1).
+degrade_axis: blur
+severities: [0, 2, 4]
+
+# MVTec's train/ split has no defective images at all, so supervised positives
+# are synthesised onto train/good (spec section 4.2).
+n_synthetic_positives: 60
+split_ratios: [0.6, 0.2, 0.2]
+
+# The discrete action space. These exact presets become the Step 2 RL action
+# space, so the ceiling measured here is the ceiling the agent actually gets.
+zoom_levels: [0.5, 0.25]
+min_crop_size: 32
+
+# Decision rule, fixed in advance to prevent post-hoc rationalisation: if
+# oracle-best beats the full-image baseline by less than this on every
+# category and severity, the crop/zoom premise has no headroom.
+headroom_threshold_pp: 2.0

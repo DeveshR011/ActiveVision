@@ -1,0 +1,164 @@
+"""Baseline A: full-image inference, no adaptivity (spec section 5.A / 6.2).
+
+Trains one classifier per category on clean images, then evaluates it at every
+configured degradation severity. Measured per-image latency is recorded here
+because it is the denominator for every matched-compute comparison later -- it
+is measured, not assumed.
+
+The final clean-severity accuracy seeds the section 11.4 regression guard.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import pandas as pd
+import torch
+from torch.utils.data import DataLoader
+
+from activevision.config import Config, load_config
+from activevision.data.mvtec import MVTecDataset, list_categories
+from activevision.data.splits import SplitManifest, build_splits, save_manifest
+from activevision.models.classifier import BinaryClassifier, evaluate_loader, train_classifier
+from activevision.seeding import set_seed
+from activevision.vram import snapshot, vram_report
+
+
+def make_loader(
+    samples: list, config: Config, severity: int = 0, shuffle: bool = False
+) -> DataLoader:
+    """Build a DataLoader over one split at one degradation severity."""
+    dataset = MVTecDataset(
+        samples,
+        image_size=config.image_size,
+        degrade_axis=config.degrade_axis,
+        degrade_severity=severity,
+        seed=config.seed,
+    )
+    return DataLoader(
+        dataset,
+        batch_size=config.batch_size,
+        shuffle=shuffle,
+        num_workers=config.num_workers,
+        pin_memory=config.device == "cuda",
+        drop_last=False,
+    )
+
+
+def class_weights(manifest: SplitManifest) -> torch.Tensor:
+    """Inverse-frequency weights, so a skewed split does not collapse to one class."""
+    labels = [s.label for s in manifest.train]
+    counts = [max(1, labels.count(0)), max(1, labels.count(1))]
+    total = sum(counts)
+    return torch.tensor([total / (2 * c) for c in counts], dtype=torch.float32)
+
+
+def train_one_category(config: Config, category: str) -> tuple[BinaryClassifier, pd.DataFrame]:
+    """Train Baseline A for one category and evaluate across severities."""
+    set_seed(config.seed)
+    manifest = build_splits(
+        config.dataset_root,
+        category,
+        seed=config.seed,
+        ratios=config.split_ratios,
+        n_synthetic_positives=config.n_synthetic_positives,
+        cache_dir=config.cache_dir if config.n_synthetic_positives > 0 else None,
+    )
+    config.output_dir.mkdir(parents=True, exist_ok=True)
+    save_manifest(manifest, config.output_dir / f"manifest_{category}.json")
+
+    counts = manifest.counts()
+    print(f"\n=== {category} === splits {counts} "
+          f"(+{sum(1 for s in manifest.train if s.synthetic)} synthetic positives)")
+
+    model = BinaryClassifier(
+        config.backbone,
+        pretrained=config.pretrained,
+        allow_random_fallback=config.allow_random_fallback,
+    )
+    if model.weights_source != "imagenet":
+        print(f"  WARNING: backbone weights are {model.weights_source!r}, not ImageNet")
+    with vram_report(f"train[{category}]"):
+        train_classifier(
+            model,
+            make_loader(manifest.train, config, severity=0, shuffle=True),
+            make_loader(manifest.val, config, severity=0),
+            epochs=config.epochs,
+            learning_rate=config.learning_rate,
+            weight_decay=config.weight_decay,
+            device=config.device,
+            class_weights=class_weights(manifest),
+        )
+
+    rows: list[dict[str, object]] = []
+    for severity in config.severities:
+        report, seconds_per_image = evaluate_loader(
+            model, make_loader(manifest.test, config, severity=severity), device=config.device
+        )
+        rows.append(
+            {
+                "category": category,
+                "severity": severity,
+                "degrade_axis": config.degrade_axis,
+                **report.as_dict(),
+                "weights_source": model.weights_source,
+                "seconds_per_image": seconds_per_image,
+                "vram_allocated_mb": snapshot().allocated_mb,
+            }
+        )
+        print(
+            f"  severity {severity}: acc {report.accuracy:.4f}  f1 {report.macro_f1:.4f}  "
+            f"auroc {report.auroc:.4f}  ece {report.ece:.4f}  "
+            f"{seconds_per_image * 1000:.2f} ms/img"
+        )
+    return model, pd.DataFrame.from_records(rows)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Baseline A: full-image inference")
+    parser.add_argument("--config", type=Path, default=Path("configs/step1_oracle.yaml"))
+    args = parser.parse_args(argv)
+
+    config = load_config(args.config)
+    categories = config.categories or list_categories(config.dataset_root)
+    if not categories:
+        print(f"no categories found under {config.dataset_root}")
+        return 1
+
+    config.output_dir.mkdir(parents=True, exist_ok=True)
+    tables: list[pd.DataFrame] = []
+    for category in categories:
+        model, table = train_one_category(config, category)
+        tables.append(table)
+        torch.save(
+            {
+                "state_dict": model.state_dict(),
+                "backbone": config.backbone,
+                "seed": config.seed,
+                "weights_source": model.weights_source,
+            },
+            config.output_dir / f"baseline_{category}.pt",
+        )
+
+    results = pd.concat(tables, ignore_index=True)
+    results.to_csv(config.output_dir / "baseline_a.csv", index=False)
+
+    # Seed the section 11.4 regression guard with the clean-severity numbers.
+    guard = {
+        str(row["category"]): float(row["accuracy"])
+        for _, row in results[results["severity"] == 0].iterrows()
+    }
+    if guard:
+        (config.output_dir / "baseline_a_reference.json").write_text(
+            json.dumps({"seed": config.seed, "backbone": config.backbone, "accuracy": guard},
+                       indent=2),
+            encoding="utf-8",
+        )
+
+    print(f"\nresults written to {config.output_dir / 'baseline_a.csv'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

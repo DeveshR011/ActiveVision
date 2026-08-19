@@ -1,0 +1,40 @@
+# PLUMBING VERIFICATION ONLY -- NOT A MEASUREMENT.
+#
+# pretrained: false means the backbone is randomly initialised. Accuracy
+# numbers from this config are meaningless as science; the config exists so the
+# full pipeline can be exercised end-to-end in an environment without access to
+# download.pytorch.org.
+#
+# Every results row written under this config carries weights_source="random",
+# so a plumbing run can never be mistaken for a real one.
+#
+# For real results use configs/step1_oracle.yaml, which requires ImageNet
+# weights and fails loudly if they cannot be fetched.
+
+dataset_root: outputs/synthetic_mvtec
+output_dir: outputs/step1_plumbing
+
+categories: []
+
+backbone: mobilenetv3_small
+pretrained: false
+image_size: 128
+
+batch_size: 16
+epochs: 3
+learning_rate: 0.0005
+weight_decay: 0.0001
+seed: 0
+device: cuda
+num_workers: 0
+
+degrade_axis: blur
+severities: [0, 3]
+
+n_synthetic_positives: 40
+split_ratios: [0.6, 0.2, 0.2]
+
+zoom_levels: [0.5, 0.25]
+min_crop_size: 32
+
+headroom_threshold_pp: 2.0

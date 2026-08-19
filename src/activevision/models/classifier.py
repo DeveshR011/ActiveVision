@@ -28,10 +28,13 @@ class BinaryClassifier(nn.Module):
         backbone_name: str = DEFAULT_BACKBONE,
         pretrained: bool = True,
         dropout: float = 0.2,
+        allow_random_fallback: bool = False,
     ) -> None:
         super().__init__()
         self.backbone_name = backbone_name
-        self.backbone, self.embedding_dim = create_backbone(backbone_name, pretrained)
+        self.backbone, self.embedding_dim, self.weights_source = create_backbone(
+            backbone_name, pretrained, allow_random_fallback
+        )
         self.head = nn.Sequential(
             nn.Dropout(dropout),
             nn.Linear(self.embedding_dim, 2),
@@ -97,12 +100,25 @@ class ClassifierRunner:
             embedding=embedding.float().cpu().numpy(),
         )
 
+    def warmup(self, image_size: int, batch_size: int = 1) -> None:
+        """Run one throwaway forward pass so timings exclude CUDA lazy init.
+
+        Without this the first timed call absorbs context creation and kernel
+        autotuning, which made the first measured cost look several times
+        cheaper than later identical work -- and cost is the denominator of
+        every matched-budget comparison in this project.
+        """
+        self.predict(torch.zeros(batch_size, 3, image_size, image_size))
+        if self.device.type == "cuda":
+            torch.cuda.synchronize()
+
     @torch.no_grad()
     def predict_loader(self, loader: DataLoader) -> tuple[np.ndarray, Prediction, float]:
         """Run over a DataLoader.
 
         Returns:
-            ``(labels, prediction, seconds_per_image)``.
+            ``(labels, prediction, seconds_per_image)``. Call :meth:`warmup`
+            first if the timing matters.
         """
         labels: list[np.ndarray] = []
         chunks: list[Prediction] = []
@@ -224,5 +240,6 @@ def evaluate_loader(
         ``(report, seconds_per_image)``.
     """
     runner = ClassifierRunner(model, device=device)
+    runner.warmup(int(next(iter(loader))["image"].shape[-1]))
     labels, prediction, seconds_per_image = runner.predict_loader(loader)
     return evaluate(labels, prediction.prob), seconds_per_image

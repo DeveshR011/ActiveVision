@@ -1,0 +1,261 @@
+"""The preflight checklist (spec section 11.3), as a runnable script.
+
+Run this before every real training launch, not once at the start of the
+project. Checks 1-2 alone catch the majority of "why did this six-hour run
+produce garbage" failures, in under a minute.
+
+Checks that do not yet apply at Step 1 are reported as SKIPPED **with a
+reason**, never silently omitted, so this script grows into Step 2 without
+losing coverage.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+import traceback
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+
+from activevision.config import Config, load_config
+from activevision.data.mvtec import MVTecDataset, list_categories
+from activevision.data.splits import build_splits
+from activevision.metrics import evaluate
+from activevision.models.classifier import BinaryClassifier, ClassifierRunner, train_classifier
+from activevision.seeding import set_seed
+from activevision.vram import empty_cache, snapshot
+
+PASS, FAIL, SKIP = "PASS", "FAIL", "SKIP"
+
+
+@dataclass
+class Result:
+    name: str
+    status: str
+    detail: str
+
+
+def _loader(samples: list, config: Config, severity: int = 0, shuffle: bool = False) -> DataLoader:
+    return DataLoader(
+        MVTecDataset(
+            samples,
+            image_size=config.image_size,
+            degrade_axis=config.degrade_axis,
+            degrade_severity=severity,
+            seed=config.seed,
+        ),
+        batch_size=min(config.batch_size, 8),
+        shuffle=shuffle,
+        num_workers=0,
+    )
+
+
+def check_environment(config: Config) -> Result:
+    """1. Interpreter, torch, and CUDA are what the project expects."""
+    if sys.version_info < (3, 14):
+        return Result("environment", FAIL, f"python {sys.version_info[:2]}, need >= 3.14")
+    if not torch.cuda.is_available():
+        return Result(
+            "environment", FAIL,
+            f"torch {torch.__version__} reports no CUDA device"
+        )
+    state = snapshot()
+    return Result(
+        "environment", PASS,
+        f"python {sys.version_info.major}.{sys.version_info.minor}, "
+        f"torch {torch.__version__}, {torch.cuda.get_device_name(0)}, "
+        f"{state.total_mb:.0f} MiB"
+    )
+
+
+def check_dataset(config: Config) -> Result:
+    """2. Dataset root exists and yields categories."""
+    if not config.dataset_root.is_dir():
+        return Result("dataset", FAIL, f"no dataset at {config.dataset_root}")
+    categories = config.categories or list_categories(config.dataset_root)
+    if not categories:
+        return Result("dataset", FAIL, f"no categories under {config.dataset_root}")
+    return Result("dataset", PASS, f"{len(categories)} categories: {categories}")
+
+
+def check_splits(config: Config) -> Result:
+    """3. The re-split protocol produces usable, non-leaking, two-class splits."""
+    category = (config.categories or list_categories(config.dataset_root))[0]
+    manifest = build_splits(
+        config.dataset_root, category, seed=config.seed, ratios=config.split_ratios
+    )
+    for name, part in (("train", manifest.train), ("val", manifest.val), ("test", manifest.test)):
+        if {s.label for s in part} != {0, 1}:
+            return Result("splits", FAIL, f"{name} split is single-class")
+    paths = [{s.path for s in p} for p in (manifest.train, manifest.val, manifest.test)]
+    if paths[0] & paths[1] or paths[0] & paths[2] or paths[1] & paths[2]:
+        return Result("splits", FAIL, "splits overlap -- data leak")
+    return Result("splits", PASS, f"{category}: {manifest.counts()}, no leakage")
+
+
+def check_smoke_run(config: Config) -> Result:
+    """4. A tiny end-to-end training run completes without crashing."""
+    category = (config.categories or list_categories(config.dataset_root))[0]
+    set_seed(config.seed)
+    manifest = build_splits(
+        config.dataset_root, category, seed=config.seed, ratios=config.split_ratios
+    )
+    model = BinaryClassifier(config.backbone, pretrained=False)
+    history = train_classifier(
+        model,
+        _loader(manifest.train, config, shuffle=True),
+        _loader(manifest.val, config),
+        epochs=1,
+        device=config.device,
+        verbose=False,
+    )
+    return Result(
+        "smoke_run", PASS,
+        f"1 epoch on {category}, loss {history['train_loss'][0]:.4f}, "
+        f"val_acc {history['val_accuracy'][0]:.4f}"
+    )
+
+
+def check_finite_values(config: Config) -> Result:
+    """5. Losses, probabilities, and embeddings are finite (no NaN/Inf)."""
+    category = (config.categories or list_categories(config.dataset_root))[0]
+    set_seed(config.seed)
+    manifest = build_splits(
+        config.dataset_root, category, seed=config.seed, ratios=config.split_ratios
+    )
+    model = BinaryClassifier(config.backbone, pretrained=False)
+    history = train_classifier(
+        model, _loader(manifest.train, config, shuffle=True),
+        epochs=1, device=config.device, verbose=False,
+    )
+    if not all(np.isfinite(history["train_loss"])):
+        return Result("finite_values", FAIL, f"non-finite loss: {history['train_loss']}")
+    runner = ClassifierRunner(model, device=config.device)
+    labels, prediction, _ = runner.predict_loader(_loader(manifest.test, config))
+    for name, array in (
+        ("logits", prediction.logits),
+        ("prob", prediction.prob),
+        ("embedding", prediction.embedding),
+    ):
+        if not np.all(np.isfinite(array)):
+            return Result("finite_values", FAIL, f"non-finite {name}")
+    if not np.all((prediction.prob >= 0.0) & (prediction.prob <= 1.0)):
+        return Result("finite_values", FAIL, "probabilities outside [0, 1]")
+    report = evaluate(labels, prediction.prob)
+    return Result(
+        "finite_values", PASS,
+        f"all finite; acc {report.accuracy:.4f}, ece {report.ece:.4f}"
+    )
+
+
+def check_determinism(config: Config) -> Result:
+    """6. Two identical-seed runs produce matching trajectories."""
+    category = (config.categories or list_categories(config.dataset_root))[0]
+    manifest = build_splits(
+        config.dataset_root, category, seed=config.seed, ratios=config.split_ratios
+    )
+    losses = []
+    for _ in range(2):
+        set_seed(config.seed)
+        model = BinaryClassifier(config.backbone, pretrained=False)
+        history = train_classifier(
+            model, _loader(manifest.train, config, shuffle=True),
+            epochs=1, device=config.device, verbose=False,
+        )
+        losses.append(history["train_loss"][0])
+    if abs(losses[0] - losses[1]) > 1e-4:
+        return Result("determinism", FAIL, f"losses diverged: {losses[0]:.6f} vs {losses[1]:.6f}")
+    return Result("determinism", PASS, f"identical seeds gave loss {losses[0]:.6f} twice")
+
+
+def check_vram_headroom(config: Config) -> Result:
+    """7. VRAM returns to baseline after the model is released."""
+    empty_cache()
+    baseline = snapshot().allocated_mb
+    model = BinaryClassifier(config.backbone, pretrained=False)
+    runner = ClassifierRunner(model, device=config.device)
+    runner.predict(torch.randn(config.batch_size, 3, config.image_size, config.image_size))
+    peak = snapshot().allocated_mb
+    del runner, model
+    empty_cache()
+    after = snapshot().allocated_mb
+    if after > baseline + 1.0:
+        return Result(
+            "vram_headroom", FAIL,
+            f"leak: baseline {baseline:.1f} -> {after:.1f} MiB after release"
+        )
+    return Result(
+        "vram_headroom", PASS,
+        f"peak {peak:.1f} MiB at batch {config.batch_size}, returned to {after:.1f} MiB; "
+        f"{snapshot().total_mb - peak:.0f} MiB headroom"
+    )
+
+
+def check_env_contract(config: Config) -> Result:
+    """8. Gymnasium check_env -- not applicable until Step 2."""
+    return Result(
+        "gym_check_env", SKIP,
+        "no RL environment exists yet (Step 2 of the build order)"
+    )
+
+
+def check_parallel_env_vram(config: Config) -> Result:
+    """9. SubprocVecEnv VRAM under the real config -- not applicable until Step 2."""
+    return Result(
+        "parallel_env_vram", SKIP,
+        "no vectorised env yet (Step 2). Windows spawns rather than forks, so "
+        "each worker re-imports torch -- this check matters more here than on Linux"
+    )
+
+
+CHECKS: list[Callable[[Config], Result]] = [
+    check_environment,
+    check_dataset,
+    check_splits,
+    check_smoke_run,
+    check_finite_values,
+    check_determinism,
+    check_vram_headroom,
+    check_env_contract,
+    check_parallel_env_vram,
+]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Preflight checklist (spec section 11.3)")
+    parser.add_argument("--config", type=Path, default=Path("configs/step1_oracle.yaml"))
+    args = parser.parse_args(argv)
+
+    config = load_config(args.config)
+    print(f"preflight against {args.config}\n" + "-" * 78)
+
+    results: list[Result] = []
+    for check in CHECKS:
+        try:
+            result = check(config)
+        except Exception as error:  # noqa: BLE001 - a failing check must not abort the run
+            result = Result(check.__name__.removeprefix("check_"), FAIL, f"{type(error).__name__}: {error}")
+            traceback.print_exc()
+        results.append(result)
+        print(f"[{result.status}] {result.name:20s} {result.detail}")
+
+    print("-" * 78)
+    failed = [r for r in results if r.status == FAIL]
+    skipped = [r for r in results if r.status == SKIP]
+    print(
+        f"{len(results) - len(failed) - len(skipped)} passed, "
+        f"{len(failed)} failed, {len(skipped)} skipped"
+    )
+    if skipped:
+        print("skipped (not silently omitted):")
+        for result in skipped:
+            print(f"  - {result.name}: {result.detail}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
