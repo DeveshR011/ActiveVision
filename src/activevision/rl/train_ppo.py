@@ -38,7 +38,7 @@ def build_predictor(checkpoint_path: Path, device: str) -> LocalPredictor:
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     model = BinaryClassifier(checkpoint["backbone"], pretrained=False)
     model.load_state_dict(checkpoint["state_dict"])
-    if checkpoint.get("weights_source") != "imagenet":
+    if checkpoint.get("weights_source") != "pretrained":
         print(
             f"  WARNING: classifier was trained from "
             f"{checkpoint.get('weights_source', 'unknown')!r} weights"

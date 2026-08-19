@@ -77,8 +77,8 @@ def train_one_category(config: Config, category: str) -> tuple[BinaryClassifier,
         pretrained=config.pretrained,
         allow_random_fallback=config.allow_random_fallback,
     )
-    if model.weights_source != "imagenet":
-        print(f"  WARNING: backbone weights are {model.weights_source!r}, not ImageNet")
+    if model.weights_source != "pretrained":
+        print(f"  WARNING: backbone weights are {model.weights_source!r}, not pretrained")
     with vram_report(f"train[{category}]"):
         train_classifier(
             model,

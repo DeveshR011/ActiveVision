@@ -13,6 +13,7 @@ import yaml
 
 from activevision.config import Config, load_config
 from activevision.data.degrade import AXES, MAX_SEVERITY
+from activevision.models.backbone import validate_resolutions
 from activevision.rl.env import EnvConfig
 from activevision.rl.reward import RewardConfig
 
@@ -67,6 +68,11 @@ def load_rl_config(path: Path) -> tuple[Config, EnvConfig, PPOConfig]:
     resolution_levels = tuple(
         int(r) for r in env_data.get("resolution_levels", (base.image_size // 2, base.image_size))
     )
+    # ViT patch embedding needs the input side divisible by the patch size, and
+    # the agent can pick any configured resolution at run time -- so check here
+    # rather than discovering it as a mid-episode crash.
+    validate_resolutions(base.backbone, resolution_levels)
+
     env_config = EnvConfig(
         max_steps=int(env_data.get("max_steps", 8)),
         base_resolution=int(env_data.get("base_resolution", base.image_size)),

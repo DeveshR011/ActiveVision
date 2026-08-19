@@ -1,0 +1,57 @@
+# Step 2: discrete-action RL policy. No restoration actions yet (Steps 4-5).
+#
+# Inherits the Step 1 keys so the policy consumes the exact same manifest,
+# classifier checkpoint, and crop grid the oracle measured the ceiling of.
+
+dataset_root: outputs/synthetic_mvtec
+output_dir: outputs/step1_vit_s
+
+categories: [bracket]
+
+backbone: vit_s_16
+pretrained: false
+image_size: 128
+
+batch_size: 16
+epochs: 3
+learning_rate: 0.0005
+weight_decay: 0.0001
+seed: 0
+device: cuda
+num_workers: 0
+
+degrade_axis: blur
+severities: [0]
+n_synthetic_positives: 40
+split_ratios: [0.6, 0.2, 0.2]
+
+# The action grid. Identical to Step 1 by construction.
+zoom_levels: [0.5, 0.25]
+min_crop_size: 32
+headroom_threshold_pp: 2.0
+
+env:
+  max_steps: 8
+  base_resolution: 128
+  resolution_levels: [64, 128]
+  degrade_axis: blur
+  degrade_severity: 0
+
+reward:
+  correct: 1.0
+  incorrect: -1.0
+  # The knob that moves the agent along the accuracy/compute Pareto curve.
+  # Sweeping this is what produces the headline plot in spec section 6.
+  cost_weight: 0.05
+  timeout_penalty: -0.25
+
+ppo:
+  total_timesteps: 20000
+  n_envs: 1
+  n_steps: 256
+  batch_size: 64
+  learning_rate: 0.0003
+  ent_coef: 0.01
+  # DummyVecEnv until a batching ViewPredictor exists. On Windows every
+  # SubprocVecEnv worker re-imports torch and would load its own model copy.
+  vec_env: dummy

@@ -1,0 +1,38 @@
+# ViT-S/16 backbone ABLATION (spec section 4), plumbing configuration.
+#
+# pretrained: false because huggingface.co is unreachable here. The spec is
+# explicit that a from-scratch ViT-S trails lightweight CNNs at this parameter
+# budget, so a random-init ViT-S ablation would lose for the wrong reason --
+# every results row carries weights_source="random" to make that impossible to
+# miss. Set pretrained: true once weights are reachable.
+#
+# image_size and every resolution level must be divisible by 16 (patch size);
+# load_rl_config validates this rather than letting it crash mid-episode.
+
+dataset_root: outputs/synthetic_mvtec
+output_dir: outputs/step1_vit_s
+
+categories: []
+
+backbone: vit_s_16
+pretrained: false
+image_size: 128
+
+batch_size: 16
+epochs: 2
+learning_rate: 0.0005
+weight_decay: 0.0001
+seed: 0
+device: cuda
+num_workers: 0
+
+degrade_axis: blur
+severities: [0, 3]
+
+n_synthetic_positives: 40
+split_ratios: [0.6, 0.2, 0.2]
+
+zoom_levels: [0.5, 0.25]
+min_crop_size: 32
+
+headroom_threshold_pp: 2.0
