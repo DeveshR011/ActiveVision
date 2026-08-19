@@ -32,11 +32,13 @@ class PPOConfig:
     ent_coef: float = 0.01
     clip_range: float = 0.2
     n_epochs: int = 10
-    vec_env: str = "dummy"
+    vec_env: str = "batched"
 
     def __post_init__(self) -> None:
-        if self.vec_env not in ("dummy", "subproc"):
-            raise ValueError(f"vec_env must be 'dummy' or 'subproc', got {self.vec_env!r}")
+        if self.vec_env not in ("dummy", "batched", "subproc"):
+            raise ValueError(
+                f"vec_env must be 'dummy', 'batched' or 'subproc', got {self.vec_env!r}"
+            )
         if self.n_envs < 1:
             raise ValueError(f"n_envs must be at least 1, got {self.n_envs}")
         if (self.n_steps * self.n_envs) % self.batch_size != 0:

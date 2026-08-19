@@ -28,13 +28,21 @@ from activevision.models.classifier import BinaryClassifier, ClassifierRunner
 from activevision.rl.callbacks import ActionAuditCallback
 from activevision.rl.config import PPOConfig, load_rl_config
 from activevision.rl.env import EnvConfig, InspectionEnv
-from activevision.rl.inference import LocalPredictor
+from activevision.rl.vec_env import BatchedInspectionVecEnv
+from activevision.rl.inference import BatchedPredictor, LocalPredictor
 from activevision.seeding import set_seed
 from activevision.vram import snapshot, vram_report
 
 
-def build_predictor(checkpoint_path: Path, device: str) -> LocalPredictor:
-    """Load the Step 1 classifier and wrap it as a view predictor."""
+def build_predictor(
+    checkpoint_path: Path, device: str, batched: bool = False, max_batch: int = 32
+):
+    """Load the Step 1 classifier and wrap it as a view predictor.
+
+    ``batched=True`` returns the shared batching predictor the vectorised env
+    needs: one resident model serving every env, which is spec section 10.1's
+    fix for the one-model-per-worker VRAM trap.
+    """
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     model = BinaryClassifier(checkpoint["backbone"], pretrained=False)
     model.load_state_dict(checkpoint["state_dict"])
@@ -43,7 +51,10 @@ def build_predictor(checkpoint_path: Path, device: str) -> LocalPredictor:
             f"  WARNING: classifier was trained from "
             f"{checkpoint.get('weights_source', 'unknown')!r} weights"
         )
-    return LocalPredictor(ClassifierRunner(model, device=device))
+    runner = ClassifierRunner(model, device=device)
+    if batched:
+        return BatchedPredictor(runner, max_batch=max_batch)
+    return LocalPredictor(runner)
 
 
 def make_env_factory(
@@ -65,11 +76,19 @@ def make_env_factory(
     return _factory
 
 
+def _bare_env(manifest, predictor, env_config: EnvConfig, seed: int, rank: int) -> InspectionEnv:
+    """An unwrapped env for the batched vec env, which does its own bookkeeping."""
+    env = InspectionEnv(manifest.train, predictor, env_config)
+    env.reset(seed=seed + rank)
+    return env
+
+
 def evaluate_policy(model: PPO, env: InspectionEnv, episodes: int) -> dict[str, float]:
     """Run the learned policy over held-out samples, deterministically."""
     correct: list[float] = []
     costs: list[float] = []
     steps: list[float] = []
+    pixel_fractions: list[float] = []
     for index in range(min(episodes, len(env.samples))):
         observation, _ = env.reset(seed=index, options={"index": index})
         info: dict[str, object] = {}
@@ -81,10 +100,14 @@ def evaluate_policy(model: PPO, env: InspectionEnv, episodes: int) -> dict[str, 
         correct.append(float(bool(info.get("correct", False))))
         costs.append(float(info.get("total_cost", 0.0)))
         steps.append(float(info.get("steps", 0)))
+        pixel_fractions.append(float(info.get("pixel_fraction_inspected", float("nan"))))
     return {
         "accuracy": float(np.mean(correct)) if correct else float("nan"),
         "mean_cost": float(np.mean(costs)) if costs else float("nan"),
         "mean_steps": float(np.mean(steps)) if steps else float("nan"),
+        "mean_pixel_fraction": (
+            float(np.mean(pixel_fractions)) if pixel_fractions else float("nan")
+        ),
         "episodes": float(len(correct)),
     }
 
@@ -114,7 +137,12 @@ def main(argv: list[str] | None = None) -> int:
 
     set_seed(base.seed)
     manifest = load_manifest(manifest_path)
-    predictor = build_predictor(checkpoint_path, base.device)
+    predictor = build_predictor(
+        checkpoint_path,
+        base.device,
+        batched=ppo_config.vec_env == "batched",
+        max_batch=max(ppo_config.n_envs, 8),
+    )
 
     # Preflight 1: environment contract, before any PPO code touches it.
     probe = InspectionEnv(manifest.train, predictor, env_config)
@@ -126,18 +154,29 @@ def main(argv: list[str] | None = None) -> int:
         for rank in range(ppo_config.n_envs)
     ]
     if ppo_config.vec_env == "subproc":
-        # Refusing rather than warning: this path pickles a live CUDA model into
-        # every spawned worker, so each worker holds its own model copy plus its
-        # own CUDA context. On a 6 GB card that OOMs at a handful of envs --
-        # exactly the trap spec section 10.1 describes. The fix is a batching
-        # ViewPredictor (see activevision.rl.inference), not more model copies.
+        # Still refused: this path pickles a live CUDA model into every spawned
+        # worker, so each holds its own model copy plus its own CUDA context.
+        # On a 6 GB card that OOMs at a handful of envs -- exactly the trap spec
+        # section 10.1 describes. 'batched' is the supported way to scale envs.
         raise NotImplementedError(
-            "vec_env='subproc' is not supported yet: it would load one model "
-            "copy per worker and exhaust the 6 GB budget. Implement a batching "
-            "ViewPredictor in activevision.rl.inference first, then enable it "
-            "here. Use vec_env='dummy' meanwhile."
+            "vec_env='subproc' loads one model copy per worker and would "
+            "exhaust the 6 GB budget. Use vec_env='batched', which runs every "
+            "env against one resident model and one shared forward pass."
         )
-    vec_env = DummyVecEnv(factories)
+    if ppo_config.vec_env == "batched":
+        vec_env = BatchedInspectionVecEnv(
+            [
+                (lambda rank=rank: _bare_env(manifest, predictor, env_config, base.seed, rank))
+                for rank in range(ppo_config.n_envs)
+            ],
+            predictor,
+        )
+        print(
+            f"batched vec env: {ppo_config.n_envs} envs, one shared model, "
+            f"one forward pass per step"
+        )
+    else:
+        vec_env = DummyVecEnv(factories)
 
     tensorboard_dir = base.output_dir / "tb"
     model = PPO(

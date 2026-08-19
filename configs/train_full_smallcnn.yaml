@@ -62,9 +62,9 @@ reward:
 
 ppo:
   total_timesteps: 120000
-  n_envs: 1
-  n_steps: 512
+  n_envs: 8
+  n_steps: 256
   batch_size: 64
   learning_rate: 0.0003
   ent_coef: 0.01
-  vec_env: dummy
+  vec_env: batched

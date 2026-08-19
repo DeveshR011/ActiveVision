@@ -31,11 +31,19 @@ from activevision.data.splits import Sample
 from activevision.restoration.base import Restorer, Tier
 from activevision.restoration.consistency import score_consistency
 from activevision.rl.actions import ActionKind, ActionSpace, compose_crop
-from activevision.rl.inference import ViewPredictor
+from activevision.rl.inference import ViewPrediction, ViewPredictor
 from activevision.rl.reward import RewardConfig, action_cost, step_reward, terminal_reward
 
 # Scalar observation features appended after the embedding.
 N_SCALAR_FEATURES = 10
+
+
+@dataclass(frozen=True)
+class ViewRequest:
+    """A view awaiting classification, so callers can batch across envs."""
+
+    view: np.ndarray
+    resolution: int
 
 # Restoration cost in base-forward-pass units. These are placeholders in the
 # same sense the spec's VRAM table is: calibrate them from measured latency on
@@ -65,6 +73,7 @@ class EnvConfig:
     tier_costs: dict[Tier, float] = field(default_factory=lambda: dict(DEFAULT_TIER_COSTS))
     consistency_seeds: tuple[int, ...] = (0, 1, 2)
     consistency_threshold: float = 0.75
+    initial_resolution: int | None = None
 
     def __post_init__(self) -> None:
         if self.max_steps < 1:
@@ -79,6 +88,30 @@ class EnvConfig:
                 raise ValueError(f"no cost configured for restoration tier {tier.name}")
         if not self.consistency_seeds:
             raise ValueError("consistency_seeds must not be empty")
+        if (
+            self.initial_resolution is not None
+            and self.initial_resolution not in self.resolution_levels
+        ):
+            raise ValueError(
+                f"initial_resolution {self.initial_resolution} must appear in "
+                f"resolution_levels {self.resolution_levels}"
+            )
+
+    @property
+    def start_resolution(self) -> int:
+        """Resolution of the first, mandatory observation.
+
+        Defaults to the CHEAPEST level, not the base level. Starting at base
+        billed the agent a full-resolution pass before it was allowed to choose
+        anything, while the cascade baseline starts at its cheapest stage and
+        exits there -- measured as the cascade matching the agent's accuracy at
+        4.5x less compute purely because of that head start. Set this to
+        base_resolution explicitly to reproduce the old, handicapped behaviour
+        as an ablation.
+        """
+        if self.initial_resolution is not None:
+            return self.initial_resolution
+        return min(self.resolution_levels)
 
     @property
     def restoration_tiers(self) -> tuple[Tier, ...]:
@@ -169,6 +202,10 @@ class InspectionEnv(gym.Env):
         self._agreement: float = 1.0
         self._flagged: bool = False
         self._tier_counts: dict[str, int] = {}
+        self._pixels_processed: int = 0
+        self._viewed: np.ndarray | None = None
+        self._pending = None
+        self._pending_cost: float | None = None
 
     # -- internals ------------------------------------------------------------
 
@@ -201,12 +238,29 @@ class InspectionEnv(gym.Env):
         )
         return np.concatenate([self._last.embedding.astype(np.float32), scalars])
 
+    def _mark_viewed(self) -> None:
+        """Record which pixels of the original frame this view covers.
+
+        Spec section 6 asks for '% pixels inspected'. It is the union of the
+        regions actually looked at, not the sum -- re-examining the same crop
+        twice inspects no new pixels, and summing would let a dithering policy
+        report better coverage than a decisive one.
+        """
+        if self._viewed is None:
+            return
+        self._viewed[
+            self._view.top : self._view.top + self._view.height,
+            self._view.left : self._view.left + self._view.width,
+        ] = True
+
     def _classify_current_view(self) -> float:
         """Run the predictor on the current view and charge its compute cost."""
         view = np.ascontiguousarray(self._view.apply(self._image))
         self._last = self.predictor.predict_view(view, self._resolution)
         cost = action_cost(self._resolution, self.config.base_resolution)
         self._total_cost += cost
+        self._pixels_processed += self._resolution * self._resolution
+        self._mark_viewed()
         return cost
 
     def _info(self, terminated: bool = False, truncated: bool = False) -> dict[str, object]:
@@ -225,6 +279,8 @@ class InspectionEnv(gym.Env):
             "agreement": self._agreement,
             "flagged": self._flagged,
             "tier_counts": dict(self._tier_counts),
+            "pixels_processed": self._pixels_processed,
+            "pixel_fraction_inspected": self.pixel_fraction_inspected,
             "terminated": terminated,
             "truncated": truncated,
         }
@@ -274,10 +330,19 @@ class InspectionEnv(gym.Env):
             self._view.top : self._view.top + self._view.height,
             self._view.left : self._view.left + self._view.width,
         ] = chosen_image
+        self._pixels_processed += self._resolution * self._resolution
+        self._mark_viewed()
         self._tier = max(self._tier, tier)
         self._tier_counts[tier.name] = self._tier_counts.get(tier.name, 0) + 1
         self._total_cost += cost
         return cost
+
+    @property
+    def pixel_fraction_inspected(self) -> float:
+        """Union of viewed regions as a fraction of the original frame."""
+        if self._viewed is None or self._viewed.size == 0:
+            return 0.0
+        return float(self._viewed.mean())
 
     # -- gymnasium API --------------------------------------------------------
 
@@ -290,6 +355,16 @@ class InspectionEnv(gym.Env):
         charged, so the agent's total cost stays directly comparable to the
         Baseline A denominator measured in Step 1.
         """
+        self._prepare_episode(seed=seed, options=options)
+        request = self._reset_request()
+        self._last = self.predictor.predict_view(request.view, request.resolution)
+        self._charge_view()
+        return self._observe(), self._info()
+
+    def _prepare_episode(
+        self, *, seed: int | None = None, options: dict[str, object] | None = None
+    ) -> None:
+        """Load an image and reset all per-episode state, without classifying."""
         super().reset(seed=seed)
         if options and "index" in options:
             index = int(options["index"])
@@ -320,44 +395,115 @@ class InspectionEnv(gym.Env):
         self._flagged = False
         self._tier_counts = {}
         self._resolution_index = self.config.resolution_levels.index(
-            self.config.base_resolution
+            self.config.start_resolution
         )
         self._steps = 0
         self._total_cost = 0.0
+        self._pixels_processed = 0
+        self._viewed = np.zeros((height, width), dtype=bool)
+        self._pending = None
+        self._pending_cost = None
 
-        self._classify_current_view()
+
+    def reset_begin(
+        self, *, seed: int | None = None, options: dict[str, object] | None = None
+    ) -> ViewRequest:
+        """Set up a new episode and return its initial view, unclassified.
+
+        Paired with :meth:`reset_finish` so a vectorised env can batch the
+        initial observations of several environments. Without this split an
+        auto-reset issues one unbatched forward pass per environment, which
+        defeats the batching precisely when episodes end often -- and STOP is a
+        legal first action, so they do.
+        """
+        self._prepare_episode(seed=seed, options=options)
+        return self._reset_request()
+
+    def reset_finish(self, prediction: ViewPrediction) -> tuple[np.ndarray, dict[str, object]]:
+        """Complete the reset begun by :meth:`reset_begin`."""
+        self._last = prediction
+        self._charge_view()
         return self._observe(), self._info()
 
-    def step(
-        self, action: int
-    ) -> tuple[np.ndarray, float, bool, bool, dict[str, object]]:
-        """Apply one action.
+    def _reset_request(self) -> ViewRequest:
+        return ViewRequest(
+            view=np.ascontiguousarray(self._view.apply(self._image)),
+            resolution=self._resolution,
+        )
 
-        STOP terminates and pays the outcome. Any other action pays its compute
-        cost and re-classifies the new view. Exhausting ``max_steps`` truncates
-        and pays the outcome plus the timeout penalty, so stalling is never a
-        way to avoid being judged.
+    def _charge_view(self) -> None:
+        """Bill the compute for the view just classified."""
+        self._total_cost += action_cost(self._resolution, self.config.base_resolution)
+        self._pixels_processed += self._resolution * self._resolution
+        self._mark_viewed()
+
+    def begin_step(self, action: int) -> ViewRequest | None:
+        """Apply an action's state change and return the view needing classification.
+
+        Split out of :meth:`step` so a vectorised env can collect one request
+        per environment and satisfy them all in a single batched forward pass
+        (spec section 10.1). Returns ``None`` when no batched classification is
+        needed: STOP produces no new view, and restoration classifies its own
+        candidates internally because it is gated and rare by design.
         """
         decoded = self.actions.decode(action)
+        self._pending = decoded
+
+        if decoded.kind is ActionKind.STOP:
+            return None
+
+        if decoded.kind is ActionKind.RESTORE:
+            assert decoded.tier is not None
+            self._pending_cost = self._apply_restoration(decoded.tier)
+            return None
+
+        if decoded.kind is ActionKind.CROP:
+            assert decoded.preset_id is not None
+            self._view = compose_crop(self._view, self.grid, decoded.preset_id)
+        elif decoded.kind is ActionKind.SET_RESOLUTION:
+            assert decoded.resolution_index is not None
+            self._resolution_index = decoded.resolution_index
+
+        self._pending_cost = None
+        return ViewRequest(
+            view=np.ascontiguousarray(self._view.apply(self._image)),
+            resolution=self._resolution,
+        )
+
+    def finish_step(
+        self, prediction: ViewPrediction | None
+    ) -> tuple[np.ndarray, float, bool, bool, dict[str, object]]:
+        """Complete the step begun by :meth:`begin_step`.
+
+        Args:
+            prediction: The classifier's answer to the :class:`ViewRequest`, or
+                ``None`` when ``begin_step`` returned ``None``.
+        """
+        assert self._pending is not None, "finish_step called before begin_step"
+        decoded, self._pending = self._pending, None
         reward_config = self.config.reward
 
         if decoded.kind is ActionKind.STOP:
             assert self._last is not None
             correct = self._last.label == self._label
-            reward = terminal_reward(correct, reward_config)
-            return self._observe(), reward, True, False, self._info(terminated=True)
+            return (
+                self._observe(),
+                terminal_reward(correct, reward_config),
+                True,
+                False,
+                self._info(terminated=True),
+            )
 
-        if decoded.kind is ActionKind.RESTORE:
-            assert decoded.tier is not None
-            cost = self._apply_restoration(decoded.tier)
+        if prediction is not None:
+            self._last = prediction
+            cost = action_cost(self._resolution, self.config.base_resolution)
+            self._total_cost += cost
+            self._pixels_processed += self._resolution * self._resolution
+            self._mark_viewed()
         else:
-            if decoded.kind is ActionKind.CROP:
-                assert decoded.preset_id is not None
-                self._view = compose_crop(self._view, self.grid, decoded.preset_id)
-            elif decoded.kind is ActionKind.SET_RESOLUTION:
-                assert decoded.resolution_index is not None
-                self._resolution_index = decoded.resolution_index
-            cost = self._classify_current_view()
+            assert self._pending_cost is not None, "restoration recorded no cost"
+            cost = self._pending_cost
+        self._pending_cost = None
 
         self._steps += 1
         reward = step_reward(cost, reward_config)
@@ -369,3 +515,24 @@ class InspectionEnv(gym.Env):
             reward += terminal_reward(correct, reward_config, timed_out=True)
 
         return self._observe(), reward, False, truncated, self._info(truncated=truncated)
+
+    def step(
+        self, action: int
+    ) -> tuple[np.ndarray, float, bool, bool, dict[str, object]]:
+        """Apply one action.
+
+        STOP terminates and pays the outcome. Any other action pays its compute
+        cost and re-classifies the new view. Exhausting ``max_steps`` truncates
+        and pays the outcome plus the timeout penalty, so stalling is never a
+        way to avoid being judged.
+
+        This is exactly ``begin_step`` then ``finish_step``; the split exists so
+        a vectorised env can batch the middle.
+        """
+        request = self.begin_step(action)
+        prediction = (
+            None
+            if request is None
+            else self.predictor.predict_view(request.view, request.resolution)
+        )
+        return self.finish_step(prediction)

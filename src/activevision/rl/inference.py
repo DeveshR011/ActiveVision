@@ -113,3 +113,87 @@ class ConstantPredictor:
             confidence=max(self._prob, 1.0 - self._prob),
             embedding=np.zeros(self._embedding_dim, dtype=np.float32),
         )
+
+
+class BatchedPredictor:
+    """Classifies many views in one forward pass (spec section 10.1).
+
+    Spec section 10.1 calls separating environment parallelism from model
+    inference the single highest-leverage decision in the project, and the
+    measured numbers back it: MobileNetV3-Small runs at 6.13 ms/img at batch 1
+    but 0.68 ms/img at batch 8, a ~9x throughput difference. One resident model
+    serving N environments also keeps VRAM flat, instead of the N-copies trap
+    that OOMs a 6 GB card at three or four workers.
+
+    Views are grouped by resolution before batching, because a batch has to
+    share a tensor shape. Callers get results back in their original order.
+    """
+
+    def __init__(self, runner: ClassifierRunner, max_batch: int = 32) -> None:
+        if max_batch < 1:
+            raise ValueError(f"max_batch must be at least 1, got {max_batch}")
+        self._runner = runner
+        self._embedding_dim = int(runner.model.embedding_dim)
+        self.max_batch = max_batch
+        self.batches_run = 0
+        self.views_classified = 0
+
+    @property
+    def embedding_dim(self) -> int:
+        return self._embedding_dim
+
+    def predict_view(self, view: np.ndarray, resolution: int) -> ViewPrediction:
+        """Single-view path, so this satisfies :class:`ViewPredictor` too."""
+        return self.predict_views([view], [resolution])[0]
+
+    def predict_views(
+        self, views: list[np.ndarray], resolutions: list[int]
+    ) -> list[ViewPrediction]:
+        """Classify many views, grouped by resolution, in as few passes as possible.
+
+        Args:
+            views: ``uint8 (H, W, 3)`` arrays. Sizes may differ.
+            resolutions: One target resolution per view.
+
+        Returns:
+            Predictions in the same order as ``views``.
+        """
+        if len(views) != len(resolutions):
+            raise ValueError(
+                f"views and resolutions must be the same length, got "
+                f"{len(views)} and {len(resolutions)}"
+            )
+        if not views:
+            return []
+
+        by_resolution: dict[int, list[int]] = {}
+        for index, resolution in enumerate(resolutions):
+            by_resolution.setdefault(int(resolution), []).append(index)
+
+        results: list[ViewPrediction | None] = [None] * len(views)
+        for resolution, indices in by_resolution.items():
+            for start in range(0, len(indices), self.max_batch):
+                chunk = indices[start : start + self.max_batch]
+                tensor = torch.stack(
+                    [
+                        to_tensor(
+                            cv2.resize(
+                                views[i], (resolution, resolution),
+                                interpolation=cv2.INTER_AREA,
+                            )
+                        )
+                        for i in chunk
+                    ]
+                )
+                prediction = self._runner.predict(tensor)
+                self.batches_run += 1
+                self.views_classified += len(chunk)
+                for position, index in enumerate(chunk):
+                    results[index] = ViewPrediction(
+                        prob=float(prediction.prob[position]),
+                        confidence=float(prediction.confidence[position]),
+                        embedding=prediction.embedding[position].astype(np.float32),
+                    )
+
+        assert all(r is not None for r in results)
+        return [r for r in results if r is not None]
