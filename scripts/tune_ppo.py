@@ -91,19 +91,38 @@ def _env(samples, predictor, env_config, seed: int, rank: int) -> InspectionEnv:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="PPO hyperparameter search")
     parser.add_argument("--config", type=Path, default=Path("configs/train_full_smallcnn.yaml"))
-    parser.add_argument("--category", default=None)
+    parser.add_argument(
+        "--category", default=None,
+        help="category to tune, or 'all' to tune each one separately",
+    )
     parser.add_argument("--timesteps", type=int, default=20000)
     parser.add_argument("--n-envs", type=int, default=8)
     parser.add_argument("--cost-weight", type=float, default=0.05)
     args = parser.parse_args(argv)
 
     base, env_config, ppo_config = load_rl_config(args.config)
-    category = args.category or (
-        base.categories[0]
-        if base.categories
-        else sorted(p.stem.removeprefix("baseline_")
-                    for p in base.output_dir.glob("baseline_*.pt"))[0]
+    available = sorted(
+        p.stem.removeprefix("baseline_") for p in base.output_dir.glob("baseline_*.pt")
     )
+    if args.category == "all":
+        categories = available
+    elif args.category:
+        categories = [args.category]
+    else:
+        categories = [base.categories[0] if base.categories else available[0]]
+
+    for category in categories:
+        tune_one(base, env_config, ppo_config, category, args)
+    return 0
+
+
+def tune_one(base, env_config, ppo_config, category: str, args) -> None:
+    """Search hyperparameters for one category and write its own best file.
+
+    Categories differ in defect scale and how much degradation hurts them, so a
+    setting fitted on one is not automatically right for another. Writing per
+    category makes that explicit rather than quietly reusing one result.
+    """
     manifest = load_manifest(base.output_dir / f"manifest_{category}.json")
     predictor = build_predictor(
         base.output_dir / f"baseline_{category}.pt", base.device,
@@ -142,10 +161,10 @@ def main(argv: list[str] | None = None) -> int:
 
     table = pd.DataFrame.from_records(rows).sort_values("score", ascending=False)
     base.output_dir.mkdir(parents=True, exist_ok=True)
-    table.to_csv(base.output_dir / "ppo_tuning.csv", index=False)
+    table.to_csv(base.output_dir / f"ppo_tuning_{category}.csv", index=False)
 
     best = table.iloc[0].to_dict()
-    (base.output_dir / "ppo_best_params.json").write_text(
+    (base.output_dir / f"ppo_best_params_{category}.json").write_text(
         json.dumps(
             {
                 "category": category,

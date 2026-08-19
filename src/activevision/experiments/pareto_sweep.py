@@ -48,13 +48,15 @@ from activevision.seeding import set_seed  # noqa: E402
 from activevision.vram import snapshot  # noqa: E402
 
 
-def load_tuned_params(output_dir: Path, fallback) -> dict[str, float]:
+def load_tuned_params(output_dir: Path, fallback, category: str | None = None) -> dict[str, float]:
     """Prefer hyperparameters fitted on validation over library defaults.
 
     The cascade gets its thresholds tuned; comparing it against PPO on stock
     defaults would test default hyperparameters rather than the method.
     """
-    path = Path(output_dir) / "ppo_best_params.json"
+    candidates = [Path(output_dir) / f"ppo_best_params_{category}.json"] if category else []
+    candidates.append(Path(output_dir) / "ppo_best_params.json")
+    path = next((c for c in candidates if c.is_file()), candidates[-1])
     if not path.is_file():
         print(
             "  NOTE: no ppo_best_params.json; using library defaults. Run "
@@ -236,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
         base.output_dir / f"baseline_{category}.pt", base.device,
         batched=True, max_batch=max(args.n_envs, 8),
     )
-    tuned = load_tuned_params(base.output_dir, ppo_config)
+    tuned = load_tuned_params(base.output_dir, ppo_config, category)
 
     variants = {"both": [False, True], "off": [False], "on": [True]}[args.restoration]
     rows: list[dict[str, object]] = []

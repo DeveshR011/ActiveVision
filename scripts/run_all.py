@@ -13,6 +13,10 @@ Order matters and is not arbitrary:
    measured against.
 4. ``oracle``     -- the go/no-go headroom number.
 5. ``cascade``    -- Baseline E, the non-RL competitor.
+5b. ``compare_baselines`` -- A through E on every degradation axis, including
+   the random sanity floor.
+6b. ``tune_ppo``  -- PPO hyperparameters, fitted on validation so the RL side is
+   tuned as carefully as the cascade's thresholds are.
 6. ``consistency`` -- does agreement predict error (spec section 7.4).
 7. ``pareto``     -- the headline accuracy-versus-compute plot.
 """
@@ -50,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true", help="re-run stages that already have outputs")
     parser.add_argument("--skip", nargs="*", default=[], help="stage names to skip")
     parser.add_argument("--pareto-timesteps", type=int, default=15000)
+    parser.add_argument("--tune-timesteps", type=int, default=16000)
     parser.add_argument("--stop-on-error", action="store_true")
     args = parser.parse_args(argv)
 
@@ -72,8 +77,19 @@ def main(argv: list[str] | None = None) -> int:
          out / "oracle_crop.csv"),
         ("cascade", PYTHON + ["-m", "activevision.experiments.cascade_baseline", *cfg],
          out / "cascade_baseline.csv"),
+        (
+            "compare_baselines",
+            PYTHON + ["-m", "activevision.experiments.compare_baselines", *cfg],
+            out / "compare_baselines.csv",
+        ),
         ("consistency", PYTHON + ["-m", "activevision.experiments.consistency_experiment", *cfg],
          out / "consistency_summary.json"),
+        (
+            "tune_ppo",
+            PYTHON + ["scripts/tune_ppo.py", *cfg, "--category", "all",
+                      "--timesteps", str(args.tune_timesteps)],
+            next(iter(out.glob("ppo_best_params_*.json")), out / "ppo_best_params_none.json"),
+        ),
         (
             "pareto",
             PYTHON + ["-m", "activevision.experiments.pareto_sweep", *cfg,
