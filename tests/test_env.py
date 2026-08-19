@@ -299,3 +299,165 @@ def test_invalid_env_config_is_rejected() -> None:
 def test_empty_sample_list_is_rejected() -> None:
     with pytest.raises(ValueError, match="samples"):
         InspectionEnv([], ConstantPredictor(0.5, EMBEDDING_DIM), EnvConfig())
+
+
+# --- restoration wiring (spec sections 3 and 9 steps 4-5) --------------------
+
+from activevision.restoration.base import Tier  # noqa: E402
+from activevision.restoration.classical import ClassicalRestorer  # noqa: E402
+
+
+def _restoring_env(samples, tiers, **kwargs):
+    from tests.test_restoration import FakeDiffusionRestorer
+
+    available = {
+        Tier.CLASSICAL: ClassicalRestorer(operations=("clahe", "unsharp")),
+        Tier.SUPER_RESOLUTION: ClassicalRestorer(operations=("unsharp",)),
+        Tier.GENERATIVE: FakeDiffusionRestorer(load_seconds=0.0),
+    }
+    config = EnvConfig(
+        max_steps=kwargs.pop("max_steps", 6),
+        restorers={t: available[t] for t in tiers},
+        **kwargs,
+    )
+    return InspectionEnv(samples, ConstantPredictor(0.9, EMBEDDING_DIM), config)
+
+
+def test_restoration_actions_are_appended_last(samples) -> None:
+    """Enabling restoration must not renumber STOP/CROP/SET_RESOLUTION, or a
+    baseline-F policy and a baseline-G policy stop being comparable."""
+    plain = make_env(samples)
+    restoring = _restoring_env(samples, (Tier.CLASSICAL, Tier.GENERATIVE))
+    assert restoring.action_space.n == plain.action_space.n + 2
+    for action in range(plain.action_space.n):
+        assert plain.actions.describe(action) == restoring.actions.describe(action)
+    assert restoring.actions.describe(plain.action_space.n) == "RESTORE_CLASSICAL"
+    assert restoring.actions.describe(plain.action_space.n + 1) == "RESTORE_GENERATIVE"
+
+
+def test_env_without_restorers_has_no_restoration_actions(samples) -> None:
+    assert make_env(samples).actions.n_restoration_actions == 0
+
+
+def test_check_env_passes_with_restoration_enabled(samples) -> None:
+    check_env(_restoring_env(samples, (Tier.CLASSICAL, Tier.GENERATIVE)), skip_render_check=True)
+
+
+def test_restoration_changes_the_working_image(samples) -> None:
+    env = _restoring_env(samples, (Tier.CLASSICAL,))
+    env.reset(seed=0, options={"index": 0})
+    before = env._image.copy()
+    env.step(env.action_space.n - 1)
+    assert not np.array_equal(before, env._image)
+
+
+def test_restoration_persists_into_later_crops(samples) -> None:
+    """Restoration writes back into the working image, as a real pipeline would."""
+    env = _restoring_env(samples, (Tier.CLASSICAL,))
+    env.reset(seed=0, options={"index": 0})
+    env.step(env.action_space.n - 1)
+    restored = env._image.copy()
+    env.step(1)
+    assert np.array_equal(env._view.apply(env._image), env._view.apply(restored))
+
+
+def test_restoration_raises_the_recorded_tier(samples) -> None:
+    env = _restoring_env(samples, (Tier.CLASSICAL, Tier.GENERATIVE))
+    env.reset(seed=0, options={"index": 0})
+    _, _, _, _, info = env.step(env.action_space.n - 2)
+    assert info["tier"] == int(Tier.CLASSICAL)
+    _, _, _, _, info = env.step(env.action_space.n - 1)
+    assert info["tier"] == int(Tier.GENERATIVE)
+
+
+def test_tier_counts_are_reported_for_the_dashboard(samples) -> None:
+    """Spec section 11.3 item 6: per-tier invocation counts must be visible."""
+    env = _restoring_env(samples, (Tier.CLASSICAL,), max_steps=8)
+    env.reset(seed=0, options={"index": 0})
+    info: dict = {}
+    for _ in range(3):
+        _, _, _, _, info = env.step(env.action_space.n - 1)
+    assert info["tier_counts"] == {"CLASSICAL": 3}
+
+
+def test_generative_restoration_populates_the_consistency_signal(samples) -> None:
+    env = _restoring_env(samples, (Tier.GENERATIVE,))
+    env.reset(seed=0, options={"index": 0})
+    _, _, _, _, info = env.step(env.action_space.n - 1)
+    assert 0.0 <= float(info["agreement"]) <= 1.0
+    assert isinstance(info["flagged"], bool)
+
+
+def test_consistency_signal_is_visible_in_the_observation(samples) -> None:
+    """The policy must be able to see the reliability signal to act on it."""
+    env = _restoring_env(samples, (Tier.GENERATIVE,))
+    observation, _ = env.reset(seed=0, options={"index": 0})
+    assert observation[-2] == pytest.approx(1.0)   # agreement, nothing restored yet
+    assert observation[-1] == pytest.approx(0.0)   # not flagged
+    observation, _, _, _, info = env.step(env.action_space.n - 1)
+    assert observation[-2] == pytest.approx(float(info["agreement"]))
+    assert observation[-1] == pytest.approx(float(info["flagged"]))
+
+
+def test_generative_restoration_costs_more_than_classical(samples) -> None:
+    """The price gradient is the whole reason the tiers exist separately."""
+    env = _restoring_env(
+        samples, (Tier.CLASSICAL, Tier.GENERATIVE), reward=RewardConfig(cost_weight=1.0)
+    )
+    env.reset(seed=0, options={"index": 0})
+    _, classical_reward, _, _, _ = env.step(env.action_space.n - 2)
+    env.reset(seed=0, options={"index": 0})
+    _, generative_reward, _, _, _ = env.step(env.action_space.n - 1)
+    assert generative_reward < classical_reward
+
+
+def test_restoration_is_more_expensive_than_looking(samples) -> None:
+    env = _restoring_env(samples, (Tier.GENERATIVE,), reward=RewardConfig(cost_weight=1.0))
+    env.reset(seed=0, options={"index": 0})
+    _, crop_reward, _, _, _ = env.step(1)
+    env.reset(seed=0, options={"index": 0})
+    _, restore_reward, _, _, _ = env.step(env.action_space.n - 1)
+    assert restore_reward < crop_reward
+
+
+def test_cost_feature_does_not_saturate_when_tier3_is_enabled(samples) -> None:
+    """If normalisation ignored restoration, this feature would pin to 1.0 and
+    stop telling the policy anything."""
+    env = _restoring_env(samples, (Tier.GENERATIVE,))
+    observation, _ = env.reset(seed=0, options={"index": 0})
+    assert observation[-6] < 0.5
+
+
+def test_missing_tier_cost_is_rejected() -> None:
+    with pytest.raises(ValueError, match="no cost configured"):
+        EnvConfig(
+            restorers={Tier.CLASSICAL: ClassicalRestorer()},
+            tier_costs={Tier.GENERATIVE: 30.0},
+        )
+
+
+def test_restoration_tiers_must_be_unique_and_ordered() -> None:
+    with pytest.raises(ValueError, match="unique"):
+        ActionSpace(grid=CropGrid(), restoration_tiers=(Tier.CLASSICAL, Tier.CLASSICAL))
+    with pytest.raises(ValueError, match="ascend"):
+        ActionSpace(grid=CropGrid(), restoration_tiers=(Tier.GENERATIVE, Tier.CLASSICAL))
+    with pytest.raises(ValueError, match="NONE"):
+        ActionSpace(grid=CropGrid(), restoration_tiers=(Tier.NONE,))
+
+
+def test_scripted_rollout_with_every_tier_enabled(samples) -> None:
+    """Spec section 11.2 loop check, now including the restoration dispatch."""
+    env = _restoring_env(
+        samples, (Tier.CLASSICAL, Tier.SUPER_RESOLUTION, Tier.GENERATIVE), max_steps=6
+    )
+    rng = np.random.default_rng(0)
+    for _ in range(60):
+        env.reset(seed=int(rng.integers(2**31 - 1)))
+        for _ in range(env.config.max_steps + 2):
+            observation, reward, terminated, truncated, _ = env.step(
+                int(rng.integers(env.action_space.n))
+            )
+            assert env.observation_space.contains(observation)
+            assert np.isfinite(reward)
+            if terminated or truncated:
+                break

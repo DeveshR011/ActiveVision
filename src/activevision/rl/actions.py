@@ -10,21 +10,24 @@ Layout::
     0                        STOP
     1 .. P                   CROP to preset p-1 of the shared CropGrid
     P+1 .. P+R               SET_RESOLUTION to level r
+    P+R+1 .. P+R+T           RESTORE at tier t
+
+Restoration actions are appended **last**, deliberately: enabling them does not
+renumber STOP, CROP, or SET_RESOLUTION, so a policy trained without restoration
+(spec section 5 baseline F) and one trained with it (baseline G) share an action
+prefix and stay directly comparable.
 
 ``CROP`` composes: the preset is resolved against the *current view*, not the
 original image, so repeated crops produce zoom without needing a separate ZOOM
 action. That keeps the action count low while preserving the behaviour.
-
-Restoration actions (Tiers 1-3) are deliberately absent. They arrive in Steps
-4-5 and will extend this enum at the end, so existing action indices -- and
-therefore trained checkpoints -- stay valid.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import IntEnum
 
 from activevision.crops import CropBox, CropGrid
+from activevision.restoration.base import Tier
 
 
 class ActionKind(IntEnum):
@@ -33,6 +36,7 @@ class ActionKind(IntEnum):
     STOP = 0
     CROP = 1
     SET_RESOLUTION = 2
+    RESTORE = 3
 
 
 @dataclass(frozen=True)
@@ -42,6 +46,7 @@ class DecodedAction:
     kind: ActionKind
     preset_id: int | None = None
     resolution_index: int | None = None
+    tier: Tier | None = None
 
 
 @dataclass(frozen=True)
@@ -57,6 +62,7 @@ class ActionSpace:
 
     grid: CropGrid
     resolution_levels: tuple[int, ...] = (112, 224)
+    restoration_tiers: tuple[Tier, ...] = field(default=())
 
     def __post_init__(self) -> None:
         if not self.resolution_levels:
@@ -65,6 +71,14 @@ class ActionSpace:
             raise ValueError(f"resolution_levels must ascend, got {self.resolution_levels}")
         if any(r < 16 for r in self.resolution_levels):
             raise ValueError(f"resolution levels must be at least 16, got {self.resolution_levels}")
+        if list(self.restoration_tiers) != sorted(self.restoration_tiers):
+            raise ValueError(
+                f"restoration_tiers must ascend by cost, got {self.restoration_tiers}"
+            )
+        if len(set(self.restoration_tiers)) != len(self.restoration_tiers):
+            raise ValueError(f"restoration_tiers must be unique, got {self.restoration_tiers}")
+        if Tier.NONE in self.restoration_tiers:
+            raise ValueError("Tier.NONE is not an action; omit it from restoration_tiers")
 
     @property
     def n_crop_actions(self) -> int:
@@ -75,9 +89,18 @@ class ActionSpace:
         return len(self.resolution_levels)
 
     @property
+    def n_restoration_actions(self) -> int:
+        return len(self.restoration_tiers)
+
+    @property
     def n_actions(self) -> int:
         """Total size of the flat Discrete space."""
-        return 1 + self.n_crop_actions + self.n_resolution_actions
+        return (
+            1
+            + self.n_crop_actions
+            + self.n_resolution_actions
+            + self.n_restoration_actions
+        )
 
     def decode(self, action: int) -> DecodedAction:
         """Resolve a flat action index.
@@ -92,9 +115,12 @@ class ActionSpace:
             return DecodedAction(ActionKind.STOP)
         if action <= self.n_crop_actions:
             return DecodedAction(ActionKind.CROP, preset_id=action - 1)
+        offset = action - 1 - self.n_crop_actions
+        if offset < self.n_resolution_actions:
+            return DecodedAction(ActionKind.SET_RESOLUTION, resolution_index=offset)
         return DecodedAction(
-            ActionKind.SET_RESOLUTION,
-            resolution_index=action - 1 - self.n_crop_actions,
+            ActionKind.RESTORE,
+            tier=self.restoration_tiers[offset - self.n_resolution_actions],
         )
 
     def describe(self, action: int) -> str:
@@ -106,8 +132,10 @@ class ActionSpace:
             zooms = len(self.grid.zoom_levels)
             region, zoom = divmod(decoded.preset_id or 0, zooms)
             return f"CROP(region={region}, zoom={self.grid.zoom_levels[zoom]})"
-        level = self.resolution_levels[decoded.resolution_index or 0]
-        return f"SET_RESOLUTION({level})"
+        if decoded.kind is ActionKind.SET_RESOLUTION:
+            return f"SET_RESOLUTION({self.resolution_levels[decoded.resolution_index or 0]})"
+        assert decoded.tier is not None
+        return f"RESTORE_{decoded.tier.name}"
 
 
 def compose_crop(current: CropBox, grid: CropGrid, preset_id: int) -> CropBox:
