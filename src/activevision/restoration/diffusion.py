@@ -74,7 +74,7 @@ class DiffusionConfig:
     """
 
     model_id: str = DEFAULT_MODEL
-    num_inference_steps: int = 2
+    num_inference_steps: int = 4
     strength: float = 0.35
     guidance_scale: float = 0.0
     prompt: str = "a sharp, clear, high-detail photograph of an industrial surface"
@@ -95,6 +95,20 @@ class DiffusionConfig:
         if self.resolution % 8 != 0:
             raise ValueError(
                 f"resolution must be a multiple of 8 for the SD VAE, got {self.resolution}"
+            )
+        # img2img runs int(steps * strength) denoising steps. Distilled models use
+        # so few steps that a modest strength rounds that product down to ZERO,
+        # and the pipeline then crashes deep inside the scheduler with an
+        # unhelpful tensor-shape error rather than saying what is wrong.
+        effective = int(self.num_inference_steps * self.strength)
+        if effective < 1:
+            raise ValueError(
+                f"num_inference_steps={self.num_inference_steps} at "
+                f"strength={self.strength} gives int({self.num_inference_steps} * "
+                f"{self.strength}) = 0 denoising steps, so the pipeline would do "
+                f"nothing and crash in the scheduler. Raise num_inference_steps to "
+                f"at least {int(1 / self.strength) + 1}, or raise strength to at "
+                f"least {1 / self.num_inference_steps:.2f}."
             )
 
 
@@ -154,14 +168,33 @@ class DiffusionRestorer:
             ) from error
 
         started = time.perf_counter()
-        try:
-            pipe = AutoPipelineForImage2Image.from_pretrained(
-                self.config.model_id,
-                torch_dtype=torch.float16 if self.device.type == "cuda" else torch.float32,
-                safety_checker=None,
-                requires_safety_checker=False,
-            )
-        except Exception as error:  # noqa: BLE001 - hub/network errors vary widely
+        dtype = torch.float16 if self.device.type == "cuda" else torch.float32
+        kwargs = {
+            "torch_dtype": dtype,
+            "safety_checker": None,
+            "requires_safety_checker": False,
+        }
+        if dtype is torch.float16:
+            # Only the fp16 shards are worth downloading on a 6 GB card, so ask
+            # for that variant explicitly rather than the fp32 defaults.
+            kwargs["variant"] = "fp16"
+
+        # Try the cache first. A model already on disk must not need the network:
+        # requiring a hub round-trip turns a transient socket error into a fatal
+        # TierUnavailable even though every weight is present locally.
+        errors: list[Exception] = []
+        pipe = None
+        for local_only in (True, False):
+            try:
+                pipe = AutoPipelineForImage2Image.from_pretrained(
+                    self.config.model_id, local_files_only=local_only, **kwargs
+                )
+                break
+            except Exception as error:  # noqa: BLE001 - hub/network errors vary widely
+                errors.append(error)
+
+        if pipe is None:
+            error = errors[-1]
             raise TierUnavailable(
                 f"could not load {self.config.model_id!r}: {error}\n"
                 f"  Weights come from huggingface.co. Fix by restoring network "
