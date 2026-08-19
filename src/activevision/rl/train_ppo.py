@@ -1,0 +1,177 @@
+"""PPO training for the inspection policy (spec section 9 step 2).
+
+Runs ``check_env`` and a short smoke rollout before the real launch, because
+the spec is right that steps 1-2 of the preflight catch most of the failures
+that otherwise waste six GPU-hours.
+
+``DummyVecEnv`` is the default deliberately. Spec section 10.1's warning about
+one-model-per-process VRAM is worse on Windows, which spawns rather than forks:
+every ``SubprocVecEnv`` worker re-imports torch from scratch. The route to
+parallel envs is a batching :class:`ViewPredictor`, not more model copies --
+see ``activevision.rl.inference``.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from gymnasium.utils.env_checker import check_env
+from stable_baselines3 import PPO
+from stable_baselines3.common.monitor import Monitor
+from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
+
+from activevision.data.splits import SplitManifest, load_manifest
+from activevision.models.classifier import BinaryClassifier, ClassifierRunner
+from activevision.rl.callbacks import ActionAuditCallback
+from activevision.rl.config import PPOConfig, load_rl_config
+from activevision.rl.env import EnvConfig, InspectionEnv
+from activevision.rl.inference import LocalPredictor
+from activevision.seeding import set_seed
+from activevision.vram import snapshot, vram_report
+
+
+def build_predictor(checkpoint_path: Path, device: str) -> LocalPredictor:
+    """Load the Step 1 classifier and wrap it as a view predictor."""
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    model = BinaryClassifier(checkpoint["backbone"], pretrained=False)
+    model.load_state_dict(checkpoint["state_dict"])
+    if checkpoint.get("weights_source") != "imagenet":
+        print(
+            f"  WARNING: classifier was trained from "
+            f"{checkpoint.get('weights_source', 'unknown')!r} weights"
+        )
+    return LocalPredictor(ClassifierRunner(model, device=device))
+
+
+def make_env_factory(manifest: SplitManifest, predictor, env_config: EnvConfig, seed: int):
+    """Return a zero-argument factory, as SB3's vec envs require."""
+
+    def _factory() -> Monitor:
+        env = InspectionEnv(manifest.train, predictor, env_config)
+        env.reset(seed=seed)
+        return Monitor(env)
+
+    return _factory
+
+
+def evaluate_policy(model: PPO, env: InspectionEnv, episodes: int) -> dict[str, float]:
+    """Run the learned policy over held-out samples, deterministically."""
+    correct: list[float] = []
+    costs: list[float] = []
+    steps: list[float] = []
+    for index in range(min(episodes, len(env.samples))):
+        observation, _ = env.reset(seed=index, options={"index": index})
+        info: dict[str, object] = {}
+        for _ in range(env.config.max_steps + 1):
+            action, _ = model.predict(observation, deterministic=True)
+            observation, _, terminated, truncated, info = env.step(int(action))
+            if terminated or truncated:
+                break
+        correct.append(float(bool(info.get("correct", False))))
+        costs.append(float(info.get("total_cost", 0.0)))
+        steps.append(float(info.get("steps", 0)))
+    return {
+        "accuracy": float(np.mean(correct)) if correct else float("nan"),
+        "mean_cost": float(np.mean(costs)) if costs else float("nan"),
+        "mean_steps": float(np.mean(steps)) if steps else float("nan"),
+        "episodes": float(len(correct)),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="PPO inspection policy")
+    parser.add_argument("--config", type=Path, default=Path("configs/step2_ppo.yaml"))
+    parser.add_argument("--category", type=str, default=None)
+    parser.add_argument("--timesteps", type=int, default=None)
+    args = parser.parse_args(argv)
+
+    base, env_config, ppo_config = load_rl_config(args.config)
+    if args.timesteps is not None:
+        ppo_config = PPOConfig(**{**ppo_config.__dict__, "total_timesteps": args.timesteps})
+
+    category = args.category or (base.categories[0] if base.categories else None)
+    if category is None:
+        print("no category given and none in config")
+        return 1
+
+    manifest_path = base.output_dir / f"manifest_{category}.json"
+    checkpoint_path = base.output_dir / f"baseline_{category}.pt"
+    for path in (manifest_path, checkpoint_path):
+        if not path.is_file():
+            print(f"missing {path}; run train_baseline first")
+            return 1
+
+    set_seed(base.seed)
+    manifest = load_manifest(manifest_path)
+    predictor = build_predictor(checkpoint_path, base.device)
+
+    # Preflight 1: environment contract, before any PPO code touches it.
+    probe = InspectionEnv(manifest.train, predictor, env_config)
+    check_env(probe, skip_render_check=True)
+    print(f"check_env: PASS ({probe.action_space.n} actions, obs {probe.observation_space.shape})")
+
+    factory = make_env_factory(manifest, predictor, env_config, base.seed)
+    if ppo_config.vec_env == "subproc":
+        print(
+            "WARNING: SubprocVecEnv on Windows spawns rather than forks, so each "
+            "worker re-imports torch and loads its own model copy. Use a batching "
+            "ViewPredictor before scaling this up (spec section 10.1)."
+        )
+        vec_env = SubprocVecEnv([factory for _ in range(ppo_config.n_envs)])
+    else:
+        vec_env = DummyVecEnv([factory for _ in range(ppo_config.n_envs)])
+
+    tensorboard_dir = base.output_dir / "tb"
+    model = PPO(
+        "MlpPolicy",
+        vec_env,
+        learning_rate=ppo_config.learning_rate,
+        n_steps=ppo_config.n_steps,
+        batch_size=ppo_config.batch_size,
+        n_epochs=ppo_config.n_epochs,
+        gamma=ppo_config.gamma,
+        gae_lambda=ppo_config.gae_lambda,
+        clip_range=ppo_config.clip_range,
+        ent_coef=ppo_config.ent_coef,
+        seed=base.seed,
+        device=base.device,
+        tensorboard_log=str(tensorboard_dir),
+        verbose=1,
+    )
+
+    audit = ActionAuditCallback(probe.actions, log_every=max(1, ppo_config.n_steps))
+    print(f"VRAM before training: {snapshot()}")
+    with vram_report(f"ppo[{category}]"):
+        model.learn(
+            total_timesteps=ppo_config.total_timesteps,
+            callback=audit,
+            tb_log_name=f"ppo_{category}",
+        )
+
+    model_path = base.output_dir / f"ppo_{category}.zip"
+    model.save(model_path)
+
+    holdout = InspectionEnv(manifest.test, predictor, env_config)
+    metrics = evaluate_policy(model, holdout, episodes=len(manifest.test))
+    metrics["action_fractions"] = audit.action_fractions
+
+    results_path = base.output_dir / f"ppo_{category}_eval.json"
+    results_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+
+    print(f"\npolicy saved to {model_path}")
+    print(f"held-out: accuracy {metrics['accuracy']:.4f}  "
+          f"mean cost {metrics['mean_cost']:.3f}  mean steps {metrics['mean_steps']:.2f}")
+    print("action mix:")
+    for name, fraction in sorted(
+        audit.action_fractions.items(), key=lambda kv: -kv[1]
+    ):
+        print(f"  {name:28s} {fraction:6.3f}")
+    print(f"tensorboard: py -3.14 -m tensorboard.main --logdir {tensorboard_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

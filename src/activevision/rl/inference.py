@@ -1,0 +1,115 @@
+"""The inference seam between environments and the classifier.
+
+Spec section 10.1 is explicit that the highest-leverage parallelisation decision
+in this project is separating environment parallelism from model inference: if
+each ``SubprocVecEnv`` worker loads its own copy of the CNN onto the GPU, N envs
+means N times the VRAM and you OOM at 3-4 envs on a 6 GB card.
+
+This module is that separation, introduced now while there is one environment,
+so adding batched shared inference later is a change *here* and nowhere else.
+:class:`LocalPredictor` is the direct implementation used with
+``DummyVecEnv``; a batching or cross-process implementation satisfies the same
+:class:`ViewPredictor` protocol and the environment code does not change.
+
+Windows makes this sharper than the spec assumes: multiprocessing spawns rather
+than forks, so every worker re-imports torch from scratch.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Protocol
+
+import cv2
+import numpy as np
+import torch
+
+from activevision.data.mvtec import to_tensor
+from activevision.models.classifier import ClassifierRunner
+
+
+@dataclass(frozen=True)
+class ViewPrediction:
+    """The classifier's response for one view: the RL observation, spec section 2."""
+
+    prob: float
+    confidence: float
+    embedding: np.ndarray
+
+    @property
+    def label(self) -> int:
+        """Arg-max class."""
+        return int(self.prob >= 0.5)
+
+    @property
+    def entropy(self) -> float:
+        """Binary entropy in nats. High means the classifier is undecided."""
+        p = float(np.clip(self.prob, 1e-7, 1 - 1e-7))
+        return float(-(p * np.log(p) + (1 - p) * np.log(1 - p)))
+
+
+class ViewPredictor(Protocol):
+    """What an environment needs from a classifier, and nothing more."""
+
+    @property
+    def embedding_dim(self) -> int:
+        """Width of the embedding in every :class:`ViewPrediction`."""
+        ...
+
+    def predict_view(self, view: np.ndarray, resolution: int) -> ViewPrediction:
+        """Classify one ``uint8 (H, W, 3)`` view resized to ``resolution``."""
+        ...
+
+
+class LocalPredictor:
+    """Direct, single-view inference against a resident classifier.
+
+    Correct and simple for ``DummyVecEnv``. Replace with a batching
+    implementation before scaling to ``SubprocVecEnv``; the environment does not
+    need to know which it is talking to.
+    """
+
+    def __init__(self, runner: ClassifierRunner) -> None:
+        self._runner = runner
+        self._embedding_dim = int(runner.model.embedding_dim)
+
+    @property
+    def embedding_dim(self) -> int:
+        return self._embedding_dim
+
+    def predict_view(self, view: np.ndarray, resolution: int) -> ViewPrediction:
+        """Resize one view to ``resolution`` and classify it."""
+        if view.dtype != np.uint8 or view.ndim != 3 or view.shape[2] != 3:
+            raise ValueError(f"expected uint8 (H, W, 3), got {view.dtype} {view.shape}")
+        resized = cv2.resize(view, (resolution, resolution), interpolation=cv2.INTER_AREA)
+        prediction = self._runner.predict(torch.stack([to_tensor(resized)]))
+        return ViewPrediction(
+            prob=float(prediction.prob[0]),
+            confidence=float(prediction.confidence[0]),
+            embedding=prediction.embedding[0].astype(np.float32),
+        )
+
+
+class ConstantPredictor:
+    """A deterministic stand-in used by tests and scripted-policy rollouts.
+
+    Spec section 11.2 asks for a scripted-policy rollout that confirms the loop
+    connects before any GPU-hours are spent. That check is only meaningful if it
+    does not itself depend on a trained model.
+    """
+
+    def __init__(self, prob: float = 0.5, embedding_dim: int = 8) -> None:
+        if not 0.0 <= prob <= 1.0:
+            raise ValueError(f"prob must lie in [0, 1], got {prob}")
+        self._prob = float(prob)
+        self._embedding_dim = int(embedding_dim)
+
+    @property
+    def embedding_dim(self) -> int:
+        return self._embedding_dim
+
+    def predict_view(self, view: np.ndarray, resolution: int) -> ViewPrediction:
+        return ViewPrediction(
+            prob=self._prob,
+            confidence=max(self._prob, 1.0 - self._prob),
+            embedding=np.zeros(self._embedding_dim, dtype=np.float32),
+        )
