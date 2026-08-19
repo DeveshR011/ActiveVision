@@ -144,18 +144,22 @@ before the backbone choice is written up:
 the full pipeline runs end to end** (`scripts/run_all.py`, 7/7 stages green).
 
 Measured results, including the ones that contradict the spec, are in
-[RESULTS.md](RESULTS.md). The headline: **a tuned early-exit cascade beats the
-RL agent** — same accuracy at 4.5x less compute — which spec §5 explicitly
-names as a publishable outcome.
+[RESULTS.md](RESULTS.md). The headline: **no method beats a tuned early-exit
+cascade, and RL only ties it** — by learning to stop immediately at a cheap
+resolution, i.e. rediscovering a rule you could write by hand. Spec §5 names
+that outcome as publishable.
+
+All three restoration tiers now run on real weights (Real-ESRGAN via spandrel,
+SD-Turbo via diffusers) and all three costs are measured, not assumed.
 
 Still outstanding:
 
-- Tier 2 (spandrel) and Tier 3 (SD-Turbo) have never executed: no network
-  access to their weights. Both fail loudly rather than degrading silently.
-- Tier 2/3 costs in `rl/env.py` are placeholders. Run
-  `scripts/calibrate_tier_costs.py` before reporting any Pareto curve.
-- The RL env charges a full-resolution observation at `reset()` before the
-  agent can act, which structurally handicaps it against a cascade that starts
-  cheap. This is the highest-value next experiment.
-- Everything ran on synthetic data with from-scratch weights. Nothing transfers
-  to MVTec AD without re-running.
+- **MVTec AD** is licence-gated and not included. Everything ran on synthetic
+  data with from-scratch weights, so nothing transfers without re-running.
+- `download.pytorch.org` is unreachable, so torchvision pretrained weights are
+  unavailable. `timm` reaches ImageNet weights through HuggingFace, which does
+  work — rewiring the default backbones through timm would remove the single
+  largest caveat on every number here.
+- Single seed throughout: no error bars.
+- The consistency signal fires on 2.6% of images and misses 85% of errors; it
+  needs a lower threshold or a continuous score before it is usable.

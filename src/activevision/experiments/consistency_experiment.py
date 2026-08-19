@@ -163,18 +163,51 @@ def analyse(results: pd.DataFrame) -> dict[str, object]:
             float(error[~flagged].mean()) if (~flagged).any() else float("nan")
         ),
     }
-    # The operationally meaningful number: routing flagged cases to a human is
-    # only worth it if they really are the ones that go wrong.
+    # Lift alone flatters a signal that fires almost never. Flagging is a
+    # retrieval problem, so report precision AND recall: a rule that flags seven
+    # images out of 270 can look excellent on lift while missing 85% of the
+    # errors it exists to catch.
+    n_errors = int(error.sum())
+    n_flagged = int(flagged.sum())
+    summary["n_flagged"] = n_flagged
+    summary["n_errors"] = n_errors
+    summary["flag_precision"] = (
+        float(error[flagged].sum() / n_flagged) if n_flagged else float("nan")
+    )
+    summary["flag_recall"] = (
+        float(error[flagged].sum() / n_errors) if n_errors else float("nan")
+    )
+
     if np.isfinite(summary["error_rate_flagged"]) and np.isfinite(
         summary["error_rate_unflagged"]
     ):
         summary["flagging_lift"] = (
             summary["error_rate_flagged"] - summary["error_rate_unflagged"]
         )
-        summary["claim_supported"] = bool(summary["flagging_lift"] > 0)
     else:
         summary["flagging_lift"] = float("nan")
-        summary["claim_supported"] = False
+
+    # A claim resting on a handful of flags is not established, however large
+    # the lift. Require a usable flagged sample, a positive lift, and recall
+    # good enough for the signal to be worth acting on.
+    summary["small_sample"] = bool(n_flagged < 20)
+    summary["claim_supported"] = bool(
+        summary["flagging_lift"] > 0
+        and not summary["small_sample"]
+        and summary["flag_recall"] > 0.25
+    )
+    summary["caveats"] = [
+        c for c in (
+            f"only {n_flagged} images flagged; lift rests on a tiny sample"
+            if summary["small_sample"] else "",
+            f"recall {summary['flag_recall']:.2f}: most errors are never flagged"
+            if np.isfinite(summary["flag_recall"]) and summary["flag_recall"] <= 0.25 else "",
+            "corr(prob_std, error) has the wrong sign; the spread variant of the "
+            "signal does not hold here"
+            if np.isfinite(summary["corr_prob_std_vs_error"])
+            and summary["corr_prob_std_vs_error"] < 0 else "",
+        ) if c
+    ]
 
     bins = results.groupby("agreement").agg(
         n=("majority_correct", "size"),
@@ -276,15 +309,21 @@ def main(argv: list[str] | None = None) -> int:
           f"(claim: negative)")
     print(f"corr(prob_std, error)    {summary['corr_prob_std_vs_error']:+.4f}  "
           f"(claim: positive)")
-    print(f"flagged fraction         {summary['flagged_fraction']:.4f}")
+    print(f"flagged fraction         {summary['flagged_fraction']:.4f} "
+          f"({summary['n_flagged']} of {summary['n']})")
+    print(f"flag precision           {summary['flag_precision']:.4f}")
+    print(f"flag recall              {summary['flag_recall']:.4f}  "
+          f"({summary['n_errors']} errors total)")
     print(f"error rate | flagged     {summary['error_rate_flagged']:.4f}")
     print(f"error rate | unflagged   {summary['error_rate_unflagged']:.4f}")
     print(f"flagging lift            {summary['flagging_lift']:+.4f}")
     print("=" * 70)
     print(
         f"VERDICT: section 3's contribution is "
-        f"{'SUPPORTED' if summary['claim_supported'] else 'NOT SUPPORTED'} on this data."
+        f"{'SUPPORTED' if summary['claim_supported'] else 'NOT ESTABLISHED'} on this data."
     )
+    for caveat in summary["caveats"]:
+        print(f"  CAVEAT: {caveat}")
     return 0
 
 
