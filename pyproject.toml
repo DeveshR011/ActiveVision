@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "activevision"
+version = "0.1.0"
+description = "Cost-aware visual inspection with gated generative restoration"
+requires-python = ">=3.14"
+dependencies = [
+    "numpy>=2.3",
+    "pillow>=12",
+    "opencv-python>=4.13",
+    "matplotlib>=3.10",
+    "pandas>=2.3",
+    "pyyaml>=6.0",
+    "tqdm>=4.67",
+]
+
+# torch/torchvision are deliberately NOT listed: the installed build is a
+# CUDA-local version (2.10.0+cu128) and listing them risks pip resolving a
+# CPU wheel over the top.
+
+[project.optional-dependencies]
+dev = ["pytest>=9.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "cuda: requires a CUDA device",
+    "slow: takes more than a few seconds",
+]
