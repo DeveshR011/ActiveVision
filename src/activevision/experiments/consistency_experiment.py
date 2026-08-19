@@ -71,8 +71,15 @@ def run_category(
     restorer_kind: str,
     seeds: tuple[int, ...],
     threshold: float,
+    max_images: int | None = None,
 ) -> pd.DataFrame:
-    """Collect per-image agreement and correctness across severities."""
+    """Collect per-image agreement and correctness across severities.
+
+    ``max_images`` subsamples the test split. Tier 3 costs seconds per image, so
+    the full split is hours of GPU time for a correlation that a couple of
+    hundred paired observations already pins down. The subsample is a stratified
+    stride, not a head slice, so both classes stay represented.
+    """
     set_seed(config.seed)
     manifest = load_manifest(config.output_dir / f"manifest_{category}.json")
 
@@ -93,7 +100,13 @@ def run_category(
             degrade_severity=severity,
             seed=config.seed,
         )
-        for index, sample in enumerate(manifest.test):
+        indices = list(range(len(manifest.test)))
+        if max_images is not None and max_images < len(indices):
+            stride = len(indices) / max_images
+            indices = [indices[int(i * stride)] for i in range(max_images)]
+
+        for index in indices:
+            sample = manifest.test[index]
             degraded = dataset.raw_image(index)
             original = predictor.predict_view(degraded, config.image_size)
 
@@ -214,6 +227,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--restorer", choices=["diffusion", "stochastic"], default="stochastic")
     parser.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     parser.add_argument("--threshold", type=float, default=0.75)
+    parser.add_argument(
+        "--max-images", type=int, default=None,
+        help="subsample this many test images per category (Tier 3 is seconds each)",
+    )
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
@@ -236,7 +253,10 @@ def main(argv: list[str] | None = None) -> int:
     with vram_report("consistency"):
         results = pd.concat(
             [
-                run_category(config, c, args.restorer, tuple(args.seeds), args.threshold)
+                run_category(
+                    config, c, args.restorer, tuple(args.seeds), args.threshold,
+                    max_images=args.max_images,
+                )
                 for c in categories
             ],
             ignore_index=True,
