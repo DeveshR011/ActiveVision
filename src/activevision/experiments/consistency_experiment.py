@@ -1,0 +1,272 @@
+"""Does restoration consistency predict prediction error? (spec section 7.4)
+
+This is the experiment that decides whether spec section 3's contribution is
+real or decorative. The claim under test: when restored candidates disagree,
+the restorer is inventing detail rather than recovering it, so the prediction
+should be trusted less.
+
+Procedure, per image and per degradation severity:
+
+1. Classify the degraded image -> the original vote.
+2. Generate N restored candidates at different seeds and classify each.
+3. Score agreement (:func:`score_consistency`).
+4. Record whether the final majority prediction was correct.
+
+Then bin by agreement and plot error rate per bin. The claim survives only if
+error rate falls as agreement rises. Reported alongside is the flagged-subset
+error rate versus the unflagged one -- the number that actually matters
+operationally, because it says how much worse the cases you route to a human
+really are.
+
+A negative result here is publishable and must not be buried: it says the
+signal does not work, which is worth knowing before building a system on it.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import torch  # noqa: E402
+
+from activevision.config import Config, load_config  # noqa: E402
+from activevision.data.mvtec import MVTecDataset  # noqa: E402
+from activevision.data.splits import load_manifest  # noqa: E402
+from activevision.models.classifier import BinaryClassifier, ClassifierRunner  # noqa: E402
+from activevision.restoration.base import Tier  # noqa: E402
+from activevision.restoration.classical import StochasticClassicalRestorer  # noqa: E402
+from activevision.restoration.consistency import score_consistency  # noqa: E402
+from activevision.rl.inference import LocalPredictor  # noqa: E402
+from activevision.seeding import set_seed  # noqa: E402
+from activevision.vram import vram_report  # noqa: E402
+
+
+def build_restorer(kind: str, device: str):
+    """Return a restorer exposing ``restore_multi``.
+
+    ``diffusion`` is the real Tier 3 and the one to report. ``stochastic`` is a
+    jittered-classical stand-in for when diffusion weights are unreachable; its
+    results are a stochastic-restoration ablation, not the diffusion result,
+    because parameter jitter cannot invent structure the way a generative prior
+    can -- and inventing structure is the failure the signal exists to detect.
+    """
+    if kind == "stochastic":
+        return StochasticClassicalRestorer()
+    if kind == "diffusion":
+        from activevision.restoration.diffusion import DiffusionConfig, DiffusionRestorer
+
+        return DiffusionRestorer(DiffusionConfig(device=device, keep_resident=True))
+    raise ValueError(f"unknown restorer {kind!r}; expected 'diffusion' or 'stochastic'")
+
+
+def run_category(
+    config: Config,
+    category: str,
+    restorer_kind: str,
+    seeds: tuple[int, ...],
+    threshold: float,
+) -> pd.DataFrame:
+    """Collect per-image agreement and correctness across severities."""
+    set_seed(config.seed)
+    manifest = load_manifest(config.output_dir / f"manifest_{category}.json")
+
+    checkpoint = torch.load(
+        config.output_dir / f"baseline_{category}.pt", map_location="cpu", weights_only=True
+    )
+    model = BinaryClassifier(checkpoint["backbone"], pretrained=False)
+    model.load_state_dict(checkpoint["state_dict"])
+    predictor = LocalPredictor(ClassifierRunner(model, device=config.device))
+    restorer = build_restorer(restorer_kind, config.device)
+
+    rows: list[dict[str, object]] = []
+    for severity in config.severities:
+        dataset = MVTecDataset(
+            manifest.test,
+            image_size=config.image_size,
+            degrade_axis=config.degrade_axis,
+            degrade_severity=severity,
+            seed=config.seed,
+        )
+        for index, sample in enumerate(manifest.test):
+            degraded = dataset.raw_image(index)
+            original = predictor.predict_view(degraded, config.image_size)
+
+            candidates = restorer.restore_multi(degraded, seeds=seeds)
+            candidate_probs = [
+                predictor.predict_view(c.image, config.image_size).prob for c in candidates
+            ]
+            consistency = score_consistency(
+                original.prob, candidate_probs, agreement_threshold=threshold
+            )
+            rows.append(
+                {
+                    "category": category,
+                    "severity": severity,
+                    "label": int(sample.label),
+                    "original_prob": original.prob,
+                    "original_correct": int(original.label == sample.label),
+                    "majority_correct": int(consistency.majority_label == sample.label),
+                    **consistency.as_dict(),
+                    "restorer": restorer_kind,
+                    "weights_source": checkpoint.get("weights_source", "unknown"),
+                }
+            )
+        print(
+            f"  [{category} sev {severity}] "
+            f"flagged {np.mean([r['flagged'] for r in rows if r['severity'] == severity]):.3f}  "
+            f"acc {np.mean([r['majority_correct'] for r in rows if r['severity'] == severity]):.3f}"
+        )
+    if hasattr(restorer, "unload"):
+        restorer.unload()
+    return pd.DataFrame.from_records(rows)
+
+
+def analyse(results: pd.DataFrame) -> dict[str, object]:
+    """Test the section 7.4 claim: does low agreement predict error?"""
+    error = 1 - results["majority_correct"].to_numpy()
+    agreement = results["agreement"].to_numpy()
+    prob_std = results["prob_std"].to_numpy()
+
+    def _correlation(x: np.ndarray) -> float:
+        if np.std(x) < 1e-12 or np.std(error) < 1e-12:
+            return float("nan")
+        return float(np.corrcoef(x, error)[0, 1])
+
+    flagged = results["flagged"].to_numpy().astype(bool)
+    summary: dict[str, object] = {
+        "n": int(len(results)),
+        "overall_error_rate": float(error.mean()),
+        "corr_agreement_vs_error": _correlation(agreement),
+        "corr_prob_std_vs_error": _correlation(prob_std),
+        "flagged_fraction": float(flagged.mean()),
+        "error_rate_flagged": float(error[flagged].mean()) if flagged.any() else float("nan"),
+        "error_rate_unflagged": (
+            float(error[~flagged].mean()) if (~flagged).any() else float("nan")
+        ),
+    }
+    # The operationally meaningful number: routing flagged cases to a human is
+    # only worth it if they really are the ones that go wrong.
+    if np.isfinite(summary["error_rate_flagged"]) and np.isfinite(
+        summary["error_rate_unflagged"]
+    ):
+        summary["flagging_lift"] = (
+            summary["error_rate_flagged"] - summary["error_rate_unflagged"]
+        )
+        summary["claim_supported"] = bool(summary["flagging_lift"] > 0)
+    else:
+        summary["flagging_lift"] = float("nan")
+        summary["claim_supported"] = False
+
+    bins = results.groupby("agreement").agg(
+        n=("majority_correct", "size"),
+        error_rate=("majority_correct", lambda s: 1 - float(np.mean(s))),
+    )
+    summary["by_agreement"] = {
+        float(k): {"n": int(v["n"]), "error_rate": float(v["error_rate"])}
+        for k, v in bins.to_dict("index").items()
+    }
+    return summary
+
+
+def plot(results: pd.DataFrame, summary: dict[str, object], path: Path) -> None:
+    """Agreement versus error rate -- the section 7.4 figure."""
+    by_agreement = summary["by_agreement"]
+    figure, (left, right) = plt.subplots(1, 2, figsize=(11, 4.5))
+
+    levels = sorted(by_agreement)
+    left.bar(
+        range(len(levels)),
+        [by_agreement[a]["error_rate"] for a in levels],
+        color="#b4413c",
+    )
+    left.set_xticks(range(len(levels)))
+    left.set_xticklabels([f"{a:.2f}\n(n={by_agreement[a]['n']})" for a in levels], fontsize=8)
+    left.set_xlabel("restoration agreement")
+    left.set_ylabel("error rate")
+    left.set_title("Error rate by agreement\n(claim: should fall to the right)", fontsize=10)
+    left.grid(axis="y", alpha=0.3)
+
+    right.bar(
+        ["flagged", "not flagged"],
+        [summary["error_rate_flagged"], summary["error_rate_unflagged"]],
+        color=["#b4413c", "#5d878f"],
+    )
+    right.set_ylabel("error rate")
+    right.set_title(
+        f"Flagged vs unflagged (lift {summary['flagging_lift']:+.3f})", fontsize=10
+    )
+    right.grid(axis="y", alpha=0.3)
+
+    figure.tight_layout()
+    figure.savefig(path, dpi=150)
+    plt.close(figure)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Consistency vs error (spec section 7.4)")
+    parser.add_argument("--config", type=Path, default=Path("configs/train_full_smallcnn.yaml"))
+    parser.add_argument("--restorer", choices=["diffusion", "stochastic"], default="stochastic")
+    parser.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
+    parser.add_argument("--threshold", type=float, default=0.75)
+    args = parser.parse_args(argv)
+
+    config = load_config(args.config)
+    categories = [
+        p.stem.removeprefix("baseline_")
+        for p in sorted(config.output_dir.glob("baseline_*.pt"))
+    ]
+    if not categories:
+        print(f"no trained baselines in {config.output_dir}; run train_baseline first")
+        return 1
+
+    if args.restorer == "stochastic":
+        print(
+            "NOTE: using the stochastic-classical stand-in, not Tier 3 diffusion.\n"
+            "      Report this as a stochastic-restoration ablation. Parameter\n"
+            "      jitter cannot invent structure the way a generative prior can,\n"
+            "      which is the exact failure the signal exists to detect."
+        )
+
+    with vram_report("consistency"):
+        results = pd.concat(
+            [
+                run_category(config, c, args.restorer, tuple(args.seeds), args.threshold)
+                for c in categories
+            ],
+            ignore_index=True,
+        )
+
+    results.to_csv(config.output_dir / "consistency_raw.csv", index=False)
+    summary = analyse(results)
+    (config.output_dir / "consistency_summary.json").write_text(
+        json.dumps(summary, indent=2), encoding="utf-8"
+    )
+    plot(results, summary, config.output_dir / "consistency.png")
+
+    print("\n" + "=" * 70)
+    print(f"n                        {summary['n']}")
+    print(f"overall error rate       {summary['overall_error_rate']:.4f}")
+    print(f"corr(agreement, error)   {summary['corr_agreement_vs_error']:+.4f}  "
+          f"(claim: negative)")
+    print(f"corr(prob_std, error)    {summary['corr_prob_std_vs_error']:+.4f}  "
+          f"(claim: positive)")
+    print(f"flagged fraction         {summary['flagged_fraction']:.4f}")
+    print(f"error rate | flagged     {summary['error_rate_flagged']:.4f}")
+    print(f"error rate | unflagged   {summary['error_rate_unflagged']:.4f}")
+    print(f"flagging lift            {summary['flagging_lift']:+.4f}")
+    print("=" * 70)
+    print(
+        f"VERDICT: section 3's contribution is "
+        f"{'SUPPORTED' if summary['claim_supported'] else 'NOT SUPPORTED'} on this data."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

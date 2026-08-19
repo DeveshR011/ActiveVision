@@ -144,16 +144,23 @@ def run_category(config: Config, category: str) -> pd.DataFrame:
         full_pred = (full.prob >= 0.5).astype(np.int64)
         baseline_accuracy = accuracy(labels, full_pred)
 
-        # --- Every preset in the agent's real action grid -------------------
-        probs = np.zeros((len(samples), grid.n_presets), dtype=np.float64)
+        # --- Every view the agent can actually reach ------------------------
+        # The full image is included as candidate 0 because STOP is legal on the
+        # first step: the agent can always fall back to the full-frame answer.
+        # Omitting it makes the oracle an UNDER-estimate that can drop below the
+        # baseline it is supposed to bound, and fires a spurious NO-GO.
+        n_candidates = grid.n_presets + 1
+        probs = np.zeros((len(samples), n_candidates), dtype=np.float64)
         confidences = np.zeros_like(probs)
+        probs[:, 0] = full.prob
+        confidences[:, 0] = full.confidence
         crop_seconds = 0.0
         for preset_id, box in enumerate(boxes):
             _, prediction, seconds = runner.predict_loader(
                 _loader(samples, config, severity, box)
             )
-            probs[:, preset_id] = prediction.prob
-            confidences[:, preset_id] = prediction.confidence
+            probs[:, preset_id + 1] = prediction.prob
+            confidences[:, preset_id + 1] = prediction.confidence
             crop_seconds += seconds
 
         predictions = (probs >= 0.5).astype(np.int64)

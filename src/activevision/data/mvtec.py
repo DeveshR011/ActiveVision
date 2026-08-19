@@ -18,6 +18,7 @@ from torch.utils.data import Dataset
 from activevision.crops import CropBox
 from activevision.data.degrade import degrade
 from activevision.data.splits import Sample
+from activevision.seeding import new_rng
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
@@ -70,8 +71,10 @@ class MVTecDataset(Dataset):
         degrade_severity: int = 0,
         seed: int = 0,
         crop: CropBox | None = None,
+        augment: bool = False,
     ) -> None:
         self.samples = list(samples)
+        self.augment = augment
         self.image_size = image_size
         self.degrade_axis = degrade_axis
         self.degrade_severity = degrade_severity
@@ -89,9 +92,35 @@ class MVTecDataset(Dataset):
             image = degrade(image, self.degrade_axis, self.degrade_severity, self.seed + index)
         if self.crop is not None:
             image = self.crop.apply(image)
+        if self.augment:
+            image = self._augment(image, index)
         return cv2.resize(
             image, (self.image_size, self.image_size), interpolation=cv2.INTER_AREA
         )
+
+    def _augment(self, image: np.ndarray, index: int) -> np.ndarray:
+        """Random-resized-crop plus flips, drawn from a per-item local generator.
+
+        This exists because of a measured failure: a classifier trained only on
+        full frames collapses to a single class on every crop the agent can
+        take, since a crop resized back up is a zoom level it has never seen.
+        Without scale augmentation the crop actions are all out-of-distribution
+        and the agent cannot benefit from looking closer -- which shows up as
+        the oracle ceiling falling *below* the full-image baseline.
+        """
+        rng = new_rng(self.seed * 100_003 + index)
+        height, width = image.shape[:2]
+        scale = float(rng.uniform(0.35, 1.0))
+        box_h = max(8, int(height * scale))
+        box_w = max(8, int(width * scale))
+        top = int(rng.integers(0, height - box_h + 1))
+        left = int(rng.integers(0, width - box_w + 1))
+        out = image[top : top + box_h, left : left + box_w]
+        if rng.random() < 0.5:
+            out = out[:, ::-1]
+        if rng.random() < 0.5:
+            out = out[::-1, :]
+        return np.ascontiguousarray(out)
 
     def __getitem__(self, index: int) -> dict[str, object]:
         return {

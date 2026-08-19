@@ -26,15 +26,25 @@ from activevision.vram import snapshot, vram_report
 
 
 def make_loader(
-    samples: list, config: Config, severity: int = 0, shuffle: bool = False
+    samples: list,
+    config: Config,
+    severity: int = 0,
+    shuffle: bool = False,
+    augment: bool = False,
 ) -> DataLoader:
-    """Build a DataLoader over one split at one degradation severity."""
+    """Build a DataLoader over one split at one degradation severity.
+
+    ``augment`` enables scale/flip augmentation and belongs on the training
+    split only. It is what makes the agent's crop actions in-distribution;
+    without it a crop is a zoom level the classifier has never seen.
+    """
     dataset = MVTecDataset(
         samples,
         image_size=config.image_size,
         degrade_axis=config.degrade_axis,
         degrade_severity=severity,
         seed=config.seed,
+        augment=augment,
     )
     return DataLoader(
         dataset,
@@ -82,7 +92,7 @@ def train_one_category(config: Config, category: str) -> tuple[BinaryClassifier,
     with vram_report(f"train[{category}]"):
         train_classifier(
             model,
-            make_loader(manifest.train, config, severity=0, shuffle=True),
+            make_loader(manifest.train, config, severity=0, shuffle=True, augment=True),
             make_loader(manifest.val, config, severity=0),
             epochs=config.epochs,
             learning_rate=config.learning_rate,

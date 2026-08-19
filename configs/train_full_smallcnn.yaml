@@ -1,0 +1,70 @@
+# Full training run on the larger synthetic dataset.
+#
+# pretrained: false is a DELIBERATE choice here, not a fallback. Neither
+# download.pytorch.org nor huggingface.co is reachable from this machine, and a
+# silent fall back to random weights would produce numbers that look real. Every
+# results row carries weights_source="random" so this can never be mistaken for
+# an ImageNet-pretrained result.
+#
+# From-scratch training is legitimate on this dataset: the synthetic defects are
+# high-contrast pasted blobs, so a small CNN can learn them without transfer.
+# It is NOT a substitute for the MVTec AD result -- swap dataset_root and set
+# pretrained: true once the licenced data and network access are available.
+
+dataset_root: outputs/synthetic_mvtec_large
+output_dir: outputs/train_full
+
+categories: []
+
+backbone: smallcnn
+pretrained: false
+image_size: 128
+
+batch_size: 64
+epochs: 25
+learning_rate: 0.001
+weight_decay: 0.0001
+seed: 0
+device: cuda
+num_workers: 0
+
+degrade_axis: blur
+severities: [0, 2, 4]
+
+n_synthetic_positives: 200
+split_ratios: [0.6, 0.2, 0.2]
+
+zoom_levels: [0.5, 0.25]
+min_crop_size: 32
+
+headroom_threshold_pp: 2.0
+
+# --- cascade baseline E (spec section 5) -------------------------------------
+cascade:
+  # Exit at the first stage whose confidence clears its threshold. Tuned on the
+  # validation split by tune_cascade, not hand-picked.
+  resolutions: [64, 96, 128]
+  thresholds: [0.95, 0.90]
+
+# --- RL (spec section 5 baselines F and G) -----------------------------------
+env:
+  max_steps: 8
+  base_resolution: 128
+  resolution_levels: [64, 128]
+  degrade_axis: blur
+  degrade_severity: 0
+
+reward:
+  correct: 1.0
+  incorrect: -1.0
+  cost_weight: 0.05
+  timeout_penalty: -0.25
+
+ppo:
+  total_timesteps: 120000
+  n_envs: 1
+  n_steps: 512
+  batch_size: 64
+  learning_rate: 0.0003
+  ent_coef: 0.01
+  vec_env: dummy

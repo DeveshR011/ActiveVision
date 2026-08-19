@@ -1,0 +1,189 @@
+"""Baseline E: tuned early-exit cascade (spec sections 5 and 7.2).
+
+Comparing E against G is what tells you whether RL beats a well-tuned non-RL
+heuristic. Spec section 5 is explicit that this number has to exist in the
+writeup even if it is not flattering, so this script produces the cascade's
+whole accuracy/compute curve rather than one operating point.
+
+Thresholds are fitted on the validation split and evaluated on test. Tuning on
+test would make the cascade look better than it is and quietly hand the RL
+agent an unfair win.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+from torch.utils.data import DataLoader
+
+from activevision.baselines.cascade import pareto_frontier, run_cascade, stage_costs, tune_thresholds
+from activevision.config import Config, load_config
+from activevision.data.mvtec import MVTecDataset
+from activevision.data.splits import Sample, load_manifest
+from activevision.models.classifier import BinaryClassifier, ClassifierRunner
+from activevision.seeding import set_seed
+from activevision.vram import vram_report
+
+DEFAULT_RESOLUTIONS = (64, 96, 128)
+
+
+def stage_probabilities(
+    runner: ClassifierRunner,
+    samples: list[Sample],
+    config: Config,
+    resolutions: tuple[int, ...],
+    severity: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return ``(stage_probs, labels)`` by running every stage once.
+
+    Each stage is one full pass at one resolution. Caching them here turns
+    threshold tuning into a numpy grid search instead of thousands of GPU
+    passes.
+    """
+    columns: list[np.ndarray] = []
+    labels = np.array([s.label for s in samples], dtype=np.int64)
+    for resolution in resolutions:
+        loader = DataLoader(
+            MVTecDataset(
+                samples,
+                image_size=resolution,
+                degrade_axis=config.degrade_axis,
+                degrade_severity=severity,
+                seed=config.seed,
+            ),
+            batch_size=config.batch_size,
+            shuffle=False,
+            num_workers=config.num_workers,
+        )
+        _, prediction, _ = runner.predict_loader(loader)
+        columns.append(prediction.prob)
+    return np.stack(columns, axis=1), labels
+
+
+def run_category(config: Config, category: str, resolutions: tuple[int, ...]) -> pd.DataFrame:
+    """Tune the cascade on validation and score it on test, per severity."""
+    set_seed(config.seed)
+    manifest = load_manifest(config.output_dir / f"manifest_{category}.json")
+
+    checkpoint = torch.load(
+        config.output_dir / f"baseline_{category}.pt", map_location="cpu", weights_only=True
+    )
+    model = BinaryClassifier(checkpoint["backbone"], pretrained=False)
+    model.load_state_dict(checkpoint["state_dict"])
+    runner = ClassifierRunner(model, device=config.device)
+    runner.warmup(config.image_size, config.batch_size)
+
+    costs = stage_costs(resolutions, config.image_size)
+    rows: list[dict[str, object]] = []
+
+    for severity in config.severities:
+        val_probs, val_labels = stage_probabilities(
+            runner, manifest.val, config, resolutions, severity
+        )
+        test_probs, test_labels = stage_probabilities(
+            runner, manifest.test, config, resolutions, severity
+        )
+
+        # The headline operating point, tuned at the same cost_weight the RL
+        # agent is trained with so the two are answering the same question.
+        thresholds = tune_thresholds(val_probs, val_labels, costs, cost_weight=0.05)
+        result = run_cascade(test_probs, thresholds, costs)
+        report = result.report(test_labels)
+        rows.append(
+            {
+                "category": category,
+                "severity": severity,
+                "kind": "operating_point",
+                "cost_weight": 0.05,
+                "thresholds": list(thresholds),
+                "resolutions": list(resolutions),
+                **report.as_dict(),
+                "mean_cost": result.mean_cost,
+                "exit_rates": list(result.exit_rates),
+                "weights_source": checkpoint.get("weights_source", "unknown"),
+            }
+        )
+        print(
+            f"  [{category} sev {severity}] cascade acc {report.accuracy:.4f}  "
+            f"cost {result.mean_cost:.3f}  thresholds {thresholds}  "
+            f"exits {[f'{r:.2f}' for r in result.exit_rates]}"
+        )
+
+        # The whole curve, tuned on validation and reported on test.
+        for point in pareto_frontier(val_probs, val_labels, costs):
+            tuned = tuple(point["thresholds"])
+            test_result = run_cascade(test_probs, tuned, costs)
+            test_report = test_result.report(test_labels)
+            rows.append(
+                {
+                    "category": category,
+                    "severity": severity,
+                    "kind": "pareto",
+                    "cost_weight": point["cost_weight"],
+                    "thresholds": list(tuned),
+                    "resolutions": list(resolutions),
+                    **test_report.as_dict(),
+                    "mean_cost": test_result.mean_cost,
+                    "exit_rates": list(test_result.exit_rates),
+                    "weights_source": checkpoint.get("weights_source", "unknown"),
+                }
+            )
+    return pd.DataFrame.from_records(rows)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Baseline E: tuned early-exit cascade")
+    parser.add_argument("--config", type=Path, default=Path("configs/train_full.yaml"))
+    parser.add_argument("--resolutions", nargs="+", type=int, default=None)
+    args = parser.parse_args(argv)
+
+    config = load_config(args.config)
+    cascade_section = config.extra.get("cascade", {}) or {}
+    resolutions = tuple(
+        args.resolutions or cascade_section.get("resolutions", DEFAULT_RESOLUTIONS)
+    )
+    if sorted(resolutions) != list(resolutions):
+        print(f"resolutions must ascend (cheapest stage first), got {resolutions}")
+        return 1
+
+    categories = [
+        c for c in (config.categories or [])
+        if (config.output_dir / f"baseline_{c}.pt").is_file()
+    ] or [
+        p.stem.removeprefix("baseline_")
+        for p in sorted(config.output_dir.glob("baseline_*.pt"))
+    ]
+    if not categories:
+        print(f"no trained baselines in {config.output_dir}; run train_baseline first")
+        return 1
+
+    print(f"cascade stages: {resolutions} (costs {stage_costs(resolutions, config.image_size)})")
+    with vram_report("cascade"):
+        results = pd.concat(
+            [run_category(config, c, resolutions) for c in categories], ignore_index=True
+        )
+
+    path = config.output_dir / "cascade_baseline.csv"
+    results.to_csv(path, index=False)
+
+    operating = results[results["kind"] == "operating_point"]
+    summary = {
+        "resolutions": list(resolutions),
+        "mean_accuracy": float(operating["accuracy"].mean()),
+        "mean_cost": float(operating["mean_cost"].mean()),
+    }
+    (config.output_dir / "cascade_summary.json").write_text(
+        json.dumps(summary, indent=2), encoding="utf-8"
+    )
+
+    print(f"\n{operating[['category', 'severity', 'accuracy', 'macro_f1', 'mean_cost']].to_string(index=False)}")
+    print(f"\nwritten to {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

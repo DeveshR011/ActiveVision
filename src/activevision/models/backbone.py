@@ -41,7 +41,45 @@ class BackboneSpec:
     approx_params_m: float = 0.0
 
 
+class SmallCNN(nn.Module):
+    """A compact from-scratch CNN for when pretrained weights are unavailable.
+
+    Not part of the spec's backbone story -- the spec assumes ImageNet
+    pretraining throughout, and rightly so. This exists because the deep
+    backbones above are known to be unstable when trained from scratch on a few
+    hundred images: MobileNetV3's hard-swish and squeeze-excite blocks in
+    particular collapse to a constant prediction at this data scale, which is
+    exactly what was observed here (accuracy 0.500, macro-F1 0.333, AUROC 0.5).
+
+    Plain conv-BN-ReLU blocks with global average pooling train reliably at this
+    scale. Use this only for pipeline validation and offline experiments; report
+    any headline result with a pretrained backbone.
+    """
+
+    def __init__(self, width: int = 32) -> None:
+        super().__init__()
+        channels = [3, width, width * 2, width * 4, width * 8]
+        blocks: list[nn.Module] = []
+        for in_channels, out_channels in zip(channels, channels[1:]):
+            blocks += [
+                nn.Conv2d(in_channels, out_channels, 3, padding=1, bias=False),
+                nn.BatchNorm2d(out_channels),
+                nn.ReLU(inplace=True),
+                nn.Conv2d(out_channels, out_channels, 3, padding=1, bias=False),
+                nn.BatchNorm2d(out_channels),
+                nn.ReLU(inplace=True),
+                nn.MaxPool2d(2),
+            ]
+        self.features = nn.Sequential(*blocks)
+        self.pool = nn.AdaptiveAvgPool2d(1)
+        self.out_dim = channels[-1]
+
+    def forward(self, x):
+        return self.pool(self.features(x)).flatten(1)
+
+
 _REGISTRY: dict[str, BackboneSpec] = {
+    "smallcnn": BackboneSpec("local", "smallcnn", 256, approx_params_m=1.2),
     "mobilenetv3_small": BackboneSpec(
         "torchvision", "mobilenet_v3_small", 576, head_attr="classifier",
         approx_params_m=2.5,
@@ -130,6 +168,16 @@ def _build_torchvision(spec: BackboneSpec, pretrained: bool) -> nn.Module:
     return model
 
 
+def _build_local(spec: BackboneSpec, pretrained: bool) -> nn.Module:
+    if pretrained:
+        raise PretrainedWeightsUnavailable(
+            f"{spec.identifier!r} is a from-scratch architecture with no "
+            f"pretrained weights. Set 'pretrained: false' to use it, or pick a "
+            f"backbone from {[n for n in BACKBONES if n != 'smallcnn']}."
+        )
+    return SmallCNN()
+
+
 def _build_timm(spec: BackboneSpec, pretrained: bool) -> nn.Module:
     import timm
 
@@ -171,7 +219,11 @@ def create_backbone(
         ImportError: If a timm backbone is requested without timm installed.
     """
     spec = spec_for(name)
-    builder = _build_torchvision if spec.source == "torchvision" else _build_timm
+    builder = {
+        "torchvision": _build_torchvision,
+        "timm": _build_timm,
+        "local": _build_local,
+    }[spec.source]
 
     if not pretrained:
         return builder(spec, False), spec.embedding_dim, "random"
