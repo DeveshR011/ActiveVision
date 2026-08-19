@@ -61,10 +61,24 @@ class SplitManifest:
 def _partition(
     items: list[Sample], ratios: tuple[float, float, float]
 ) -> tuple[list[Sample], list[Sample], list[Sample]]:
-    """Split a shuffled list three ways, guaranteeing at least one item per split."""
+    """Split a shuffled list three ways, guaranteeing at least one item per split
+    whenever there are enough items to do so.
+
+    Real MVTec categories contain defect types with only a handful of test
+    images. Raising on those would abort the whole category even though every
+    other defect type has ample data, so tiny strata are distributed
+    round-robin (train first, then test, then val) instead: with one item it
+    goes to train, with two to train and test. Losing val coverage for a rare
+    defect type is a far smaller problem than losing the category.
+    """
     total = len(items)
+    if total == 0:
+        return [], [], []
     if total < 3:
-        raise ValueError(f"need at least 3 items to make three splits, got {total}")
+        # train gets the first, test the second. Test is prioritised over val
+        # because a defect type absent from test cannot be scored at all.
+        return items[:1], items[2:3], items[1:2]
+
     n_train = max(1, int(round(total * ratios[0])))
     n_val = max(1, int(round(total * ratios[1])))
     if n_train + n_val >= total:

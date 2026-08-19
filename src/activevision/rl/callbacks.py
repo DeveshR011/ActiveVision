@@ -31,24 +31,29 @@ class ActionAuditCallback(BaseCallback):
         self._episode_costs: list[float] = []
         self._episode_correct: list[float] = []
         self._episode_steps: list[float] = []
+        self._next_flush = log_every
 
     def _on_step(self) -> bool:
         for action in np.atleast_1d(self.locals.get("actions", [])):
             self._actions[int(action)] += 1
 
+        # SB3 vec envs auto-reset on done but leave the FINAL step's info in
+        # place, adding "terminal_observation" alongside it -- so this dict is
+        # the terminal one and needs no unwrapping.
         for info, done in zip(
             self.locals.get("infos", []), np.atleast_1d(self.locals.get("dones", []))
         ):
-            if not done or not isinstance(info, dict):
+            if not done or not isinstance(info, dict) or "total_cost" not in info:
                 continue
-            terminal = info.get("terminal_observation") is not None and info or info
-            if "total_cost" in terminal:
-                self._episode_costs.append(float(terminal["total_cost"]))
-                self._episode_correct.append(float(bool(terminal.get("correct", False))))
-                self._episode_steps.append(float(terminal.get("steps", 0)))
+            self._episode_costs.append(float(info["total_cost"]))
+            self._episode_correct.append(float(bool(info.get("correct", False))))
+            self._episode_steps.append(float(info.get("steps", 0)))
 
-        if self.num_timesteps % self.log_every == 0:
+        # num_timesteps advances by n_envs, so an equality test on the modulo
+        # can skip zero forever and never flush. Track the next threshold.
+        if self.num_timesteps >= self._next_flush:
             self._flush()
+            self._next_flush = self.num_timesteps + self.log_every
         return True
 
     def _flush(self) -> None:

@@ -98,6 +98,19 @@ class DiffusionConfig:
             )
 
 
+def _reraise_if_not_out_of_memory(error: BaseException) -> None:
+    """Let genuine failures through; only memory pressure earns the fallback.
+
+    CPU pipelines raise ``MemoryError`` or a plain ``RuntimeError`` rather than
+    ``torch.cuda.OutOfMemoryError``, so catching only the CUDA type would skip
+    the sequential fallback exactly when it is most needed.
+    """
+    if isinstance(error, torch.cuda.OutOfMemoryError | MemoryError):
+        return
+    if "out of memory" not in str(error).lower():
+        raise error
+
+
 class DiffusionRestorer:
     """On-demand distilled latent diffusion restoration.
 
@@ -231,7 +244,8 @@ class DiffusionRestorer:
         try:
             arrays = self._generate(pil, seeds)
             batched = True
-        except torch.cuda.OutOfMemoryError:
+        except (torch.cuda.OutOfMemoryError, MemoryError) as error:
+            _reraise_if_not_out_of_memory(error)
             empty_cache()
             arrays = []
             for seed in seeds:

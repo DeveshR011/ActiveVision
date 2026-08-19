@@ -131,6 +131,11 @@ class ClassifierRunner:
         if self.device.type == "cuda":
             torch.cuda.synchronize()
         elapsed = time.perf_counter() - started
+        if not chunks:
+            raise ValueError(
+                "DataLoader produced no batches. Check that the split is "
+                "non-empty and that drop_last is not discarding the only batch."
+            )
         merged = Prediction(
             logits=np.concatenate([c.logits for c in chunks]),
             prob=np.concatenate([c.prob for c in chunks]),

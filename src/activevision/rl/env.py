@@ -159,6 +159,7 @@ class InspectionEnv(gym.Env):
 
         self._image: np.ndarray = np.zeros((1, 1, 3), dtype=np.uint8)
         self._label: int = 0
+        self._index: int = 0
         self._view: CropBox = CropBox(0, 0, 1, 1)
         self._resolution_index: int = 0
         self._steps: int = 0
@@ -211,6 +212,7 @@ class InspectionEnv(gym.Env):
     def _info(self, terminated: bool = False, truncated: bool = False) -> dict[str, object]:
         assert self._last is not None
         return {
+            "index": self._index,
             "steps": self._steps,
             "total_cost": self._total_cost,
             "prediction": self._last.label,
@@ -298,6 +300,7 @@ class InspectionEnv(gym.Env):
         else:
             index = int(self.np_random.integers(len(self.samples)))
         sample = self.samples[index]
+        self._index = index
 
         image = load_image(Path(sample.path))
         if self.config.degrade_axis is not None and self.config.degrade_severity > 0:

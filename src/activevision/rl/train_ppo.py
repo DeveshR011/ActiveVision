@@ -46,12 +46,20 @@ def build_predictor(checkpoint_path: Path, device: str) -> LocalPredictor:
     return LocalPredictor(ClassifierRunner(model, device=device))
 
 
-def make_env_factory(manifest: SplitManifest, predictor, env_config: EnvConfig, seed: int):
-    """Return a zero-argument factory, as SB3's vec envs require."""
+def make_env_factory(
+    manifest: SplitManifest, predictor, env_config: EnvConfig, seed: int, rank: int = 0
+):
+    """Return a zero-argument factory, as SB3's vec envs require.
+
+    ``rank`` offsets the seed per environment. Without it every env in the vec
+    env draws the identical sample and degradation sequence, so N parallel envs
+    collect N copies of one trajectory and n_envs > 1 costs wall-clock while
+    adding no gradient diversity.
+    """
 
     def _factory() -> Monitor:
         env = InspectionEnv(manifest.train, predictor, env_config)
-        env.reset(seed=seed)
+        env.reset(seed=seed + rank)
         return Monitor(env)
 
     return _factory
@@ -113,16 +121,23 @@ def main(argv: list[str] | None = None) -> int:
     check_env(probe, skip_render_check=True)
     print(f"check_env: PASS ({probe.action_space.n} actions, obs {probe.observation_space.shape})")
 
-    factory = make_env_factory(manifest, predictor, env_config, base.seed)
+    factories = [
+        make_env_factory(manifest, predictor, env_config, base.seed, rank)
+        for rank in range(ppo_config.n_envs)
+    ]
     if ppo_config.vec_env == "subproc":
-        print(
-            "WARNING: SubprocVecEnv on Windows spawns rather than forks, so each "
-            "worker re-imports torch and loads its own model copy. Use a batching "
-            "ViewPredictor before scaling this up (spec section 10.1)."
+        # Refusing rather than warning: this path pickles a live CUDA model into
+        # every spawned worker, so each worker holds its own model copy plus its
+        # own CUDA context. On a 6 GB card that OOMs at a handful of envs --
+        # exactly the trap spec section 10.1 describes. The fix is a batching
+        # ViewPredictor (see activevision.rl.inference), not more model copies.
+        raise NotImplementedError(
+            "vec_env='subproc' is not supported yet: it would load one model "
+            "copy per worker and exhaust the 6 GB budget. Implement a batching "
+            "ViewPredictor in activevision.rl.inference first, then enable it "
+            "here. Use vec_env='dummy' meanwhile."
         )
-        vec_env = SubprocVecEnv([factory for _ in range(ppo_config.n_envs)])
-    else:
-        vec_env = DummyVecEnv([factory for _ in range(ppo_config.n_envs)])
+    vec_env = DummyVecEnv(factories)
 
     tensorboard_dir = base.output_dir / "tb"
     model = PPO(

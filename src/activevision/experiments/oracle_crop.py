@@ -37,7 +37,12 @@ from torch.utils.data import DataLoader  # noqa: E402
 
 from activevision.config import Config, load_config  # noqa: E402
 from activevision.crops import CropBox  # noqa: E402
-from activevision.data.mvtec import MVTecDataset, list_categories, load_mask  # noqa: E402
+from activevision.data.mvtec import (  # noqa: E402
+    MVTecDataset,
+    list_categories,
+    load_image,
+    load_mask,
+)
 from activevision.data.splits import Sample, load_manifest  # noqa: E402
 from activevision.metrics import accuracy, macro_f1  # noqa: E402
 from activevision.models.classifier import BinaryClassifier, ClassifierRunner  # noqa: E402
@@ -87,6 +92,25 @@ def centroid_box(sample: Sample, image_shape: tuple[int, int], size: tuple[int, 
     return CropBox(left=left, top=top, width=box_width, height=box_height)
 
 
+def original_image_shape(samples: list[Sample]) -> tuple[int, int]:
+    """Return the shared on-disk ``(height, width)`` of a sample set.
+
+    Crop presets must be resolved against the pre-resize image, since that is
+    what :class:`MVTecDataset` slices. Mixed sizes would make one shared grid
+    wrong for some images, so that is rejected rather than silently averaged.
+
+    Raises:
+        ValueError: If the samples are not all the same size.
+    """
+    shapes = {load_image(Path(s.path)).shape[:2] for s in samples}
+    if len(shapes) != 1:
+        raise ValueError(
+            f"crop presets need a single image size, found {sorted(shapes)}. "
+            f"Resize the category to a uniform size before running the oracle check."
+        )
+    return shapes.pop()
+
+
 def run_category(config: Config, category: str) -> pd.DataFrame:
     """Run the kill check for one category across every configured severity."""
     set_seed(config.seed)
@@ -105,8 +129,11 @@ def run_category(config: Config, category: str) -> pd.DataFrame:
     runner.warmup(config.image_size, config.batch_size)
 
     grid = config.crop_grid
-    probe = MVTecDataset(samples, image_size=config.image_size)
-    image_shape = probe.raw_image(0).shape[:2]
+    # Crops are applied by MVTecDataset to the ORIGINAL on-disk image, before
+    # the resize to image_size. Deriving boxes from the resized shape would
+    # confine every "quadrant" preset to the top-left corner of the real frame
+    # and silently understate headroom, so resolve them against the true size.
+    image_shape = original_image_shape(samples)
     boxes = grid.all_boxes(image_shape)
     tightest = boxes[-1]
 
