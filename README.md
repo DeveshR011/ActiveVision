@@ -140,8 +140,22 @@ before the backbone choice is written up:
 
 ## Status
 
-Steps 1, 2, 4 and 5 of the spec's build order are implemented; 239 tests pass.
-Not yet built: the early-exit cascade baseline (E, spec §5), the Pareto sweep
-over `cost_weight`, and the consistency-versus-error correlation experiment
-(§7.4). Tier costs in `rl/env.py` are placeholders and must be calibrated from
-measured latency before any Pareto curve is reported.
+**All six steps of the spec's build order are implemented. 275 tests pass, and
+the full pipeline runs end to end** (`scripts/run_all.py`, 7/7 stages green).
+
+Measured results, including the ones that contradict the spec, are in
+[RESULTS.md](RESULTS.md). The headline: **a tuned early-exit cascade beats the
+RL agent** — same accuracy at 4.5x less compute — which spec §5 explicitly
+names as a publishable outcome.
+
+Still outstanding:
+
+- Tier 2 (spandrel) and Tier 3 (SD-Turbo) have never executed: no network
+  access to their weights. Both fail loudly rather than degrading silently.
+- Tier 2/3 costs in `rl/env.py` are placeholders. Run
+  `scripts/calibrate_tier_costs.py` before reporting any Pareto curve.
+- The RL env charges a full-resolution observation at `reset()` before the
+  agent can act, which structurally handicaps it against a cascade that starts
+  cheap. This is the highest-value next experiment.
+- Everything ran on synthetic data with from-scratch weights. Nothing transfers
+  to MVTec AD without re-running.
