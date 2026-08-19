@@ -7,6 +7,7 @@ reimplementation of it.
 """
 from __future__ import annotations
 
+import random
 import time
 from dataclasses import dataclass
 
@@ -155,6 +156,7 @@ def train_classifier(
     device: torch.device | str = "cuda",
     class_weights: torch.Tensor | None = None,
     verbose: bool = True,
+    resolution_choices: tuple[int, ...] | None = None,
 ) -> dict[str, list[float]]:
     """Fine-tune the classifier and return the training history.
 
@@ -169,6 +171,10 @@ def train_classifier(
         device: ``"cuda"`` or ``"cpu"``. Falls back to CPU when CUDA is absent.
         class_weights: Optional ``(2,)`` tensor for imbalanced splits.
         verbose: Print per-epoch progress.
+        resolution_choices: If given, the training input size is redrawn from
+            this tuple each epoch, making the model robust to the resolutions
+            the cascade and the RL agent actually feed it. Validation always
+            runs at the loader's original size.
 
     Returns:
         ``{"train_loss": [...], "val_accuracy": [...]}``.
@@ -192,8 +198,13 @@ def train_classifier(
     best_accuracy = -1.0
     best_state: dict[str, torch.Tensor] | None = None
 
+    base_resolution = getattr(train_loader.dataset, "image_size", None)
+    epoch_rng = random.Random(0)
+
     for epoch in range(epochs):
         model.train()
+        if resolution_choices and hasattr(train_loader.dataset, "set_resolution"):
+            train_loader.dataset.set_resolution(epoch_rng.choice(list(resolution_choices)))
         running = 0.0
         seen = 0
         for batch in train_loader:
@@ -211,6 +222,11 @@ def train_classifier(
 
         train_loss = running / max(1, seen)
         history["train_loss"].append(train_loss)
+
+        # Validation is always scored at the native size, so the reported
+        # number is comparable across epochs.
+        if resolution_choices and base_resolution is not None:
+            train_loader.dataset.set_resolution(base_resolution)
 
         if val_loader is not None:
             runner = ClassifierRunner(model, device=device, amp=use_amp)

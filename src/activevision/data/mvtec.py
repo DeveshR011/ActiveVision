@@ -81,6 +81,20 @@ class MVTecDataset(Dataset):
         self.seed = seed
         self.crop = crop
 
+    def set_resolution(self, resolution: int) -> None:
+        """Change the output size in place, for multi-resolution training.
+
+        Batch collation requires every item in a batch to share a shape, so
+        resolution is varied per epoch rather than per item. Without this the
+        classifier only ever sees one input size, and both the cascade's cheap
+        stages and the agent's SET_RESOLUTION actions feed it out-of-distribution
+        inputs -- measured as the cascade collapsing to 0.55 accuracy while
+        exiting 95% of images at the cheapest stage.
+        """
+        if resolution < 8:
+            raise ValueError(f"resolution must be at least 8, got {resolution}")
+        self.image_size = resolution
+
     def __len__(self) -> int:
         return len(self.samples)
 

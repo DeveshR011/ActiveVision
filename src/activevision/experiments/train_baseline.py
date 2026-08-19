@@ -99,6 +99,11 @@ def train_one_category(config: Config, category: str) -> tuple[BinaryClassifier,
             weight_decay=config.weight_decay,
             device=config.device,
             class_weights=class_weights(manifest),
+            # Cascade stages and the agent's SET_RESOLUTION actions feed sizes
+            # below image_size; without training on them they are OOD.
+            resolution_choices=tuple(
+                sorted({config.image_size, config.image_size // 2, (config.image_size * 3) // 4})
+            ),
         )
 
     rows: list[dict[str, object]] = []

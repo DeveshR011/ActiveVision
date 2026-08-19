@@ -196,20 +196,89 @@ def check_vram_headroom(config: Config) -> Result:
 
 
 def check_env_contract(config: Config) -> Result:
-    """8. Gymnasium check_env -- not applicable until Step 2."""
+    """8. Gymnasium check_env against the real environment (spec section 11.1).
+
+    Runs before any PPO code touches the env: it catches shape, dtype and
+    API-contract bugs that otherwise surface as cryptic SB3 errors hours into a
+    training run.
+    """
+    from gymnasium.utils.env_checker import check_env
+
+    from activevision.rl.env import EnvConfig, InspectionEnv
+    from activevision.rl.inference import ConstantPredictor
+
+    category = (config.categories or list_categories(config.dataset_root))[0]
+    manifest = build_splits(
+        config.dataset_root, category, seed=config.seed, ratios=config.split_ratios
+    )
+    resolutions = tuple(sorted({config.image_size // 2, config.image_size}))
+    env_config = EnvConfig(
+        max_steps=8,
+        base_resolution=config.image_size,
+        resolution_levels=resolutions,
+        zoom_levels=config.zoom_levels,
+        min_crop_size=config.min_crop_size,
+    )
+    env = InspectionEnv(manifest.train, ConstantPredictor(0.9, 16), env_config)
+    check_env(env, skip_render_check=True)
     return Result(
-        "gym_check_env", SKIP,
-        "no RL environment exists yet (Step 2 of the build order)"
+        "gym_check_env", PASS,
+        f"{env.action_space.n} actions, obs {env.observation_space.shape}"
     )
 
 
 def check_parallel_env_vram(config: Config) -> Result:
-    """9. SubprocVecEnv VRAM under the real config -- not applicable until Step 2."""
-    return Result(
-        "parallel_env_vram", SKIP,
-        "no vectorised env yet (Step 2). Windows spawns rather than forks, so "
-        "each worker re-imports torch -- this check matters more here than on Linux"
+    """9. VRAM under the real vec-env config, before a multi-hour launch.
+
+    Only DummyVecEnv is exercised, because SubprocVecEnv is deliberately
+    refused in train_ppo: it would load one model copy per worker and exhaust
+    the 6 GB budget (spec section 10.1, worse on Windows which spawns rather
+    than forks).
+    """
+    from stable_baselines3.common.vec_env import DummyVecEnv
+
+    from activevision.rl.env import EnvConfig, InspectionEnv
+    from activevision.rl.inference import ConstantPredictor
+
+    category = (config.categories or list_categories(config.dataset_root))[0]
+    manifest = build_splits(
+        config.dataset_root, category, seed=config.seed, ratios=config.split_ratios
     )
+    env_config = EnvConfig(
+        max_steps=8,
+        base_resolution=config.image_size,
+        resolution_levels=tuple(sorted({config.image_size // 2, config.image_size})),
+        zoom_levels=config.zoom_levels,
+        min_crop_size=config.min_crop_size,
+    )
+    empty_cache()
+    before = snapshot().allocated_mb
+    n_envs = 4
+    vec = DummyVecEnv([
+        (lambda rank=rank: _seeded_env(manifest, env_config, config.seed, rank))
+        for rank in range(n_envs)
+    ])
+    vec.reset()
+    for _ in range(20):
+        vec.step(np.array([0] * n_envs))
+    peak = snapshot().allocated_mb
+    vec.close()
+    empty_cache()
+    return Result(
+        "parallel_env_vram", PASS,
+        f"{n_envs} DummyVecEnv envs used {peak - before:.1f} MiB; "
+        f"{snapshot().total_mb - peak:.0f} MiB headroom. SubprocVecEnv is refused by design."
+    )
+
+
+def _seeded_env(manifest, env_config, seed: int, rank: int):
+    """One env per rank with a distinct seed, matching train_ppo's factory."""
+    from activevision.rl.env import InspectionEnv
+    from activevision.rl.inference import ConstantPredictor
+
+    env = InspectionEnv(manifest.train, ConstantPredictor(0.9, 16), env_config)
+    env.reset(seed=seed + rank)
+    return env
 
 
 CHECKS: list[Callable[[Config], Result]] = [
