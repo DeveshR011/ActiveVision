@@ -43,8 +43,43 @@ from activevision.rl.config import load_rl_config  # noqa: E402
 from activevision.rl.env import EnvConfig, InspectionEnv  # noqa: E402
 from activevision.rl.reward import RewardConfig  # noqa: E402
 from activevision.rl.train_ppo import build_predictor, evaluate_policy  # noqa: E402
+from activevision.rl.vec_env import BatchedInspectionVecEnv  # noqa: E402
 from activevision.seeding import set_seed  # noqa: E402
 from activevision.vram import snapshot  # noqa: E402
+
+
+def load_tuned_params(output_dir: Path, fallback) -> dict[str, float]:
+    """Prefer hyperparameters fitted on validation over library defaults.
+
+    The cascade gets its thresholds tuned; comparing it against PPO on stock
+    defaults would test default hyperparameters rather than the method.
+    """
+    path = Path(output_dir) / "ppo_best_params.json"
+    if not path.is_file():
+        print(
+            "  NOTE: no ppo_best_params.json; using library defaults. Run "
+            "scripts/tune_ppo.py so the RL side is tuned like the cascade is."
+        )
+        return {
+            "learning_rate": fallback.learning_rate,
+            "ent_coef": fallback.ent_coef,
+            "n_steps": fallback.n_steps,
+            "batch_size": fallback.batch_size,
+            "n_epochs": fallback.n_epochs,
+        }
+    data = json.loads(path.read_text(encoding="utf-8"))
+    print(
+        f"  using tuned PPO params (selected on {data.get('selected_on', 'validation')}): "
+        f"lr={data['learning_rate']}, ent_coef={data['ent_coef']}, "
+        f"n_steps={data['n_steps']}"
+    )
+    return {
+        "learning_rate": float(data["learning_rate"]),
+        "ent_coef": float(data["ent_coef"]),
+        "n_steps": int(data["n_steps"]),
+        "batch_size": int(data.get("batch_size", fallback.batch_size)),
+        "n_epochs": int(data.get("n_epochs", fallback.n_epochs)),
+    }
 
 
 def make_restorers(with_restoration: bool) -> dict[Tier, object]:
@@ -67,6 +102,8 @@ def train_point(
     cost_weight: float,
     with_restoration: bool,
     timesteps: int,
+    tuned: dict[str, float] | None = None,
+    n_envs: int = 8,
 ) -> dict[str, object]:
     """Train one policy at one price of compute and score it on held-out data."""
     set_seed(base.seed)
@@ -90,21 +127,36 @@ def train_point(
         consistency_threshold=env_config.consistency_threshold,
     )
 
-    def _factory() -> Monitor:
+    params = tuned or {
+        "learning_rate": ppo_config.learning_rate,
+        "ent_coef": ppo_config.ent_coef,
+        "n_steps": ppo_config.n_steps,
+        "batch_size": ppo_config.batch_size,
+        "n_epochs": ppo_config.n_epochs,
+    }
+
+    def _factory(rank: int):
         env = InspectionEnv(manifest.train, predictor, variant)
-        env.reset(seed=base.seed)
-        return Monitor(env)
+        env.reset(seed=base.seed + rank)
+        return env
 
     probe = InspectionEnv(manifest.train, predictor, variant)
+    vec = (
+        BatchedInspectionVecEnv(
+            [(lambda rank=rank: _factory(rank)) for rank in range(n_envs)], predictor
+        )
+        if hasattr(predictor, "predict_views")
+        else DummyVecEnv([lambda: Monitor(_factory(0))])
+    )
     model = PPO(
         "MlpPolicy",
-        DummyVecEnv([_factory]),
-        learning_rate=ppo_config.learning_rate,
-        n_steps=ppo_config.n_steps,
-        batch_size=ppo_config.batch_size,
-        n_epochs=ppo_config.n_epochs,
+        vec,
+        learning_rate=params["learning_rate"],
+        n_steps=int(params["n_steps"]),
+        batch_size=int(params["batch_size"]),
+        n_epochs=int(params["n_epochs"]),
         gamma=ppo_config.gamma,
-        ent_coef=ppo_config.ent_coef,
+        ent_coef=params["ent_coef"],
         seed=base.seed,
         device=base.device,
         verbose=0,
@@ -120,6 +172,7 @@ def train_point(
         "accuracy": metrics["accuracy"],
         "mean_cost": metrics["mean_cost"],
         "mean_steps": metrics["mean_steps"],
+        "mean_pixel_fraction": metrics.get("mean_pixel_fraction", float("nan")),
         "action_fractions": audit.action_fractions,
     }
 
@@ -168,6 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--timesteps", type=int, default=15000)
     parser.add_argument("--restoration", choices=["both", "off", "on"], default="both")
+    parser.add_argument("--n-envs", type=int, default=8)
     args = parser.parse_args(argv)
 
     base, env_config, ppo_config = load_rl_config(args.config)
@@ -178,7 +232,11 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     manifest = load_manifest(base.output_dir / f"manifest_{category}.json")
-    predictor = build_predictor(base.output_dir / f"baseline_{category}.pt", base.device)
+    predictor = build_predictor(
+        base.output_dir / f"baseline_{category}.pt", base.device,
+        batched=True, max_batch=max(args.n_envs, 8),
+    )
+    tuned = load_tuned_params(base.output_dir, ppo_config)
 
     variants = {"both": [False, True], "off": [False], "on": [True]}[args.restoration]
     rows: list[dict[str, object]] = []
@@ -187,6 +245,7 @@ def main(argv: list[str] | None = None) -> int:
             row = train_point(
                 base, env_config, ppo_config, manifest, predictor,
                 cost_weight, with_restoration, args.timesteps,
+                tuned=tuned, n_envs=args.n_envs,
             )
             rows.append(row)
             print(

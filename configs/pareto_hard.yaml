@@ -1,10 +1,9 @@
-# Pareto sweep in the HARD regime (spec sections 6 and 7.5).
+# HARD regime (spec sections 6 and 7.5): weave at blur severity 4.
 #
-# The default sweep runs on clean images where Baseline A is already at 0.989,
-# so the optimal policy is trivially "STOP immediately" and the curve is flat --
-# a correct result that measures nothing. The oracle check found the real
-# headroom at weave/severity 4 (+10.23 pp), which is where an adaptive policy
-# has something to win. This config points the sweep at that regime.
+# Baseline A scores 0.534 here, and the oracle found +46.59 pp of headroom, so
+# an adaptive policy has something real to win. The clean regime is saturated
+# (Baseline A ~0.99), which makes STOP-immediately trivially optimal and every
+# hyperparameter setting indistinguishable -- correct, but it measures nothing.
 
 # Full training run on the larger synthetic dataset.
 #
@@ -70,9 +69,9 @@ reward:
 
 ppo:
   total_timesteps: 120000
-  n_envs: 1
-  n_steps: 512
+  n_envs: 8
+  n_steps: 256
   batch_size: 64
   learning_rate: 0.0003
   ent_coef: 0.01
-  vec_env: dummy
+  vec_env: batched
