@@ -1,0 +1,110 @@
+"""Run the whole pipeline end to end, in dependency order.
+
+Each stage is skipped if its outputs already exist, unless ``--force`` is given,
+so an interrupted run resumes rather than starting over.
+
+Order matters and is not arbitrary:
+
+1. ``preflight``  -- spec section 11.3. Cheap, and catches most of the failures
+   that otherwise waste hours.
+2. ``defect_stats`` -- picks which categories are worth testing, before any
+   model exists.
+3. ``baseline``   -- Baseline A, and the denominator every later cost is
+   measured against.
+4. ``oracle``     -- the go/no-go headroom number.
+5. ``cascade``    -- Baseline E, the non-RL competitor.
+6. ``consistency`` -- does agreement predict error (spec section 7.4).
+7. ``pareto``     -- the headline accuracy-versus-compute plot.
+"""
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from activevision.config import load_config
+
+PYTHON = [sys.executable]
+
+
+def stage(name: str, command: list[str], marker: Path | None, force: bool) -> tuple[str, float, int]:
+    """Run one stage, skipping it when its output marker already exists."""
+    if marker is not None and marker.exists() and not force:
+        print(f"[skip] {name} (found {marker.name})")
+        return name, 0.0, 0
+
+    print(f"\n{'=' * 70}\n[run ] {name}\n{'=' * 70}")
+    started = time.perf_counter()
+    result = subprocess.run(command, check=False)
+    elapsed = time.perf_counter() - started
+    status = "ok" if result.returncode == 0 else f"FAILED ({result.returncode})"
+    print(f"[{status}] {name} in {elapsed:.1f}s")
+    return name, elapsed, result.returncode
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run the full ActiveVision pipeline")
+    parser.add_argument("--config", type=Path, default=Path("configs/train_full_smallcnn.yaml"))
+    parser.add_argument("--force", action="store_true", help="re-run stages that already have outputs")
+    parser.add_argument("--skip", nargs="*", default=[], help="stage names to skip")
+    parser.add_argument("--pareto-timesteps", type=int, default=15000)
+    parser.add_argument("--stop-on-error", action="store_true")
+    args = parser.parse_args(argv)
+
+    config = load_config(args.config)
+    out = config.output_dir
+    out.mkdir(parents=True, exist_ok=True)
+    cfg = ["--config", str(args.config)]
+
+    stages: list[tuple[str, list[str], Path | None]] = [
+        ("preflight", PYTHON + ["scripts/preflight.py", *cfg], None),
+        (
+            "defect_stats",
+            PYTHON + ["-m", "activevision.experiments.defect_stats",
+                      "--dataset-root", str(config.dataset_root), "--output-dir", str(out)],
+            out / "defect_area_by_category.csv",
+        ),
+        ("baseline", PYTHON + ["-m", "activevision.experiments.train_baseline", *cfg],
+         out / "baseline_a.csv"),
+        ("oracle", PYTHON + ["-m", "activevision.experiments.oracle_crop", *cfg],
+         out / "oracle_crop.csv"),
+        ("cascade", PYTHON + ["-m", "activevision.experiments.cascade_baseline", *cfg],
+         out / "cascade_baseline.csv"),
+        ("consistency", PYTHON + ["-m", "activevision.experiments.consistency_experiment", *cfg],
+         out / "consistency_summary.json"),
+        (
+            "pareto",
+            PYTHON + ["-m", "activevision.experiments.pareto_sweep", *cfg,
+                      "--timesteps", str(args.pareto_timesteps)],
+            out / "pareto_sweep.csv",
+        ),
+    ]
+
+    results: list[tuple[str, float, int]] = []
+    for name, command, marker in stages:
+        if name in args.skip:
+            print(f"[skip] {name} (requested)")
+            continue
+        outcome = stage(name, command, marker, args.force)
+        results.append(outcome)
+        if outcome[2] != 0 and args.stop_on_error:
+            print(f"\nstopping: {name} failed")
+            break
+
+    print(f"\n{'=' * 70}\nSUMMARY\n{'=' * 70}")
+    for name, elapsed, code in results:
+        state = "ok     " if code == 0 else f"FAILED({code})"
+        print(f"  {state}  {name:14s} {elapsed:8.1f}s")
+
+    failures = [name for name, _, code in results if code != 0]
+    if failures:
+        print(f"\n{len(failures)} stage(s) failed: {failures}")
+        return 1
+    print(f"\nall stages ok. Artefacts in {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
