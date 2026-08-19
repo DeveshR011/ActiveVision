@@ -81,8 +81,10 @@ Baseline A here is 0.534, so this is the cell where adaptivity can pay.
 | A — full image | 0.534 | 1.00 | |
 | **E — tuned cascade** | **0.989** | **0.25** | **best accuracy AND cheapest** |
 | F — RL, inspection only | 0.989 | 1.13 | 4.5× the cascade's cost |
-| G — RL + restoration | 0.807 | 1.56 | restoration hurt here |
+| G — RL + restoration | 0.989 | 1.13 | identical to F; restoration priced out |
 | oracle ceiling | 1.000 | 13.8 | |
+
+Both RL rows are the best point on each curve. The full sweep is below.
 
 ### The cascade beats RL
 
@@ -103,17 +105,41 @@ the initial observation resolution an action (or starting at the cheapest
 level) is the obvious next experiment, and it is the single highest-value
 change to try.
 
-### Why restoration hurt (F vs G, spec §7.3)
+### Restoration adds nothing (F vs G, spec §7.3)
 
-G is worse than F at every matched budget. With compute free (`cost_weight=0`)
-G collapses to **0.534 accuracy at cost 9.0**, spending all 8 steps restoring.
-Two reasons, both worth stating:
+The full sweep, weave at severity 4:
+
+| cost_weight | F accuracy | F cost | G accuracy | G cost |
+|---|---|---|---|---|
+| 0.00 | 0.523 | 1.50 | 0.534 | 9.00 |
+| 0.01 | 0.989 | 1.48 | 0.807 | 1.56 |
+| 0.03 | 0.989 | 1.13 | 0.864 | 1.63 |
+| 0.08 | 0.989 | 1.13 | **0.989** | **1.13** |
+| 0.20 | 0.989 | 1.13 | **0.989** | **1.13** |
+
+**G ≤ F at every budget, with equality only once restoration is priced out.**
+At `cost_weight` 0.08 and above G matches F exactly — the agent has learned to
+never invoke a restoration action, so G degenerates into F. Cheap restoration
+is actively harmful (0.807 and 0.864 at low prices); expensive restoration is
+merely ignored.
+
+Two things follow, and they point in opposite directions:
+
+- **Negative for restoration.** On this data gated restoration buys nothing
+  over inspection alone, at any compute budget. That is the §7.3 answer.
+- **Positive for the gating mechanism.** The agent correctly learned to
+  suppress an action that hurts it, once that action carried an honest price.
+  The gate works even though what it gates does not.
+
+Why restoration fails here:
 
 1. The stand-in restorer is a *sharpener*, not a *deblurrer*. Against Gaussian
    blur it amplifies noise without recovering structure.
 2. Unbounded restoration degrades the image away from the training
-   distribution. The cost term is therefore protecting **accuracy**, not just
-   efficiency — a stronger argument for cost-aware control than the spec makes.
+   distribution — with compute free, G spends all 8 steps restoring and lands
+   at 0.534. The cost term is therefore protecting **accuracy**, not just
+   efficiency, which is a stronger argument for cost-aware control than the
+   spec itself makes.
 
 A real deblurring model (NAFNet at Tier 2, or a distilled diffusion restorer at
 Tier 3) could plausibly reverse this. Until that is measured, restoration is
