@@ -36,11 +36,16 @@ class PPOConfig:
     clip_range: float = 0.2
     n_epochs: int = 10
     vec_env: str = "batched"
+    policy_device: str = "cpu"
 
     def __post_init__(self) -> None:
         if self.vec_env not in ("dummy", "batched", "subproc"):
             raise ValueError(
                 f"vec_env must be 'dummy', 'batched' or 'subproc', got {self.vec_env!r}"
+            )
+        if self.policy_device not in ("cpu", "cuda", "auto"):
+            raise ValueError(
+                f"policy_device must be 'cpu', 'cuda' or 'auto', got {self.policy_device!r}"
             )
         if self.n_envs < 1:
             raise ValueError(f"n_envs must be at least 1, got {self.n_envs}")

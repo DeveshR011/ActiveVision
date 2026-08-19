@@ -191,7 +191,11 @@ def main(argv: list[str] | None = None) -> int:
         clip_range=ppo_config.clip_range,
         ent_coef=ppo_config.ent_coef,
         seed=base.seed,
-        device=base.device,
+        # The policy is a small MLP over embeddings; SB3 warns such policies run
+        # POORLY on GPU because per-update kernel launches dominate. The
+        # classifier stays on CUDA -- only the policy moves. Splitting them keeps
+        # the expensive part accelerated and the cheap part off the launch queue.
+        device=ppo_config.policy_device,
         tensorboard_log=str(tensorboard_dir),
         verbose=1,
     )
