@@ -5,6 +5,8 @@ import the RL layer.
 """
 from __future__ import annotations
 
+import json
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -14,8 +16,9 @@ import yaml
 from activevision.config import Config, load_config
 from activevision.data.degrade import AXES, MAX_SEVERITY
 from activevision.models.backbone import validate_resolutions
-from activevision.rl.env import EnvConfig
+from activevision.rl.env import DEFAULT_TIER_COSTS, EnvConfig
 from activevision.rl.reward import RewardConfig
+from activevision.restoration.base import Tier
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,52 @@ class PPOConfig:
             )
 
 
+def load_tier_costs(
+    inline: dict[str, float] | None, output_dir: Path
+) -> dict[Tier, float]:
+    """Resolve restoration tier costs, preferring measurements over guesses.
+
+    Order of precedence: an explicit ``tier_costs`` block in the config, then a
+    ``tier_costs.json`` written by ``scripts/calibrate_tier_costs.py``, then the
+    placeholders in ``rl.env``. A wrong price does not crash -- it silently
+    changes what the agent economises against and invalidates any Pareto curve
+    drawn from it -- so uncalibrated tiers are named out loud.
+    """
+    costs = dict(DEFAULT_TIER_COSTS)
+    calibrated: set[Tier] = set()
+
+    measured_path = Path(output_dir) / "tier_costs.json"
+    if measured_path.is_file():
+        data = json.loads(measured_path.read_text(encoding="utf-8"))
+        for name, value in (data.get("tier_costs") or {}).items():
+            if name in Tier.__members__:
+                costs[Tier[name]] = float(value)
+                calibrated.add(Tier[name])
+
+    for name, value in (inline or {}).items():
+        if name not in Tier.__members__:
+            raise ValueError(
+                f"unknown tier {name!r} in tier_costs; expected one of "
+                f"{[t.name for t in Tier if t is not Tier.NONE]}"
+            )
+        costs[Tier[name]] = float(value)
+        calibrated.add(Tier[name])
+
+    uncalibrated = [
+        t.name for t in (Tier.CLASSICAL, Tier.SUPER_RESOLUTION, Tier.GENERATIVE)
+        if t not in calibrated
+    ]
+    if uncalibrated:
+        warnings.warn(
+            f"tier costs are placeholders for {uncalibrated}. Run "
+            f"scripts/calibrate_tier_costs.py before reporting a Pareto curve: "
+            f"a wrong price changes what the agent learns to economise against.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+    return costs
+
+
 def load_rl_config(path: Path) -> tuple[Config, EnvConfig, PPOConfig]:
     """Read a config carrying both Step 1 and RL sections.
 
@@ -75,6 +124,8 @@ def load_rl_config(path: Path) -> tuple[Config, EnvConfig, PPOConfig]:
     # rather than discovering it as a mid-episode crash.
     validate_resolutions(base.backbone, resolution_levels)
 
+    tier_costs = load_tier_costs(env_data.get("tier_costs"), base.output_dir)
+
     env_config = EnvConfig(
         max_steps=int(env_data.get("max_steps", 8)),
         base_resolution=int(env_data.get("base_resolution", base.image_size)),
@@ -83,6 +134,12 @@ def load_rl_config(path: Path) -> tuple[Config, EnvConfig, PPOConfig]:
         min_crop_size=base.min_crop_size,
         degrade_axis=axis,
         degrade_severity=severity,
+        tier_costs=tier_costs,
+        initial_resolution=(
+            int(env_data["initial_resolution"])
+            if "initial_resolution" in env_data
+            else None
+        ),
         reward=RewardConfig(
             correct=float(reward_data.get("correct", 1.0)),
             incorrect=float(reward_data.get("incorrect", -1.0)),
