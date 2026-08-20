@@ -49,13 +49,25 @@ Therefore: **backbones → restorers → seeds.** Any other order re-runs work.
 `_build_timm` already exists and ViT-S already uses it. Move the CNNs onto the
 same path:
 
-| name | current | becomes |
-|---|---|---|
-| `mobilenetv3_small` | torchvision `mobilenet_v3_small` | timm `mobilenetv3_small_100.lamb_in1k` |
-| `resnet18` | torchvision `resnet18` | timm `resnet18.a1_in1k` |
+| name | current | becomes | embedding dim |
+|---|---|---|---|
+| `mobilenetv3_small` | torchvision `mobilenet_v3_small` | timm `mobilenetv3_small_100.lamb_in1k` | **576 → 1024** |
+| `resnet18` | torchvision `resnet18` | timm `resnet18.a1_in1k` | 512 (unchanged) |
 
+Both names verified against `timm.list_pretrained`, and both confirmed to load
+genuinely pretrained weights (first-layer statistics differ from random init).
 `vit_b_16` stays on torchvision; it is a reference point, not a working backbone.
-Embedding dimensions are unchanged (576, 512), so nothing downstream shifts shape.
+
+**MobileNetV3-Small's embedding width changes, 576 to 1024.** timm's
+`num_classes=0` pooling keeps the 1024-wide `conv_head` that torchvision's
+`classifier = Identity()` discarded. Consequences, none blocking but all real:
+
+- the registry entry must record 1024, or the classifier head is built wrong;
+- existing `baseline_*.pt` checkpoints will not load into the new backbone —
+  acceptable, since this phase retrains everything anyway, but the committed
+  checkpoint under `checkpoints/` becomes historical and must be labelled so;
+- the RL observation grows from 586 to 1034 floats, so previously trained PPO
+  policies (`ppo_*.zip`) also become unloadable against the new env.
 
 `create_backbone` already returns `weights_source`, so results tables will start
 reading `pretrained` without further change.
