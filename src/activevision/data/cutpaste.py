@@ -13,6 +13,16 @@ import numpy as np
 _MIN_AREA_FRACTION = 0.002
 _MAX_AREA_FRACTION = 0.05
 
+# One scalar controls how hard the synthetic task is. 1.0 reproduces the
+# original generator; lower values shrink the pasted defect and mute its
+# contrast, both monotonically.
+#
+# This exists because a pretrained backbone can saturate the easy version of
+# this task -- every method ties near 1.00 and the comparison measures nothing.
+# Keeping difficulty on a single monotone axis makes the search for a
+# discriminative setting one-dimensional and reproducible.
+DEFAULT_DIFFICULTY = 1.0
+
 
 def _random_patch(
     image: np.ndarray, rng: np.random.Generator, height: int, width: int
@@ -26,24 +36,37 @@ def _random_patch(
 
 
 def synthesize_defect(
-    image: np.ndarray, rng: np.random.Generator
+    image: np.ndarray,
+    rng: np.random.Generator,
+    difficulty: float = DEFAULT_DIFFICULTY,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Paste a perturbed patch onto a good image and return the mask.
 
     Args:
         image: Clean ``uint8`` image of shape ``(H, W, 3)``, RGB.
         rng: A local generator from :func:`activevision.seeding.new_rng`.
+        difficulty: Scales defect size and contrast together. ``1.0`` is the
+            original generator; smaller values make the task harder. Must lie in
+            ``(0, 1]``.
 
     Returns:
         ``(defective_image, mask)``. The mask is ``uint8 (H, W)`` valued in
         ``{0, 255}``, and every changed pixel lies inside it.
     """
+    if not 0.0 < difficulty <= 1.0:
+        raise ValueError(f"difficulty must lie in (0, 1], got {difficulty}")
     if image.dtype != np.uint8 or image.ndim != 3 or image.shape[2] != 3:
         raise ValueError(f"expected uint8 (H, W, 3), got {image.dtype} {image.shape}")
 
     height, width = image.shape[:2]
     area = height * width
-    target_area = float(rng.uniform(_MIN_AREA_FRACTION, _MAX_AREA_FRACTION)) * area
+    # Area scales with difficulty^2 so the defect's *linear* size scales with
+    # difficulty -- halving the scalar halves the visible width, which is the
+    # intuitive meaning and keeps the axis perceptually smooth.
+    scale = difficulty * difficulty
+    target_area = (
+        float(rng.uniform(_MIN_AREA_FRACTION, _MAX_AREA_FRACTION)) * area * scale
+    )
     aspect = float(rng.uniform(0.3, 3.0))
     patch_height = int(np.clip(round((target_area * aspect) ** 0.5), 3, height))
     patch_width = int(np.clip(round((target_area / aspect) ** 0.5), 3, width))
@@ -54,8 +77,12 @@ def synthesize_defect(
     patch = _random_patch(image, rng, patch_height, patch_width)
     # Perturb: colour jitter plus a brightness shift, so the paste is visible
     # even when the source region resembles the destination region.
-    jitter = rng.normal(0.0, 28.0, size=(1, 1, 3)).astype(np.float32)
-    shift = float(rng.choice([-1.0, 1.0])) * float(rng.uniform(35.0, 90.0))
+    jitter = rng.normal(0.0, 28.0 * difficulty, size=(1, 1, 3)).astype(np.float32)
+    shift = (
+        float(rng.choice([-1.0, 1.0]))
+        * float(rng.uniform(35.0, 90.0))
+        * difficulty
+    )
     patch = np.clip(patch.astype(np.float32) + jitter + shift, 0, 255).astype(np.uint8)
 
     # An irregular blob inside the patch rectangle, so masks are not all boxes.

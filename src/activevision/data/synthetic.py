@@ -59,6 +59,7 @@ def generate_synthetic_mvtec(
     n_test_defect: int = 8,
     image_size: int = 256,
     seed: int = 0,
+    difficulty: float = 1.0,
 ) -> Path:
     """Write an MVTec-shaped dataset to ``root`` and return ``root``.
 
@@ -70,6 +71,10 @@ def generate_synthetic_mvtec(
         <root>/<category>/ground_truth/<defect>/NNN_mask.png
 
     ``ground_truth/good`` is deliberately absent, matching MVTec.
+
+    ``difficulty`` scales defect size and contrast; 1.0 is the original
+    generator and lower values make the task harder. See
+    :data:`activevision.data.cutpaste.DEFAULT_DIFFICULTY`.
     """
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
@@ -91,7 +96,7 @@ def generate_synthetic_mvtec(
         for defect in defect_types:
             for index in range(n_test_defect):
                 clean = _texture(image_size, category, rng)
-                defective, mask = synthesize_defect(clean, rng)
+                defective, mask = synthesize_defect(clean, rng, difficulty=difficulty)
                 _save_png(category_root / "test" / defect / f"{index:03d}.png", defective)
                 _save_png(
                     category_root / "ground_truth" / defect / f"{index:03d}_mask.png", mask
