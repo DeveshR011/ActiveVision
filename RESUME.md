@@ -1,5 +1,12 @@
 # Resume — state as of 2026-08-20
 
+> **The committed checkpoint under `checkpoints/` is HISTORICAL, not a resume
+> point.** It holds SmallCNN models with `weights_source=random`, trained on the
+> pre-calibration dataset (difficulty 1.0). Phase 2 moved the backbones to real
+> ImageNet weights via timm and the dataset to difficulty 0.525, so those
+> checkpoints reproduce superseded numbers. Keep them for provenance; retrain
+> before quoting anything.
+
 Everything needed to continue is committed under `checkpoints/train_full/`
 (15 MB). The 450 MB synthetic dataset is **not** committed because it
 regenerates byte-identically from its seed — see step 1.
@@ -11,7 +18,7 @@ py -3.14 -m pip install -e ".[dev]"
 ```
 
 ```bash
-py -3.14 scripts/make_synthetic_data.py --root outputs/synthetic_mvtec_large --categories bracket panel weave --defect-types scratch blob --n-train-good 300 --n-test-good 220 --n-test-defect 110 --image-size 256 --seed 0
+py -3.14 scripts/make_synthetic_data.py --root outputs/synthetic_mvtec_large --categories bracket panel weave --defect-types scratch blob --n-train-good 300 --n-test-good 220 --n-test-defect 110 --image-size 256 --seed 0 --difficulty 0.525
 ```
 
 ```bash

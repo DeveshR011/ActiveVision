@@ -33,6 +33,7 @@ class Config:
     learning_rate: float
     weight_decay: float
     seed: int
+    seeds: list[int]
     device: str
     num_workers: int
     degrade_axis: str
@@ -53,6 +54,30 @@ class Config:
     def cache_dir(self) -> Path:
         """Where synthetic positives are materialised."""
         return self.output_dir / "cache"
+
+    def manifest_path(self, category: str, seed: int) -> Path:
+        """Per-seed split manifest.
+
+        Artefacts are namespaced by seed because the seed varies the *split*,
+        not just model initialisation. Sharing one manifest across seeds would
+        leave the split fixed, and the resulting error bars would capture
+        optimiser noise while hiding the larger variance from which images land
+        in test -- understating uncertainty in the direction that flatters the
+        results.
+        """
+        return self.output_dir / f"manifest_{category}_s{seed}.json"
+
+    def checkpoint_path(self, category: str, seed: int) -> Path:
+        """Per-seed Baseline A checkpoint."""
+        return self.output_dir / f"baseline_{category}_s{seed}.pt"
+
+    def categories_on_disk(self) -> list[str]:
+        """Categories that have at least one trained checkpoint."""
+        found = {
+            path.stem.removeprefix("baseline_").rsplit("_s", 1)[0]
+            for path in self.output_dir.glob("baseline_*_s*.pt")
+        }
+        return sorted(found)
 
 
 def _require(data: dict[str, Any], key: str) -> Any:
@@ -100,6 +125,12 @@ def load_config(path: Path) -> Config:
         if not 0.0 < zoom <= 1.0:
             raise ValueError(f"zoom levels must lie in (0, 1], got {zoom}")
 
+    seeds = [int(v) for v in data.get("seeds", [int(data.get("seed", 0))])]
+    if not seeds:
+        raise ValueError("seeds must not be empty")
+    if len(set(seeds)) != len(seeds):
+        raise ValueError(f"seeds must be unique, got {seeds}")
+
     image_size = int(data.get("image_size", 224))
     if image_size < 16:
         raise ValueError(f"image_size must be at least 16, got {image_size}")
@@ -117,6 +148,7 @@ def load_config(path: Path) -> Config:
         learning_rate=float(data.get("learning_rate", 3e-4)),
         weight_decay=float(data.get("weight_decay", 1e-4)),
         seed=int(data.get("seed", 0)),
+        seeds=[int(s) for s in data.get("seeds", [int(data.get("seed", 0))])],
         device=str(data.get("device", "cuda")),
         num_workers=int(data.get("num_workers", 0)),
         degrade_axis=axis,
@@ -134,6 +166,6 @@ _KNOWN_KEYS = {
     "dataset_root", "output_dir", "categories", "backbone", "pretrained",
     "allow_random_fallback", "image_size",
     "batch_size", "epochs", "learning_rate", "weight_decay", "seed", "device",
-    "num_workers", "degrade_axis", "severities", "n_synthetic_positives",
+    "num_workers", "degrade_axis", "severities", "n_synthetic_positives", "seeds",
     "split_ratios", "zoom_levels", "min_crop_size", "headroom_threshold_pp",
 }

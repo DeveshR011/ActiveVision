@@ -55,6 +55,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--skip", nargs="*", default=[], help="stage names to skip")
     parser.add_argument("--pareto-timesteps", type=int, default=15000)
     parser.add_argument("--tune-timesteps", type=int, default=16000)
+    parser.add_argument(
+        "--seeds", nargs="+", type=int, default=None,
+        help="override the config's seeds; every stage runs across all of them",
+    )
     parser.add_argument("--stop-on-error", action="store_true")
     args = parser.parse_args(argv)
 
@@ -62,6 +66,21 @@ def main(argv: list[str] | None = None) -> int:
     out = config.output_dir
     out.mkdir(parents=True, exist_ok=True)
     cfg = ["--config", str(args.config)]
+
+    seeds = args.seeds or config.seeds
+    if args.seeds:
+        # Stages read seeds from the config, so an override is written through
+        # rather than passed per-stage -- otherwise one stage could run a
+        # different seed set from the next and the results would not align.
+        import yaml
+
+        override = out / "config_with_seeds.yaml"
+        data = yaml.safe_load(Path(args.config).read_text(encoding="utf-8")) or {}
+        data["seeds"] = list(args.seeds)
+        override.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+        cfg = ["--config", str(override)]
+        print(f"seed override {args.seeds} written to {override}")
+    print(f"seeds: {seeds}")
 
     stages: list[tuple[str, list[str], Path | None]] = [
         ("preflight", PYTHON + ["scripts/preflight.py", *cfg], None),

@@ -35,6 +35,7 @@ import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 from torch.utils.data import DataLoader  # noqa: E402
 
+from activevision.aggregate import aggregate_seeds  # noqa: E402
 from activevision.config import Config, load_config  # noqa: E402
 from activevision.crops import CropBox  # noqa: E402
 from activevision.data.mvtec import (  # noqa: E402
@@ -117,15 +118,15 @@ def original_image_shape(samples: list[Sample]) -> tuple[int, int]:
     return shapes.pop()
 
 
-def run_category(config: Config, category: str) -> pd.DataFrame:
+def run_category(config: Config, category: str, seed: int) -> pd.DataFrame:
     """Run the kill check for one category across every configured severity."""
-    set_seed(config.seed)
-    manifest = load_manifest(config.output_dir / f"manifest_{category}.json")
+    set_seed(seed)
+    manifest = load_manifest(config.manifest_path(category, seed))
     samples = manifest.test
     labels = np.array([s.label for s in samples], dtype=np.int64)
 
     checkpoint = torch.load(
-        config.output_dir / f"baseline_{category}.pt", map_location="cpu", weights_only=True
+        config.checkpoint_path(category, seed), map_location="cpu", weights_only=True
     )
     model = BinaryClassifier(checkpoint["backbone"], pretrained=False)
     model.load_state_dict(checkpoint["state_dict"])
@@ -220,6 +221,7 @@ def run_category(config: Config, category: str) -> pd.DataFrame:
         rows.append(
             {
                 "category": category,
+                "seed": seed,
                 "severity": severity,
                 "degrade_axis": config.degrade_axis,
                 "n_test": len(samples),
@@ -280,15 +282,19 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
-    categories = config.categories or list_categories(config.dataset_root)
+    categories = config.categories or config.categories_on_disk()
     missing = [
-        c for c in categories if not (config.output_dir / f"baseline_{c}.pt").is_file()
+        (c, s) for c in categories for s in config.seeds
+        if not config.checkpoint_path(c, s).is_file()
     ]
     if missing:
         print(f"no trained baseline for {missing}; run train_baseline first")
         return 1
 
-    results = pd.concat([run_category(config, c) for c in categories], ignore_index=True)
+    results = pd.concat(
+        [run_category(config, c, s) for s in config.seeds for c in categories],
+        ignore_index=True,
+    )
     results.to_csv(config.output_dir / "oracle_crop.csv", index=False)
     plot_headroom(results, config.output_dir / "headroom.png")
 
@@ -299,6 +305,12 @@ def main(argv: list[str] | None = None) -> int:
     print("=" * 72)
     print(f"decision rule: kill if headroom < {threshold:.1f} pp on every category and severity")
     print(f"best headroom observed: {best:+.2f} pp")
+    if len(config.seeds) > 1:
+        spread = aggregate_seeds(
+            results, keys=("category", "severity"), metrics=("headroom_pp",)
+        )
+        print("\nheadroom across seeds:")
+        print(spread.to_string(index=False))
     if best < threshold:
         print("VERDICT: NO-GO -- crop/zoom has no headroom on this data.")
     else:

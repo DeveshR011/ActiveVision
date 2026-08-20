@@ -21,6 +21,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from activevision.baselines.cascade import pareto_frontier, run_cascade, stage_costs, tune_thresholds
+from activevision.aggregate import aggregate_seeds
 from activevision.config import Config, load_config
 from activevision.data.mvtec import MVTecDataset
 from activevision.data.splits import Sample, load_manifest
@@ -64,13 +65,15 @@ def stage_probabilities(
     return np.stack(columns, axis=1), labels
 
 
-def run_category(config: Config, category: str, resolutions: tuple[int, ...]) -> pd.DataFrame:
+def run_category(
+    config: Config, category: str, resolutions: tuple[int, ...], seed: int
+) -> pd.DataFrame:
     """Tune the cascade on validation and score it on test, per severity."""
-    set_seed(config.seed)
-    manifest = load_manifest(config.output_dir / f"manifest_{category}.json")
+    set_seed(seed)
+    manifest = load_manifest(config.manifest_path(category, seed))
 
     checkpoint = torch.load(
-        config.output_dir / f"baseline_{category}.pt", map_location="cpu", weights_only=True
+        config.checkpoint_path(category, seed), map_location="cpu", weights_only=True
     )
     model = BinaryClassifier(checkpoint["backbone"], pretrained=False)
     model.load_state_dict(checkpoint["state_dict"])
@@ -96,6 +99,7 @@ def run_category(config: Config, category: str, resolutions: tuple[int, ...]) ->
         rows.append(
             {
                 "category": category,
+                "seed": seed,
                 "severity": severity,
                 "kind": "operating_point",
                 "cost_weight": 0.05,
@@ -121,6 +125,7 @@ def run_category(config: Config, category: str, resolutions: tuple[int, ...]) ->
             rows.append(
                 {
                     "category": category,
+                    "seed": seed,
                     "severity": severity,
                     "kind": "pareto",
                     "cost_weight": point["cost_weight"],
@@ -150,12 +155,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"resolutions must ascend (cheapest stage first), got {resolutions}")
         return 1
 
+    categories = config.categories or config.categories_on_disk()
     categories = [
-        c for c in (config.categories or [])
-        if (config.output_dir / f"baseline_{c}.pt").is_file()
-    ] or [
-        p.stem.removeprefix("baseline_")
-        for p in sorted(config.output_dir.glob("baseline_*.pt"))
+        c for c in categories if config.checkpoint_path(c, config.seeds[0]).is_file()
     ]
     if not categories:
         print(f"no trained baselines in {config.output_dir}; run train_baseline first")
@@ -164,7 +166,12 @@ def main(argv: list[str] | None = None) -> int:
     print(f"cascade stages: {resolutions} (costs {stage_costs(resolutions, config.image_size)})")
     with vram_report("cascade"):
         results = pd.concat(
-            [run_category(config, c, resolutions) for c in categories], ignore_index=True
+            [
+                run_category(config, c, resolutions, s)
+                for s in config.seeds
+                for c in categories
+            ],
+            ignore_index=True,
         )
 
     path = config.output_dir / "cascade_baseline.csv"
@@ -180,7 +187,17 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(summary, indent=2), encoding="utf-8"
     )
 
-    print(f"\n{operating[['category', 'severity', 'accuracy', 'macro_f1', 'mean_cost']].to_string(index=False)}")
+    if len(config.seeds) > 1:
+        spread = aggregate_seeds(operating, keys=("category", "severity"))
+        print("\nacross seeds:")
+        print(spread.to_string(index=False))
+    else:
+        print(
+            "\n"
+            + operating[
+                ["category", "severity", "accuracy", "macro_f1", "mean_cost"]
+            ].to_string(index=False)
+        )
     print(f"\nwritten to {path}")
     return 0
 

@@ -32,6 +32,7 @@ from activevision.baselines.policies import (
     RandomPolicy,
     run_policy,
 )
+from activevision.aggregate import aggregate_seeds
 from activevision.config import Config, load_config
 from activevision.data.degrade import AXES
 from activevision.data.mvtec import MVTecDataset
@@ -71,6 +72,7 @@ def run_cell(
     runner: ClassifierRunner,
     predictor: LocalPredictor,
     manifest,
+    seed: int,
 ) -> list[dict[str, object]]:
     """Evaluate every non-RL baseline for one (category, axis, severity)."""
     rows: list[dict[str, object]] = []
@@ -80,6 +82,7 @@ def run_cell(
         rows.append(
             {
                 "category": category,
+                "seed": seed,
                 "axis": axis,
                 "severity": severity,
                 "method": method,
@@ -174,21 +177,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"unknown axes {unknown}; expected any of {list(AXES)}")
         return 1
 
-    categories = [
-        p.stem.removeprefix("baseline_")
-        for p in sorted(config.output_dir.glob("baseline_*.pt"))
-    ]
+    categories = config.categories_on_disk()
     if not categories:
         print(f"no trained baselines in {config.output_dir}; run train_baseline first")
         return 1
 
     rows: list[dict[str, object]] = []
     with vram_report("compare_baselines"):
-        for category in categories:
-            set_seed(config.seed)
-            manifest = load_manifest(config.output_dir / f"manifest_{category}.json")
+        for seed, category in [(s, c) for s in config.seeds for c in categories]:
+            set_seed(seed)
+            manifest = load_manifest(config.manifest_path(category, seed))
             checkpoint = torch.load(
-                config.output_dir / f"baseline_{category}.pt",
+                config.checkpoint_path(category, seed),
                 map_location="cpu",
                 weights_only=True,
             )
@@ -203,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
                     rows.extend(
                         run_cell(
                             config, env_config, category, axis, severity,
-                            runner, predictor, manifest,
+                            runner, predictor, manifest, seed,
                         )
                     )
                     best = max(
@@ -226,6 +226,12 @@ def main(argv: list[str] | None = None) -> int:
         .sort_values("accuracy", ascending=False)
     )
     print(summary.to_string())
+
+    if len(config.seeds) > 1:
+        spread = aggregate_seeds(table, keys=("method",))
+        spread.to_csv(config.output_dir / "compare_baselines_by_seed.csv", index=False)
+        print("\nacross seeds (method only):")
+        print(spread.to_string(index=False))
 
     floor = summary.loc["C (random)", "accuracy"] if "C (random)" in summary.index else None
     if floor is not None:

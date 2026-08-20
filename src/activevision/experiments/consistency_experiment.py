@@ -72,6 +72,7 @@ def run_category(
     seeds: tuple[int, ...],
     threshold: float,
     max_images: int | None = None,
+    split_seed: int = 0,
 ) -> pd.DataFrame:
     """Collect per-image agreement and correctness across severities.
 
@@ -80,11 +81,11 @@ def run_category(
     hundred paired observations already pins down. The subsample is a stratified
     stride, not a head slice, so both classes stay represented.
     """
-    set_seed(config.seed)
-    manifest = load_manifest(config.output_dir / f"manifest_{category}.json")
+    set_seed(split_seed)
+    manifest = load_manifest(config.manifest_path(category, split_seed))
 
     checkpoint = torch.load(
-        config.output_dir / f"baseline_{category}.pt", map_location="cpu", weights_only=True
+        config.checkpoint_path(category, split_seed), map_location="cpu", weights_only=True
     )
     model = BinaryClassifier(checkpoint["backbone"], pretrained=False)
     model.load_state_dict(checkpoint["state_dict"])
@@ -120,6 +121,7 @@ def run_category(
             rows.append(
                 {
                     "category": category,
+                    "seed": split_seed,
                     "severity": severity,
                     "label": int(sample.label),
                     "original_prob": original.prob,
@@ -267,10 +269,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
-    categories = [
-        p.stem.removeprefix("baseline_")
-        for p in sorted(config.output_dir.glob("baseline_*.pt"))
-    ]
+    categories = config.categories_on_disk()
     if not categories:
         print(f"no trained baselines in {config.output_dir}; run train_baseline first")
         return 1
@@ -288,8 +287,9 @@ def main(argv: list[str] | None = None) -> int:
             [
                 run_category(
                     config, c, args.restorer, tuple(args.seeds), args.threshold,
-                    max_images=args.max_images,
+                    max_images=args.max_images, split_seed=s,
                 )
+                for s in config.seeds
                 for c in categories
             ],
             ignore_index=True,

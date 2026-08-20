@@ -168,6 +168,7 @@ def train_point(
     n_envs: int = 8,
     shared_restorers: dict | None = None,
     pricing: str = DEFAULT_PRICING,
+    seed: int = 0,
 ) -> dict[str, object]:
     """Train one policy at one price of compute and score it on held-out data."""
     set_seed(base.seed)
@@ -236,6 +237,7 @@ def train_point(
         "tier3_pricing": pricing if with_restoration else "n/a",
         "tier3_cost": TIER3_PRICINGS[pricing] if with_restoration else float("nan"),
         "counterfactual": bool(with_restoration and pricing == "counterfactual"),
+        "seed": seed,
         "accuracy": metrics["accuracy"],
         "mean_cost": metrics["mean_cost"],
         "mean_steps": metrics["mean_steps"],
@@ -290,6 +292,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--restoration", choices=["both", "off", "on"], default="both")
     parser.add_argument("--n-envs", type=int, default=8)
     parser.add_argument(
+        "--seed", type=int, default=None,
+        help="which trained seed to sweep; defaults to the first in the config",
+    )
+    parser.add_argument(
         "--restorers", choices=["real", "standin"], default="real",
         help="real = Real-ESRGAN + SD-Turbo; standin = the sharpener ablation",
     )
@@ -303,14 +309,13 @@ def main(argv: list[str] | None = None) -> int:
 
     base, env_config, ppo_config = load_rl_config(args.config)
     category = args.category or (
-        base.categories[0]
-        if base.categories
-        else sorted(p.stem.removeprefix("baseline_") for p in base.output_dir.glob("baseline_*.pt"))[0]
+        base.categories[0] if base.categories else base.categories_on_disk()[0]
     )
+    seed = args.seed if args.seed is not None else base.seeds[0]
 
-    manifest = load_manifest(base.output_dir / f"manifest_{category}.json")
+    manifest = load_manifest(base.manifest_path(category, seed))
     predictor = build_predictor(
-        base.output_dir / f"baseline_{category}.pt", base.device,
+        base.checkpoint_path(category, seed), base.device,
         batched=True, max_batch=max(args.n_envs, 8),
     )
     tuned = load_tuned_params(base.output_dir, ppo_config, category)
@@ -341,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
                     base, env_config, ppo_config, manifest, predictor,
                     cost_weight, with_restoration, args.timesteps,
                     tuned=tuned, n_envs=args.n_envs,
-                    shared_restorers=shared, pricing=pricing,
+                    shared_restorers=shared, pricing=pricing, seed=seed,
                 )
                 rows.append(row)
                 tag = f" [{pricing}]" if with_restoration else ""

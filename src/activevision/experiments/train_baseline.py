@@ -17,6 +17,7 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 
+from activevision.aggregate import aggregate_seeds
 from activevision.config import Config, load_config
 from activevision.data.mvtec import MVTecDataset, list_categories
 from activevision.data.splits import SplitManifest, build_splits, save_manifest
@@ -64,22 +65,30 @@ def class_weights(manifest: SplitManifest) -> torch.Tensor:
     return torch.tensor([total / (2 * c) for c in counts], dtype=torch.float32)
 
 
-def train_one_category(config: Config, category: str) -> tuple[BinaryClassifier, pd.DataFrame]:
-    """Train Baseline A for one category and evaluate across severities."""
-    set_seed(config.seed)
+def train_one_category(
+    config: Config, category: str, seed: int
+) -> tuple[BinaryClassifier, pd.DataFrame]:
+    """Train Baseline A for one category at one seed.
+
+    The seed drives the split as well as initialisation, so each seed gets
+    its own manifest. Reusing one split across seeds would produce error
+    bars that capture optimiser noise only, hiding the larger variance from
+    which images land in test.
+    """
+    set_seed(seed)
     manifest = build_splits(
         config.dataset_root,
         category,
-        seed=config.seed,
+        seed=seed,
         ratios=config.split_ratios,
         n_synthetic_positives=config.n_synthetic_positives,
         cache_dir=config.cache_dir if config.n_synthetic_positives > 0 else None,
     )
     config.output_dir.mkdir(parents=True, exist_ok=True)
-    save_manifest(manifest, config.output_dir / f"manifest_{category}.json")
+    save_manifest(manifest, config.manifest_path(category, seed))
 
     counts = manifest.counts()
-    print(f"\n=== {category} === splits {counts} "
+    print(f"\n=== {category} (seed {seed}) === splits {counts} "
           f"(+{sum(1 for s in manifest.train if s.synthetic)} synthetic positives)")
 
     model = BinaryClassifier(
@@ -114,6 +123,7 @@ def train_one_category(config: Config, category: str) -> tuple[BinaryClassifier,
         rows.append(
             {
                 "category": category,
+                "seed": seed,
                 "severity": severity,
                 "degrade_axis": config.degrade_axis,
                 **report.as_dict(),
@@ -142,34 +152,54 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     config.output_dir.mkdir(parents=True, exist_ok=True)
+    print(f"seeds: {config.seeds}")
     tables: list[pd.DataFrame] = []
-    for category in categories:
-        model, table = train_one_category(config, category)
-        tables.append(table)
-        torch.save(
-            {
-                "state_dict": model.state_dict(),
-                "backbone": config.backbone,
-                "seed": config.seed,
-                "weights_source": model.weights_source,
-            },
-            config.output_dir / f"baseline_{category}.pt",
-        )
+    for seed in config.seeds:
+        for category in categories:
+            model, table = train_one_category(config, category, seed)
+            tables.append(table)
+            torch.save(
+                {
+                    "state_dict": model.state_dict(),
+                    "backbone": config.backbone,
+                    "seed": seed,
+                    "weights_source": model.weights_source,
+                },
+                config.checkpoint_path(category, seed),
+            )
 
     results = pd.concat(tables, ignore_index=True)
     results.to_csv(config.output_dir / "baseline_a.csv", index=False)
 
-    # Seed the section 11.4 regression guard with the clean-severity numbers.
+    # Seed the section 11.4 regression guard, per seed. A reference holding one
+    # seed would let the other four drift undetected.
+    clean = results[results["severity"] == 0]
     guard = {
-        str(row["category"]): float(row["accuracy"])
-        for _, row in results[results["severity"] == 0].iterrows()
+        str(seed): {
+            str(row["category"]): float(row["accuracy"])
+            for _, row in group.iterrows()
+        }
+        for seed, group in clean.groupby("seed")
     }
     if guard:
         (config.output_dir / "baseline_a_reference.json").write_text(
-            json.dumps({"seed": config.seed, "backbone": config.backbone, "accuracy": guard},
-                       indent=2),
+            json.dumps(
+                {
+                    "backbone": config.backbone,
+                    "image_size": config.image_size,
+                    "accuracy_by_seed": guard,
+                },
+                indent=2,
+            ),
             encoding="utf-8",
         )
+
+    # Report mean +/- std across seeds when there is more than one.
+    if len(config.seeds) > 1:
+        summary = aggregate_seeds(results, keys=("category", "severity"))
+        print("\nacross seeds:")
+        print(summary.to_string(index=False))
+        summary.to_csv(config.output_dir / "baseline_a_by_seed.csv", index=False)
 
     print(f"\nresults written to {config.output_dir / 'baseline_a.csv'}")
     return 0

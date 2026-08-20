@@ -55,25 +55,50 @@ def reference():
             "no baseline_a_reference.json; run train_baseline to arm the "
             "section 11.4 regression guard"
         )
+    directory, data = found
+    if "accuracy_by_seed" not in data:
+        # Pre-seed-plumbing format. This is a stale artefact, not code drift --
+        # the same category as having no reference at all, which also skips.
+        # Failing here would block the suite on data rather than on a bug, and
+        # would train people to ignore a red guard.
+        pytest.skip(
+            f"{directory / 'baseline_a_reference.json'} is in the old "
+            f"single-seed format, so the guard is DISARMED. Re-run "
+            f"train_baseline to re-arm it across every seed."
+        )
     return found
 
 
 def test_reference_file_records_its_provenance(reference) -> None:
     """A number with no seed or backbone recorded is not reproducible."""
     _, data = reference
-    assert {"seed", "backbone", "accuracy"} <= set(data)
-    assert data["accuracy"], "reference records no per-category accuracy"
+    assert "backbone" in data
+    assert "accuracy_by_seed" in data, (
+        "reference is in the old single-seed format. Re-run train_baseline: a "
+        "guard that checks one seed passes while the others drift."
+    )
+    assert data["accuracy_by_seed"], "reference records no per-seed accuracy"
 
 
 def test_baseline_a_accuracy_is_reproducible(reference) -> None:
-    """The guard itself: recorded accuracy must still be obtainable."""
+    """The guard itself: every recorded seed must still be obtainable.
+
+    Checking only one seed would let the others drift silently, which defeats
+    the purpose of running seeds at all.
+    """
     directory, data = reference
-    seed = int(data["seed"])
     checked = 0
 
-    for category, expected in data["accuracy"].items():
-        checkpoint_path = directory / f"baseline_{category}.pt"
-        manifest_path = directory / f"manifest_{category}.json"
+    pairs = [
+        (int(seed), category, expected)
+        for seed, per_category in data["accuracy_by_seed"].items()
+        for category, expected in per_category.items()
+    ]
+    assert pairs, "reference contains no (seed, category) entries"
+
+    for seed, category, expected in pairs:
+        checkpoint_path = directory / f"baseline_{category}_s{seed}.pt"
+        manifest_path = directory / f"manifest_{category}_s{seed}.json"
         if not (checkpoint_path.is_file() and manifest_path.is_file()):
             continue
 
@@ -94,7 +119,7 @@ def test_baseline_a_accuracy_is_reproducible(reference) -> None:
         observed = accuracy(labels, (prediction.prob >= 0.5).astype(np.int64))
 
         assert observed == pytest.approx(expected, abs=TOLERANCE), (
-            f"Baseline A moved for {category!r}: recorded {expected:.6f}, "
+            f"Baseline A moved for {category!r} seed {seed}: recorded {expected:.6f}, "
             f"now {observed:.6f}. If this change is intended, re-run "
             f"train_baseline to update the reference; if not, something in the "
             f"data or model path changed silently."
@@ -103,6 +128,27 @@ def test_baseline_a_accuracy_is_reproducible(reference) -> None:
 
     if checked == 0:
         pytest.skip("reference exists but no matching checkpoints/manifests")
+
+
+def test_every_recorded_seed_is_checked(reference) -> None:
+    """A guard silently checking a subset is worse than no guard."""
+    directory, data = reference
+    recorded = {
+        (int(seed), category)
+        for seed, per_category in data["accuracy_by_seed"].items()
+        for category in per_category
+    }
+    on_disk = {
+        (seed, category)
+        for seed, category in recorded
+        if (directory / f"baseline_{category}_s{seed}.pt").is_file()
+    }
+    if not on_disk:
+        pytest.skip("reference exists but no matching per-seed checkpoints")
+    assert on_disk == recorded, (
+        f"checkpoints missing for {sorted(recorded - on_disk)}; the guard would "
+        f"silently skip them"
+    )
 
 
 def _infer_image_size(directory: Path) -> int:

@@ -1,5 +1,18 @@
 # ActiveVision — Results
 
+> # SUPERSEDED
+>
+> Every number below comes from **SmallCNN trained from scratch**
+> (`weights_source=random`) on the **difficulty-1.0** synthetic dataset, at a
+> **single seed**, with **stand-in restorers** in baseline G.
+>
+> Phase 2 has since changed all four of those inputs: backbones load real
+> ImageNet weights through timm, the dataset is calibrated to difficulty 0.525,
+> experiments run across five seeds, and baseline G uses real Real-ESRGAN and
+> SD-Turbo. **Do not quote anything here.** It is retained to show what the
+> pipeline produced before those corrections, and because two of its findings
+> were themselves corrections worth keeping visible.
+
 **Run:** 2026-08-20 · **Data:** synthetic MVTec-layout stand-in, 3 categories, 2880 images. **Not MVTec AD.**
 **Backbone:** SmallCNN trained from scratch — `weights_source=random` on every row.
 
