@@ -381,3 +381,49 @@ def test_unreachable_diffusion_weights_raise_tier_unavailable() -> None:
     with pytest.raises(TierUnavailable, match="could not load"):
         restorer.load()
     assert not restorer.is_loaded
+
+
+# --- phase 2: baseline G must use REAL restorers ------------------------------
+
+
+def test_tier3_pricings_are_ordered_and_labelled() -> None:
+    """Counterfactual must be the cheapest, or it does not isolate the question."""
+    from activevision.experiments.pareto_sweep import TIER3_PRICINGS
+
+    assert set(TIER3_PRICINGS) == {"resident", "swapped", "counterfactual"}
+    assert (
+        TIER3_PRICINGS["counterfactual"]
+        < TIER3_PRICINGS["resident"]
+        < TIER3_PRICINGS["swapped"]
+    )
+    # The measured numbers, not guesses.
+    assert TIER3_PRICINGS["resident"] == pytest.approx(326.0)
+    assert TIER3_PRICINGS["swapped"] == pytest.approx(16180.0)
+
+
+def test_baseline_f_gets_no_restorers_and_g_gets_all_three() -> None:
+    from activevision.experiments.pareto_sweep import build_standin_restorers, make_restorers
+
+    ladder = build_standin_restorers()
+    assert make_restorers(False, ladder) == {}
+    assert set(make_restorers(True, ladder)) == {
+        Tier.CLASSICAL, Tier.SUPER_RESOLUTION, Tier.GENERATIVE
+    }
+
+
+def test_missing_tier2_weights_refuse_rather_than_substitute(tmp_path) -> None:
+    """Silently swapping in a sharpener is what made every earlier F-vs-G
+    conclusion untrustworthy, so absence must be fatal."""
+    from activevision.experiments.pareto_sweep import build_real_restorers
+
+    with pytest.raises(TierUnavailable, match="no Tier 2 weights"):
+        build_real_restorers(tmp_path / "absent.pth", "cpu")
+
+
+def test_standin_ladder_is_distinguishable_from_the_real_one() -> None:
+    """The stand-in stays available, but must never be mistaken for the real thing."""
+    from activevision.experiments.pareto_sweep import build_standin_restorers
+
+    ladder = build_standin_restorers()
+    assert type(ladder[Tier.SUPER_RESOLUTION]).__name__ == "ClassicalRestorer"
+    assert type(ladder[Tier.GENERATIVE]).__name__ == "StochasticClassicalRestorer"

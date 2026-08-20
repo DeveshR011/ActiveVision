@@ -33,7 +33,7 @@ from stable_baselines3.common.monitor import Monitor  # noqa: E402
 from stable_baselines3.common.vec_env import DummyVecEnv  # noqa: E402
 
 from activevision.data.splits import load_manifest  # noqa: E402
-from activevision.restoration.base import Tier  # noqa: E402
+from activevision.restoration.base import Tier, TierUnavailable  # noqa: E402
 from activevision.restoration.classical import (  # noqa: E402
     ClassicalRestorer,
     StochasticClassicalRestorer,
@@ -84,15 +84,75 @@ def load_tuned_params(output_dir: Path, fallback, category: str | None = None) -
     }
 
 
-def make_restorers(with_restoration: bool) -> dict[Tier, object]:
-    """Baseline F gets no restorers; baseline G gets the full ladder."""
-    if not with_restoration:
-        return {}
+# Tier 3 pricings, in base-forward-pass units. The measured numbers come from
+# scripts/calibrate_tier_costs.py on the RTX 4050.
+#
+# At either honest price a correctly-priced agent simply never invokes Tier 3,
+# so G collapses to F. That is a correct result and an uninformative one: it
+# says nothing about whether restoration carries useful information. The
+# counterfactual price separates the two questions -- "is it affordable" from
+# "does it help at all" -- and must be labelled counterfactual wherever it
+# appears.
+TIER3_PRICINGS: dict[str, float] = {
+    "resident": 326.0,        # measured, SD-Turbo kept in VRAM
+    "swapped": 16180.0,       # measured, model loaded per call (98% load swap)
+    "counterfactual": 1.0,    # FICTIONAL: what if restoration were free?
+}
+DEFAULT_PRICING = "resident"
+
+
+def build_real_restorers(
+    tier2_weights: Path | None, device: str, keep_resident: bool = True
+) -> dict[Tier, object]:
+    """The real restoration ladder: Real-ESRGAN and SD-Turbo.
+
+    Constructed ONCE per sweep and shared across every training point --
+    SD-Turbo costs ~97 s to load, so building it per point would dominate the
+    run.
+
+    Raises:
+        TierUnavailable: If Tier 2 weights are missing or SD-Turbo cannot load.
+            Deliberately fatal: silently substituting a sharpener is exactly the
+            failure that made every previous F-vs-G conclusion untrustworthy.
+    """
+    from activevision.restoration.diffusion import DiffusionConfig, DiffusionRestorer
+    from activevision.restoration.superres import SuperResolutionRestorer
+
+    if tier2_weights is None or not Path(tier2_weights).is_file():
+        raise TierUnavailable(
+            f"no Tier 2 weights at {tier2_weights}. Baseline G without real "
+            f"restorers is not a test of restoration -- pass --tier2-weights, or "
+            f"--restorers standin to run the documented stand-in ablation."
+        )
+
+    return {
+        Tier.CLASSICAL: ClassicalRestorer(),
+        Tier.SUPER_RESOLUTION: SuperResolutionRestorer(
+            Path(tier2_weights), device=device, half=True
+        ),
+        Tier.GENERATIVE: DiffusionRestorer(
+            DiffusionConfig(device=device, keep_resident=keep_resident)
+        ),
+    }
+
+
+def build_standin_restorers() -> dict[Tier, object]:
+    """The original stand-ins, kept as a documented ablation.
+
+    Tier 2 here is a sharpener and Tier 3 is jittered CLAHE. Neither can invent
+    structure, which is why results from this ladder must never be reported as
+    restoration results -- only as a "real restorer versus sharpener" contrast.
+    """
     return {
         Tier.CLASSICAL: ClassicalRestorer(),
         Tier.SUPER_RESOLUTION: ClassicalRestorer(operations=("unsharp", "bilateral")),
         Tier.GENERATIVE: StochasticClassicalRestorer(),
     }
+
+
+def make_restorers(with_restoration: bool, shared: dict[Tier, object]) -> dict[Tier, object]:
+    """Baseline F gets no restorers; baseline G gets the shared ladder."""
+    return dict(shared) if with_restoration else {}
 
 
 def train_point(
@@ -106,6 +166,8 @@ def train_point(
     timesteps: int,
     tuned: dict[str, float] | None = None,
     n_envs: int = 8,
+    shared_restorers: dict | None = None,
+    pricing: str = DEFAULT_PRICING,
 ) -> dict[str, object]:
     """Train one policy at one price of compute and score it on held-out data."""
     set_seed(base.seed)
@@ -123,8 +185,8 @@ def train_point(
             cost_weight=cost_weight,
             timeout_penalty=env_config.reward.timeout_penalty,
         ),
-        restorers=make_restorers(with_restoration),
-        tier_costs=env_config.tier_costs,
+        restorers=make_restorers(with_restoration, shared_restorers or {}),
+        tier_costs={**env_config.tier_costs, Tier.GENERATIVE: TIER3_PRICINGS[pricing]},
         consistency_seeds=env_config.consistency_seeds,
         consistency_threshold=env_config.consistency_threshold,
     )
@@ -171,6 +233,9 @@ def train_point(
     return {
         "method": "G (RL + restoration)" if with_restoration else "F (RL, inspection only)",
         "cost_weight": cost_weight,
+        "tier3_pricing": pricing if with_restoration else "n/a",
+        "tier3_cost": TIER3_PRICINGS[pricing] if with_restoration else float("nan"),
+        "counterfactual": bool(with_restoration and pricing == "counterfactual"),
         "accuracy": metrics["accuracy"],
         "mean_cost": metrics["mean_cost"],
         "mean_steps": metrics["mean_steps"],
@@ -224,6 +289,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timesteps", type=int, default=15000)
     parser.add_argument("--restoration", choices=["both", "off", "on"], default="both")
     parser.add_argument("--n-envs", type=int, default=8)
+    parser.add_argument(
+        "--restorers", choices=["real", "standin"], default="real",
+        help="real = Real-ESRGAN + SD-Turbo; standin = the sharpener ablation",
+    )
+    parser.add_argument("--tier2-weights", type=Path, default=Path("weights/RealESRGAN_x4.pth"))
+    parser.add_argument(
+        "--pricings", nargs="+", default=[DEFAULT_PRICING],
+        choices=list(TIER3_PRICINGS),
+        help="Tier 3 prices to sweep. 'counterfactual' is FICTIONAL and labelled as such.",
+    )
     args = parser.parse_args(argv)
 
     base, env_config, ppo_config = load_rl_config(args.config)
@@ -241,20 +316,45 @@ def main(argv: list[str] | None = None) -> int:
     tuned = load_tuned_params(base.output_dir, ppo_config, category)
 
     variants = {"both": [False, True], "off": [False], "on": [True]}[args.restoration]
+
+    # Built once and shared: SD-Turbo costs ~97 s to load, so constructing it per
+    # training point would dominate the sweep.
+    shared: dict = {}
+    if True in variants:
+        if args.restorers == "real":
+            shared = build_real_restorers(args.tier2_weights, base.device)
+            print("  restorers: REAL (Real-ESRGAN x4 + SD-Turbo)")
+        else:
+            shared = build_standin_restorers()
+            print(
+                "  restorers: STAND-IN ablation (sharpener + jittered CLAHE). "
+                "These cannot invent structure; do not report as restoration results."
+            )
+
     rows: list[dict[str, object]] = []
     for with_restoration in variants:
-        for cost_weight in args.cost_weights:
-            row = train_point(
-                base, env_config, ppo_config, manifest, predictor,
-                cost_weight, with_restoration, args.timesteps,
-                tuned=tuned, n_envs=args.n_envs,
-            )
-            rows.append(row)
-            print(
-                f"  [{row['method']:26s} cw={cost_weight:<5}] "
-                f"acc {row['accuracy']:.4f}  cost {row['mean_cost']:6.2f}  "
-                f"steps {row['mean_steps']:.2f}"
-            )
+        # F has no restoration, so its curve does not depend on Tier 3's price.
+        pricings = args.pricings if with_restoration else [DEFAULT_PRICING]
+        for pricing in pricings:
+            for cost_weight in args.cost_weights:
+                row = train_point(
+                    base, env_config, ppo_config, manifest, predictor,
+                    cost_weight, with_restoration, args.timesteps,
+                    tuned=tuned, n_envs=args.n_envs,
+                    shared_restorers=shared, pricing=pricing,
+                )
+                rows.append(row)
+                tag = f" [{pricing}]" if with_restoration else ""
+                flag = "  COUNTERFACTUAL" if row["counterfactual"] else ""
+                print(
+                    f"  [{row['method']:26s} cw={cost_weight:<5}]{tag} "
+                    f"acc {row['accuracy']:.4f}  cost {row['mean_cost']:8.2f}  "
+                    f"steps {row['mean_steps']:.2f}{flag}"
+                )
+
+    for restorer in shared.values():
+        if hasattr(restorer, "unload"):
+            restorer.unload()
 
     points = pd.DataFrame.from_records(rows)
 
