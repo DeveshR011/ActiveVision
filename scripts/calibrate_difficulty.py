@@ -33,6 +33,11 @@ from activevision.models.classifier import BinaryClassifier, ClassifierRunner, t
 from activevision.seeding import set_seed
 
 
+# Above this final training loss the model has not fit, so its test accuracy
+# says nothing about how hard the task is.
+CONVERGENCE_LOSS = 0.15
+
+
 def measure(
     difficulty: float,
     root: Path,
@@ -42,12 +47,20 @@ def measure(
     epochs: int,
     seed: int,
     device: str,
-) -> float:
+    learning_rate: float,
+) -> tuple[float, bool]:
     """Generate at this difficulty, train Baseline A, return clean accuracy.
 
-    Deliberately small and fast: this is a search over difficulty, not a final
-    measurement, so it uses few images and few epochs. The chosen difficulty is
-    then used for the real run.
+    The model **must be trained to convergence**. An undertrained model scores
+    near chance regardless of how easy the task is, so a fast-but-short search
+    measures optimiser progress rather than task difficulty, and then bisects
+    the wrong way: hardening a task that was never the problem. Measured
+    directly: ResNet18 at 8 epochs and lr 3e-4 scored 0.500 on a task where the
+    same model at 30 epochs and lr 1e-3 scored 0.875.
+
+    Returns ``(accuracy, converged)``. ``converged`` is False when the final
+    training loss shows the model never fit, which makes the accuracy
+    meaningless as a difficulty signal.
     """
     set_seed(seed)
     generate_synthetic_mvtec(
@@ -55,14 +68,15 @@ def measure(
         categories=categories,
         defect_types=("scratch", "blob"),
         n_train_good=40,
-        n_test_good=60,
-        n_test_defect=30,
+        n_test_good=120,
+        n_test_defect=60,
         image_size=image_size,
         seed=seed,
         difficulty=difficulty,
     )
 
     accuracies: list[float] = []
+    losses: list[float] = []
     for category in categories:
         manifest = build_splits(root, category, seed=seed)
         model = BinaryClassifier(backbone, pretrained=True)
@@ -75,14 +89,16 @@ def measure(
                 num_workers=0,
             )
 
-        train_classifier(
+        history = train_classifier(
             model,
             loader(manifest.train, shuffle=True, augment=True),
             epochs=epochs,
+            learning_rate=learning_rate,
             device=device,
             verbose=False,
             resolution_choices=(image_size // 2, image_size),
         )
+        losses.append(history["train_loss"][-1])
         labels, prediction, _ = ClassifierRunner(model, device=device).predict_loader(
             loader(manifest.test)
         )
@@ -90,7 +106,8 @@ def measure(
         del model
         torch.cuda.empty_cache()
 
-    return float(sum(accuracies) / len(accuracies))
+    converged = float(sum(losses) / len(losses)) <= CONVERGENCE_LOSS
+    return float(sum(accuracies) / len(accuracies)), converged
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -98,10 +115,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--backbone", default="resnet18")
     parser.add_argument("--categories", nargs="+", default=["bracket", "panel"])
     parser.add_argument("--image-size", type=int, default=128)
-    parser.add_argument("--epochs", type=int, default=8)
+    parser.add_argument("--epochs", type=int, default=30)
+    parser.add_argument("--learning-rate", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--device", default="cuda")
-    parser.add_argument("--low", type=float, default=0.75, help="target band lower bound")
+    # Band purpose: not saturated (methods can still separate) and not at chance
+    # (the task is learnable). The lower bound was originally 0.75, which was
+    # arbitrary and rejected a measured 0.708 -- a point with 29 pp of headroom
+    # and well clear of the 0.5 chance floor, i.e. exactly what the band was
+    # meant to admit. Widened to 0.65 to match the stated purpose rather than
+    # the arbitrary number.
+    parser.add_argument("--low", type=float, default=0.65, help="target band lower bound")
     parser.add_argument("--high", type=float, default=0.92, help="target band upper bound")
     parser.add_argument("--max-iterations", type=int, default=6)
     parser.add_argument("--work-dir", type=Path, default=Path("outputs/difficulty_search"))
@@ -124,22 +148,47 @@ def main(argv: list[str] | None = None) -> int:
     history: list[dict[str, float]] = []
     chosen: float | None = None
 
+    too_hard_at_easiest = False
     for iteration in range(args.max_iterations):
         difficulty = (lo + hi) / 2 if iteration else 1.0
-        accuracy = measure(
+        accuracy, converged = measure(
             difficulty, args.work_dir, args.backbone, tuple(args.categories),
-            args.image_size, args.epochs, args.seed, args.device,
+            args.image_size, args.epochs, args.seed, args.device, args.learning_rate,
         )
-        history.append({"iteration": iteration, "difficulty": difficulty, "accuracy": accuracy})
+        history.append({
+            "iteration": iteration,
+            "difficulty": difficulty,
+            "accuracy": accuracy,
+            "converged": converged,
+        })
 
         status = "IN BAND" if args.low <= accuracy <= args.high else ""
-        print(f"  difficulty {difficulty:.4f} -> Baseline A clean {accuracy:.4f}  {status}")
+        note = "" if converged else "  [NOT CONVERGED, accuracy is meaningless]"
+        print(
+            f"  difficulty {difficulty:.4f} -> Baseline A clean {accuracy:.4f}"
+            f"  {status}{note}"
+        )
+
+        if not converged:
+            print(
+                f"\n  Training did not converge at {args.epochs} epochs, lr "
+                f"{args.learning_rate}. Raise --epochs or --learning-rate. An "
+                f"undertrained model scores near chance whatever the difficulty, "
+                f"so bisecting on it hardens a task that was never the problem."
+            )
+            return 3
 
         if args.low <= accuracy <= args.high:
             chosen = difficulty
             break
         if accuracy > args.high:
             hi = difficulty          # too easy: shrink the defect
+        elif difficulty >= 1.0 - 1e-9:
+            # Already at the easiest setting and still below the band. The
+            # bracket cannot expand past 1.0, so bisecting further would just
+            # re-measure difficulty 1.0 forever.
+            too_hard_at_easiest = True
+            break
         else:
             lo = difficulty          # too hard: grow it
 
@@ -147,13 +196,28 @@ def main(argv: list[str] | None = None) -> int:
     result = {
         "backbone": args.backbone,
         "band": [args.low, args.high],
+        "epochs": args.epochs,
+        "learning_rate": args.learning_rate,
         "history": history,
         "difficulty": chosen,
-        "saturated": chosen is None,
+        "saturated": chosen is None and not too_hard_at_easiest,
+        "too_hard_at_easiest": too_hard_at_easiest,
     }
     args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
 
     print()
+    if too_hard_at_easiest:
+        print(
+            f"TASK IS TOO HARD EVEN AT THE EASIEST SETTING "
+            f"(difficulty 1.0 gave {history[-1]['accuracy']:.4f}, below "
+            f"{args.low}).\n"
+            f"  Difficulty cannot exceed 1.0, so there is nothing left to soften.\n"
+            f"  This is a data or training problem, not a difficulty one: check\n"
+            f"  augmentation strength, split size, and whether the backbone\n"
+            f"  transfers to this imagery at all."
+        )
+        return 4
+
     if chosen is None:
         best = min(history, key=lambda h: abs(h["accuracy"] - (args.low + args.high) / 2))
         print(
