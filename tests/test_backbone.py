@@ -122,3 +122,53 @@ def test_classifier_accepts_a_vit_backbone() -> None:
     assert model.embedding_dim == 384
     assert model(torch.zeros(2, 3, 224, 224)).shape == (2, 2)
     assert model.embed(torch.zeros(2, 3, 224, 224)).shape == (2, 384)
+
+
+# --- phase 2: real ImageNet weights via timm ---------------------------------
+
+
+@pytest.mark.parametrize("name", ["mobilenetv3_small", "resnet18", "vit_s_16"])
+def test_trainable_backbones_route_through_timm(name: str) -> None:
+    """torchvision fetches from download.pytorch.org, which is unreachable here.
+
+    timm fetches the same architectures from HuggingFace, which is not. Routing
+    is what removes weights_source=random from every result in the project, so
+    a silent revert to torchvision would quietly invalidate the headline numbers.
+    """
+    assert spec_for(name).source == "timm"
+
+
+def test_mobilenet_embedding_is_1024_not_576() -> None:
+    """timm's num_classes=0 keeps the conv_head torchvision's Identity discarded.
+
+    Recording 576 would build a mis-shaped classifier head. This is the exact
+    fact the phase 2 spec originally got wrong.
+    """
+    assert spec_for("mobilenetv3_small").embedding_dim == 1024
+    model, dim, _ = create_backbone("mobilenetv3_small", pretrained=False)
+    assert dim == 1024
+    assert model(torch.zeros(2, 3, 128, 128)).shape == (2, 1024)
+
+
+def test_torchvision_reference_backbone_is_still_reachable() -> None:
+    """Kept for the section 4 latency table, at its original 576 width."""
+    assert spec_for("mobilenetv3_small_tv").source == "torchvision"
+    assert spec_for("mobilenetv3_small_tv").embedding_dim == 576
+
+
+@pytest.mark.parametrize("name", ["mobilenetv3_small", "resnet18"])
+@pytest.mark.parametrize("resolution", [64, 128, 224])
+def test_cnn_backbones_accept_every_agent_resolution(name: str, resolution: int) -> None:
+    """CNNs pool adaptively, so they need no dynamic_img_size -- and reject it.
+
+    Passing that ViT-only argument to a CNN raises TypeError at construction,
+    which would break every run rather than degrade quietly.
+    """
+    model, dim, _ = create_backbone(name, pretrained=False)
+    assert model(torch.zeros(1, 3, resolution, resolution)).shape == (1, dim)
+
+
+def test_cnns_need_no_patch_size_validation() -> None:
+    """Only ViTs constrain resolution; a CNN must accept anything."""
+    assert spec_for("resnet18").patch_size is None
+    validate_resolutions("resnet18", (37, 100, 224))

@@ -80,12 +80,25 @@ class SmallCNN(nn.Module):
 
 _REGISTRY: dict[str, BackboneSpec] = {
     "smallcnn": BackboneSpec("local", "smallcnn", 256, approx_params_m=1.2),
+    # Routed through timm, not torchvision: torchvision fetches from
+    # download.pytorch.org, which is unreachable here, while timm fetches from
+    # HuggingFace, which is not. Same architectures, real ImageNet weights.
+    #
+    # NOTE the width change. timm's num_classes=0 pooling keeps MobileNetV3's
+    # 1024-wide conv_head that torchvision's `classifier = Identity()` threw
+    # away, so the embedding is 1024 rather than 576. Recording 576 here would
+    # silently build a mis-shaped classifier head.
     "mobilenetv3_small": BackboneSpec(
-        "torchvision", "mobilenet_v3_small", 576, head_attr="classifier",
-        approx_params_m=2.5,
+        "timm", "mobilenetv3_small_100.lamb_in1k", 1024, approx_params_m=2.5
     ),
     "resnet18": BackboneSpec(
-        "torchvision", "resnet18", 512, head_attr="fc", approx_params_m=11.7
+        "timm", "resnet18.a1_in1k", 512, approx_params_m=11.7
+    ),
+    # Kept on torchvision deliberately: a reference point for the section 4
+    # latency table, not a backbone anything is trained with.
+    "mobilenetv3_small_tv": BackboneSpec(
+        "torchvision", "mobilenet_v3_small", 576, head_attr="classifier",
+        approx_params_m=2.5,
     ),
     "vit_b_16": BackboneSpec(
         "torchvision", "vit_b_16", 768, head_attr="heads", patch_size=16,
@@ -181,14 +194,14 @@ def _build_local(spec: BackboneSpec, pretrained: bool) -> nn.Module:
 def _build_timm(spec: BackboneSpec, pretrained: bool) -> nn.Module:
     import timm
 
-    # num_classes=0 returns pooled features directly; dynamic_img_size lets the
-    # RL agent change resolution without re-instantiating the model.
-    return timm.create_model(
-        spec.identifier,
-        pretrained=pretrained,
-        num_classes=0,
-        dynamic_img_size=True,
-    )
+    # num_classes=0 returns pooled features directly.
+    kwargs: dict[str, object] = {"num_classes": 0}
+    if spec.patch_size is not None:
+        # ViT-only: lets the RL agent change resolution without re-instantiating
+        # the model. Convolutional backbones already accept any input size via
+        # adaptive pooling, and reject this argument outright.
+        kwargs["dynamic_img_size"] = True
+    return timm.create_model(spec.identifier, pretrained=pretrained, **kwargs)
 
 
 def create_backbone(
