@@ -1,0 +1,72 @@
+# Phase 2: trustworthy results.
+#
+# Differs from every earlier config in four ways, each of which invalidates the
+# previous numbers:
+#   - real ImageNet weights (pretrained: true, routed through timm)
+#   - difficulty-calibrated dataset (0.525, chosen by calibrate_difficulty)
+#   - five seeds, varying the SPLIT as well as initialisation
+#   - baseline G uses real Real-ESRGAN and SD-Turbo, not stand-ins
+
+dataset_root: outputs/synthetic_v2
+output_dir: outputs/phase2
+
+categories: []
+
+# resnet18 rather than mobilenetv3_small: measured 2.4x FASTER at batch 1 on
+# this card, which is what the RL loop actually does. The spec's assumption
+# that MobileNetV3 is the cheap choice does not hold here -- depthwise
+# convolutions are kernel-launch-bound, so parameter count does not predict
+# latency.
+backbone: resnet18
+pretrained: true
+image_size: 128
+
+batch_size: 64
+epochs: 30
+learning_rate: 0.001
+weight_decay: 0.0001
+
+seed: 0
+# Five seeds. Each regenerates its own split, so the error bars capture the
+# variance from which images land in test, not just optimiser noise.
+seeds: [0, 1, 2, 3, 4]
+
+device: cuda
+num_workers: 0
+
+degrade_axis: blur
+severities: [0, 2, 4]
+
+n_synthetic_positives: 200
+split_ratios: [0.6, 0.2, 0.2]
+
+zoom_levels: [0.5, 0.25]
+min_crop_size: 32
+headroom_threshold_pp: 2.0
+
+cascade:
+  resolutions: [64, 96, 128]
+  thresholds: [0.95, 0.90]
+
+env:
+  max_steps: 8
+  base_resolution: 128
+  resolution_levels: [64, 128]
+  degrade_axis: blur
+  degrade_severity: 0
+
+reward:
+  correct: 1.0
+  incorrect: -1.0
+  cost_weight: 0.05
+  timeout_penalty: -0.25
+
+ppo:
+  total_timesteps: 20000
+  n_envs: 8
+  n_steps: 256
+  batch_size: 64
+  learning_rate: 0.0003
+  ent_coef: 0.01
+  vec_env: batched
+  policy_device: cpu

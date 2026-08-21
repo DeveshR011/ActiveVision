@@ -26,6 +26,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--n-test-defect", type=int, default=20)
     parser.add_argument("--image-size", type=int, default=256)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--difficulty", type=float, default=1.0,
+        help=(
+            "scales defect size and contrast together; 1.0 is the original "
+            "generator, lower is harder. Pick this with "
+            "scripts/calibrate_difficulty.py rather than by eye -- a value that "
+            "saturates the task makes every method tie at the ceiling."
+        ),
+    )
     args = parser.parse_args(argv)
 
     root = generate_synthetic_mvtec(
@@ -37,10 +46,11 @@ def main(argv: list[str] | None = None) -> int:
         n_test_defect=args.n_test_defect,
         image_size=args.image_size,
         seed=args.seed,
+        difficulty=args.difficulty,
     )
     total = len(list(Path(root).rglob("*.png")))
     print(f"wrote {total} images to {root}")
-    print(f"categories: {args.categories}")
+    print(f"categories: {args.categories}  difficulty: {args.difficulty}")
     return 0
 
 
