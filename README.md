@@ -146,11 +146,12 @@ before the backbone choice is written up:
 **All six steps of the spec's build order are implemented. 275 tests pass, and
 the full pipeline runs end to end** (`scripts/run_all.py`, 7/7 stages green).
 
-Measured results, including the ones that contradict the spec, are in
-[RESULTS.md](RESULTS.md). The headline: **no method beats a tuned early-exit
-cascade, and RL only ties it** — by learning to stop immediately at a cheap
-resolution, i.e. rediscovering a rule you could write by hand. Spec §5 names
-that outcome as publishable.
+Measured results are in [RESULTS.md](RESULTS.md), now with **real ImageNet
+weights, real restoration models, and 5-seed error bars**. The headline: at the
+hard operating point the RL agent with gated restoration reaches **0.648 vs
+0.500 for full-image inference and 0.546 for the tuned cascade, at half the
+compute** — though that number is single-seed and carries a caveat recorded in
+§4.
 
 All three restoration tiers now run on real weights (Real-ESRGAN via spandrel,
 SD-Turbo via diffusers) and all three costs are measured, not assumed.
