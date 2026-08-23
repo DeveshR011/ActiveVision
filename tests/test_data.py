@@ -186,9 +186,106 @@ def test_split_is_stratified_by_defect_type(dataset_root: Path) -> None:
 
 
 def test_all_test_images_are_consumed(dataset_root: Path) -> None:
+    """Every image under test/ lands in exactly one split, none dropped.
+
+    Checked by path rather than by count, because the splits now also carry
+    real negatives drawn from train/good and a bare total would no longer
+    distinguish "nothing dropped" from "something dropped and something else
+    added".
+    """
     manifest = build_splits(dataset_root, "widget", seed=0)
-    on_disk = len(list((dataset_root / "widget" / "test").rglob("*.png")))
-    assert sum(manifest.counts().values()) == on_disk
+    on_disk = {p.resolve() for p in (dataset_root / "widget" / "test").rglob("*.png")}
+    placed = [
+        Path(s.path).resolve()
+        for s in manifest.train + manifest.val + manifest.test
+        if not s.synthetic
+    ]
+    from_test = [p for p in placed if p in on_disk]
+    assert set(from_test) == on_disk
+    assert len(from_test) == len(set(from_test)), "an image landed in two splits"
+
+
+# --- negative balancing -------------------------------------------------------
+#
+# MVTec's test/ is 73% defective (253 positives against 93 negatives over the 15
+# categories), so "always defect" scores 0.73 without looking at a pixel. On
+# `screw` a trained model returned accuracy 0.7419 and macro-F1 0.4259 -- exactly
+# the constant predictor on 23 of 31. train/good holds 209-391 clean images per
+# category, previously used only as a paste source.
+
+
+def _balance(samples) -> tuple[int, int]:
+    return sum(1 for s in samples if s.label == 1), sum(1 for s in samples if s.label == 0)
+
+
+def test_val_and_test_reach_parity_when_train_good_allows(dataset_root: Path) -> None:
+    manifest = build_splits(dataset_root, "widget", seed=0)
+    for split in (manifest.val, manifest.test):
+        positives, negatives = _balance(split)
+        assert negatives >= positives, f"{positives} positive vs {negatives} negative"
+
+
+def test_balancing_never_drops_below_parity_in_train(dataset_root: Path) -> None:
+    """Train carries the synthetic positives, so it needs the most topping up."""
+    manifest = build_splits(
+        dataset_root, "widget", seed=0, n_synthetic_positives=4,
+        cache_dir=dataset_root / "_cache_balance",
+    )
+    positives, negatives = _balance(manifest.train)
+    assert negatives > 0
+    # train/good is finite, so parity is a target, not a guarantee -- what must
+    # hold is that the pool was actually drawn on.
+    assert negatives >= min(positives, 10 - int(round(10 * 0.4)))
+
+
+def test_disabling_balancing_restores_the_old_behaviour(dataset_root: Path) -> None:
+    manifest = build_splits(dataset_root, "widget", seed=0, balance_negatives=False)
+    on_disk = {p.resolve() for p in (dataset_root / "widget" / "test").rglob("*.png")}
+    placed = {
+        Path(s.path).resolve()
+        for s in manifest.train + manifest.val + manifest.test
+    }
+    assert placed == on_disk
+
+
+def test_no_clean_image_is_both_a_paste_source_and_a_test_negative(
+    dataset_root: Path,
+) -> None:
+    """The leakage this fix could have introduced, pinned shut.
+
+    Synthetic positives are pasted onto train/good. If a background could serve
+    both as a paste source and as a val/test negative, the model would meet that
+    exact image in training and be scored on it.
+    """
+    cache = dataset_root / "_cache_leak"
+    manifest = build_splits(
+        dataset_root, "widget", seed=0, n_synthetic_positives=6, cache_dir=cache,
+    )
+    good_dir = (dataset_root / "widget" / "train" / "good").resolve()
+
+    def from_train_good(samples) -> set[Path]:
+        return {
+            Path(s.path).resolve()
+            for s in samples
+            if not s.synthetic and Path(s.path).resolve().parent == good_dir
+        }
+
+    held_out = from_train_good(manifest.val) | from_train_good(manifest.test)
+    train_side = from_train_good(manifest.train)
+    assert not (held_out & train_side), "a clean image appears in two splits"
+
+
+def test_balanced_splits_stay_disjoint_across_every_pair(dataset_root: Path) -> None:
+    manifest = build_splits(
+        dataset_root, "widget", seed=0, n_synthetic_positives=4,
+        cache_dir=dataset_root / "_cache_disjoint",
+    )
+    train = {Path(s.path).resolve() for s in manifest.train}
+    val = {Path(s.path).resolve() for s in manifest.val}
+    test = {Path(s.path).resolve() for s in manifest.test}
+    assert not (train & val)
+    assert not (train & test)
+    assert not (val & test)
 
 
 def test_defective_samples_carry_their_mask_path(dataset_root: Path) -> None:

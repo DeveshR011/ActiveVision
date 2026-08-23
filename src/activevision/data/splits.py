@@ -5,6 +5,16 @@ normal images, so the supervised classifier's training set is constructed here:
 a stratified re-split of ``test/`` plus CutPaste positives synthesised onto
 ``train/good`` images.
 
+MVTec's ``test/`` split is defect-heavy -- across the 15 categories it holds
+253 defective images against 93 good ones -- so a re-split of ``test/`` alone
+produces a 73% positive test set on which "always defect" scores 0.73 without
+looking at a pixel. Measured on ``screw``, a trained model returned accuracy
+0.7419 with macro-F1 0.4259: exactly the constant predictor on 23 positives out
+of 31. ``train/good`` holds 209-391 clean images per category and was
+previously used only as a paste source, so :func:`build_splits` now draws real
+negatives from it to bring every split toward parity. See
+:func:`_balance_with_real_negatives`.
+
 The resulting split is written to a JSON manifest so every downstream
 experiment consumes an identical split, and so results reproduce without
 re-deriving it. Numbers produced under this protocol are **not** comparable to
@@ -87,6 +97,61 @@ def _partition(
     return items[:n_train], items[n_train : n_train + n_val], items[n_train + n_val :]
 
 
+def _good_pools(
+    root: Path,
+    category: str,
+    seed: int,
+    ratios: tuple[float, float, float],
+) -> tuple[list[Path], list[Path], list[Path]]:
+    """Partition ``train/good`` three ways, disjointly.
+
+    Disjointness is the whole point. Synthetic positives are pasted onto the
+    *train* pool only; if a clean image could serve both as a paste source and
+    as a test negative, the model would meet that exact background during
+    training and be scored on it at test time.
+    """
+    sources = sorted((root / category / "train" / GOOD).glob("*.png"))
+    if not sources:
+        return [], [], []
+    rng = new_rng(seed + 40_009)
+    shuffled = [sources[i] for i in rng.permutation(len(sources))]
+    n_train = int(round(len(shuffled) * ratios[0]))
+    n_val = int(round(len(shuffled) * ratios[1]))
+    return (
+        shuffled[:n_train],
+        shuffled[n_train : n_train + n_val],
+        shuffled[n_train + n_val :],
+    )
+
+
+def _balance_with_real_negatives(
+    split: list[Sample], pool: list[Path], category: str
+) -> list[Sample]:
+    """Top a split up with clean images until negatives match positives.
+
+    Returns the pool entries that were *not* consumed, so the caller can keep
+    using them (the train pool doubles as the CutPaste source).
+
+    Draws only as many as parity requires: a split that is already
+    negative-heavy -- which is what the synthetic stand-in produced -- takes
+    nothing, so this cannot silently reshape a balanced dataset.
+    """
+    positives = sum(1 for s in split if s.label == 1)
+    negatives = sum(1 for s in split if s.label == 0)
+    wanted = min(max(0, positives - negatives), len(pool))
+    for path in pool[:wanted]:
+        split.append(
+            Sample(
+                path=str(path),
+                mask_path=None,
+                label=0,
+                defect_type=GOOD,
+                category=category,
+            )
+        )
+    return pool[wanted:]
+
+
 def build_splits(
     root: Path,
     category: str,
@@ -94,6 +159,7 @@ def build_splits(
     ratios: tuple[float, float, float] = (0.6, 0.2, 0.2),
     n_synthetic_positives: int = 0,
     cache_dir: Path | None = None,
+    balance_negatives: bool = True,
 ) -> SplitManifest:
     """Build a stratified train/val/test split for one category.
 
@@ -105,6 +171,10 @@ def build_splits(
         n_synthetic_positives: CutPaste positives added to **train only**.
         cache_dir: Where synthetic positives are written. Required when
             ``n_synthetic_positives > 0``.
+        balance_negatives: Draw clean images from ``train/good`` into any split
+            with fewer negatives than positives. On by default because MVTec's
+            ``test/`` is defect-heavy enough to make accuracy meaningless
+            without it.
 
     Returns:
         A :class:`SplitManifest`. Stratification is per defect type (with
@@ -147,24 +217,57 @@ def build_splits(
         val.extend(part_val)
         test.extend(part_test)
 
+    train_pool, val_pool, test_pool = (
+        _good_pools(root, category, seed, ratios) if balance_negatives else ([], [], [])
+    )
+
+    # Val and test are balanced before the synthetic positives land, because
+    # those only ever go to train.
+    if balance_negatives:
+        _balance_with_real_negatives(val, val_pool, category)
+        _balance_with_real_negatives(test, test_pool, category)
+
     if n_synthetic_positives > 0:
         if cache_dir is None:
             raise ValueError("cache_dir is required when n_synthetic_positives > 0")
         train.extend(
             _make_synthetic_positives(
-                root, category, seed, n_synthetic_positives, Path(cache_dir)
+                root,
+                category,
+                seed,
+                n_synthetic_positives,
+                Path(cache_dir),
+                sources=train_pool or None,
             )
         )
+
+    # Train is balanced last, against a positive count that now includes the
+    # synthetic ones -- they are what makes train defect-heavy in the first
+    # place (200 pasted positives against ~25 real clean images on `screw`).
+    if balance_negatives:
+        _balance_with_real_negatives(train, train_pool, category)
 
     return SplitManifest(category=category, seed=seed, train=train, val=val, test=test)
 
 
 def _make_synthetic_positives(
-    root: Path, category: str, seed: int, count: int, cache_dir: Path
+    root: Path,
+    category: str,
+    seed: int,
+    count: int,
+    cache_dir: Path,
+    sources: list[Path] | None = None,
 ) -> list[Sample]:
-    """Paste synthetic defects onto ``train/good`` images and write them to disk."""
+    """Paste synthetic defects onto ``train/good`` images and write them to disk.
+
+    Args:
+        sources: Restrict pasting to these clean images. Passed the train-side
+            pool from :func:`_good_pools` so a background used as a test
+            negative can never also appear, defect-pasted, in training.
+    """
     good_dir = root / category / "train" / GOOD
-    sources = sorted(good_dir.glob("*.png"))
+    if sources is None:
+        sources = sorted(good_dir.glob("*.png"))
     if not sources:
         raise FileNotFoundError(f"no good training images at {good_dir}")
 

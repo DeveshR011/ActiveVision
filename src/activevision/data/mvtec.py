@@ -16,7 +16,7 @@ from PIL import Image
 from torch.utils.data import Dataset
 
 from activevision.crops import CropBox
-from activevision.data.degrade import degrade
+from activevision.data.degrade import degrade, resolution_scale
 from activevision.data.splits import Sample
 from activevision.seeding import new_rng
 
@@ -80,6 +80,12 @@ class MVTecDataset(Dataset):
         self.degrade_severity = degrade_severity
         self.seed = seed
         self.crop = crop
+        # Anchored at construction, and deliberately NOT updated by
+        # set_resolution: severity describes the capture, so it must not change
+        # because a training epoch happens to run at 64px. Scaling against the
+        # live image_size would make severity 4 mean twice the blur on the
+        # cheap epochs.
+        self.degrade_working_size = image_size
 
     def set_resolution(self, resolution: int) -> None:
         """Change the output size in place, for multi-resolution training.
@@ -94,6 +100,7 @@ class MVTecDataset(Dataset):
         if resolution < 8:
             raise ValueError(f"resolution must be at least 8, got {resolution}")
         self.image_size = resolution
+        # degrade_working_size is intentionally left alone -- see __init__.
 
     def __len__(self) -> int:
         return len(self.samples)
@@ -103,7 +110,15 @@ class MVTecDataset(Dataset):
         sample = self.samples[index]
         image = load_image(Path(sample.path))
         if self.degrade_axis is not None and self.degrade_severity > 0:
-            image = degrade(image, self.degrade_axis, self.degrade_severity, self.seed + index)
+            image = degrade(
+                image,
+                self.degrade_axis,
+                self.degrade_severity,
+                self.seed + index,
+                scale=resolution_scale(
+                    min(image.shape[:2]), self.degrade_working_size
+                ),
+            )
         if self.crop is not None:
             image = self.crop.apply(image)
         if self.augment:

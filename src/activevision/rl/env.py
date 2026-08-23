@@ -25,7 +25,7 @@ import numpy as np
 from gymnasium import spaces
 
 from activevision.crops import CropBox, CropGrid
-from activevision.data.degrade import degrade
+from activevision.data.degrade import degrade, resolution_scale
 from activevision.data.mvtec import load_image
 from activevision.data.splits import Sample
 from activevision.restoration.base import Restorer, Tier
@@ -379,11 +379,17 @@ class InspectionEnv(gym.Env):
 
         image = load_image(Path(sample.path))
         if self.config.degrade_axis is not None and self.config.degrade_severity > 0:
+            # Scaled against base_resolution, not whatever resolution level the
+            # agent currently sits at: the degradation happened at capture
+            # time, before any action was taken.
             image = degrade(
                 image,
                 self.config.degrade_axis,
                 self.config.degrade_severity,
                 int(self.np_random.integers(2**31 - 1)),
+                scale=resolution_scale(
+                    min(image.shape[:2]), self.config.base_resolution
+                ),
             )
         # Writable: restoration writes restored pixels back into this buffer.
         self._image = np.ascontiguousarray(image)
