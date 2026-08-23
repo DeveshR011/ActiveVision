@@ -17,6 +17,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
+from activevision.calibration import Calibration
 from activevision.metrics import ClassificationReport, evaluate
 from activevision.models.backbone import DEFAULT_BACKBONE, create_backbone
 
@@ -254,6 +255,7 @@ def evaluate_loader(
     model: BinaryClassifier,
     loader: DataLoader,
     device: torch.device | str = "cuda",
+    calibration: "Calibration | None" = None,
 ) -> tuple[ClassificationReport, float]:
     """Score a model on a loader.
 
@@ -263,4 +265,4 @@ def evaluate_loader(
     runner = ClassifierRunner(model, device=device)
     runner.warmup(int(next(iter(loader))["image"].shape[-1]))
     labels, prediction, seconds_per_image = runner.predict_loader(loader)
-    return evaluate(labels, prediction.prob), seconds_per_image
+    return evaluate(labels, prediction.prob, calibration=calibration), seconds_per_image

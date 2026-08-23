@@ -23,6 +23,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from activevision.calibration import IDENTITY, Calibration
+
 from activevision.metrics import ClassificationReport, evaluate
 
 
@@ -60,6 +62,7 @@ def run_cascade(
     stage_probs: np.ndarray,
     thresholds: tuple[float, ...],
     costs: tuple[float, ...],
+    calibration: Calibration | None = None,
 ) -> CascadeResult:
     """Run the early-exit cascade over precomputed per-stage probabilities.
 
@@ -69,6 +72,9 @@ def run_cascade(
         thresholds: One confidence threshold per **non-final** stage, so
             ``len(thresholds) == n_stages - 1``. The final stage always exits.
         costs: Per-stage cost, same length as the stage axis.
+        calibration: Decision rule for the final label. Defaults to a bare
+            ``>= 0.5``. Note this governs the *label*, not the exit rule --
+            stage exits compare confidence against `thresholds`.
 
     Returns:
         A :class:`CascadeResult`. ``stage_used`` is the zero-based index of the
@@ -112,7 +118,7 @@ def run_cascade(
     mean_cost = float(cumulative[stage_used].mean())
 
     return CascadeResult(
-        predictions=(probs >= 0.5).astype(np.int64),
+        predictions=(calibration or IDENTITY).predict(probs),
         probs=probs,
         stage_used=stage_used,
         mean_cost=mean_cost,

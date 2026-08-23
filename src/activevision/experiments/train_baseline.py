@@ -18,10 +18,16 @@ import torch
 from torch.utils.data import DataLoader
 
 from activevision.aggregate import aggregate_seeds
+from activevision.calibration import fit_calibration
 from activevision.config import Config, load_config
 from activevision.data.mvtec import MVTecDataset, list_categories
 from activevision.data.splits import SplitManifest, build_splits, save_manifest
-from activevision.models.classifier import BinaryClassifier, evaluate_loader, train_classifier
+from activevision.models.classifier import (
+    BinaryClassifier,
+    ClassifierRunner,
+    evaluate_loader,
+    train_classifier,
+)
 from activevision.seeding import set_seed
 from activevision.vram import snapshot, vram_report
 
@@ -67,7 +73,7 @@ def class_weights(manifest: SplitManifest) -> torch.Tensor:
 
 def train_one_category(
     config: Config, category: str, seed: int
-) -> tuple[BinaryClassifier, pd.DataFrame]:
+) -> tuple[BinaryClassifier, pd.DataFrame, dict[str, dict[str, float]]]:
     """Train Baseline A for one category at one seed.
 
     The seed drives the split as well as initialisation, so each seed gets
@@ -116,9 +122,22 @@ def train_one_category(
         )
 
     rows: list[dict[str, object]] = []
+    calibrations: dict[str, dict[str, float]] = {}
     for severity in config.severities:
+        # Fit on VALIDATION, never on test. One rule per severity, because the
+        # model's overconfidence under heavy blur differs from its behaviour on
+        # clean images -- and severity is where the headroom lives.
+        val_labels, val_prediction, _ = ClassifierRunner(
+            model, device=config.device
+        ).predict_loader(make_loader(manifest.val, config, severity=severity))
+        calibration = fit_calibration(val_labels, val_prediction.prob)
+        calibrations[str(severity)] = calibration.to_dict()
+
         report, seconds_per_image = evaluate_loader(
-            model, make_loader(manifest.test, config, severity=severity), device=config.device
+            model,
+            make_loader(manifest.test, config, severity=severity),
+            device=config.device,
+            calibration=calibration,
         )
         rows.append(
             {
@@ -129,15 +148,18 @@ def train_one_category(
                 **report.as_dict(),
                 "weights_source": model.weights_source,
                 "seconds_per_image": seconds_per_image,
+                "calibration_temperature": calibration.temperature,
+                "calibration_threshold": calibration.threshold,
                 "vram_allocated_mb": snapshot().allocated_mb,
             }
         )
         print(
             f"  severity {severity}: acc {report.accuracy:.4f}  f1 {report.macro_f1:.4f}  "
             f"auroc {report.auroc:.4f}  ece {report.ece:.4f}  "
+            f"T {calibration.temperature:.2f} thr {calibration.threshold:.3f}  "
             f"{seconds_per_image * 1000:.2f} ms/img"
         )
-    return model, pd.DataFrame.from_records(rows)
+    return model, pd.DataFrame.from_records(rows), calibrations
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -156,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     tables: list[pd.DataFrame] = []
     for seed in config.seeds:
         for category in categories:
-            model, table = train_one_category(config, category, seed)
+            model, table, calibrations = train_one_category(config, category, seed)
             tables.append(table)
             torch.save(
                 {
@@ -164,6 +186,11 @@ def main(argv: list[str] | None = None) -> int:
                     "backbone": config.backbone,
                     "seed": seed,
                     "weights_source": model.weights_source,
+                    # Stored beside the weights so every downstream stage loads
+                    # the same decision rule rather than re-deriving one. Two
+                    # stages disagreeing about what "correct" means is the
+                    # failure this prevents.
+                    "calibration": calibrations,
                 },
                 config.checkpoint_path(category, seed),
             )

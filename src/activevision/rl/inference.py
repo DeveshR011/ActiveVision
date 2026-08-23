@@ -16,13 +16,14 @@ than forks, so every worker re-imports torch from scratch.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 import cv2
 import numpy as np
 import torch
 
+from activevision.calibration import IDENTITY, Calibration
 from activevision.data.mvtec import to_tensor
 from activevision.models.classifier import ClassifierRunner
 
@@ -34,11 +35,18 @@ class ViewPrediction:
     prob: float
     confidence: float
     embedding: np.ndarray
+    calibration: "Calibration" = field(default_factory=lambda: IDENTITY)
 
     @property
     def label(self) -> int:
-        """Arg-max class."""
-        return int(self.prob >= 0.5)
+        """The predicted class under the fitted decision rule.
+
+        This feeds the environment's correct/incorrect reward, so it is the
+        single most consequential threshold in the project: an uncalibrated one
+        teaches the policy the wrong objective, and the Pareto sweep costs
+        ~6.6 h per category-seed to discover that.
+        """
+        return int(self.calibration.predict(np.asarray([self.prob]))[0])
 
     @property
     def entropy(self) -> float:

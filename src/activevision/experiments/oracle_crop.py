@@ -36,6 +36,7 @@ import torch  # noqa: E402
 from torch.utils.data import DataLoader  # noqa: E402
 
 from activevision.aggregate import aggregate_seeds  # noqa: E402
+from activevision.calibration import Calibration  # noqa: E402
 from activevision.config import Config, load_config  # noqa: E402
 from activevision.crops import CropBox  # noqa: E402
 from activevision.data.mvtec import (  # noqa: E402
@@ -146,11 +147,17 @@ def run_category(config: Config, category: str, seed: int) -> pd.DataFrame:
     # The resolution levels the agent can select, mirroring EnvConfig.
     resolutions = tuple(sorted({config.image_size // 2, config.image_size}))
 
+    # One rule per severity: a model's miscalibration under heavy blur is not
+    # the same as its miscalibration on clean images, so a single rule fitted at
+    # severity 0 would be wrong exactly where the headroom is largest.
+    calibrations = checkpoint.get("calibration") or {}
+
     rows: list[dict[str, object]] = []
     for severity in config.severities:
+        calibration = Calibration.from_dict(calibrations.get(str(severity)))
         # --- Baseline A: one full-image pass -------------------------------
         _, full, full_seconds = runner.predict_loader(_loader(samples, config, severity, None))
-        full_pred = (full.prob >= 0.5).astype(np.int64)
+        full_pred = calibration.predict(full.prob)
         baseline_accuracy = accuracy(labels, full_pred)
 
         # --- Every view the agent can actually reach ------------------------
@@ -183,7 +190,7 @@ def run_category(config: Config, category: str, seed: int) -> pd.DataFrame:
             confidences[:, column] = prediction.confidence
             crop_seconds += seconds
 
-        predictions = (probs >= 0.5).astype(np.int64)
+        predictions = calibration.predict(probs)
         correct = predictions == labels[:, None]
 
         # oracle_best: a correct crop if one exists, else the most confident.
@@ -215,7 +222,7 @@ def run_category(config: Config, category: str, seed: int) -> pd.DataFrame:
                 )
             )
             centroid_probs[index] = single.prob[0]
-        centroid_pred = (centroid_probs >= 0.5).astype(np.int64)
+        centroid_pred = calibration.predict(centroid_probs)
 
         oracle_accuracy = accuracy(labels, oracle_pred)
         rows.append(
@@ -228,6 +235,8 @@ def run_category(config: Config, category: str, seed: int) -> pd.DataFrame:
                 "n_presets": grid.n_presets,
                 "n_views": len(views),
                 "resolutions": list(resolutions),
+                "calibration_temperature": calibration.temperature,
+                "calibration_threshold": calibration.threshold,
                 "weights_source": checkpoint.get("weights_source", "unknown"),
                 "baseline_accuracy": baseline_accuracy,
                 "baseline_macro_f1": macro_f1(labels, full_pred),

@@ -32,6 +32,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from activevision.calibration import IDENTITY, Calibration
+
 
 @dataclass(frozen=True)
 class ConsistencyResult:
@@ -63,6 +65,7 @@ def score_consistency(
     candidate_probs: np.ndarray | list[float],
     agreement_threshold: float = 0.75,
     std_threshold: float | None = None,
+    calibration: Calibration | None = None,
 ) -> ConsistencyResult:
     """Measure agreement between the original and its restored candidates.
 
@@ -74,6 +77,11 @@ def score_consistency(
             anything worse.
         std_threshold: If given, also flag when the probability spread exceeds
             it, catching near-tie votes that are nominally unanimous.
+        calibration: Decision rule used to turn each probability into a vote.
+            Defaults to a bare ``>= 0.5``. This matters more here than
+            elsewhere: agreement is counted over *labels*, so an uncalibrated
+            threshold that collapses every candidate to one class reports
+            perfect agreement on an image nobody actually agreed about.
 
     Returns:
         A :class:`ConsistencyResult`. ``flagged`` true means
@@ -94,7 +102,7 @@ def score_consistency(
     if np.any(probs < 0.0) or np.any(probs > 1.0):
         raise ValueError(f"probabilities must lie in [0, 1], got {probs}")
 
-    labels = (probs >= 0.5).astype(np.int64)
+    labels = (calibration or IDENTITY).predict(probs)
     n_votes = int(labels.size)
     n_positive = int(labels.sum())
     n_negative = n_votes - n_positive

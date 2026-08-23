@@ -120,17 +120,34 @@ class ClassificationReport:
         return asdict(self)
 
 
-def evaluate(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 15) -> ClassificationReport:
+def evaluate(
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    n_bins: int = 15,
+    calibration: "Calibration | None" = None,
+) -> ClassificationReport:
     """Score binary predictions given P(label = 1).
 
     Args:
         y_true: Integer labels in ``{0, 1}``.
-        y_prob: Probability that the label is 1.
+        y_prob: Probability that the label is 1, uncalibrated.
         n_bins: Bin count for ECE.
+        calibration: Decision rule fitted on the validation split. Defaults to
+            the bare ``>= 0.5`` this function has always used, so results
+            recorded before calibration existed stay reproducible.
+
+    Note:
+        AUROC is computed on the **raw** probabilities. Temperature scaling is
+        monotone and so cannot change it; computing it on calibrated values
+        would merely invite the reader to think it had.
     """
+    from activevision.calibration import IDENTITY
+
     y_true, y_prob = _check_pair(y_true, y_prob)
-    y_pred = (y_prob >= 0.5).astype(np.int64)
-    y_conf = np.maximum(y_prob, 1.0 - y_prob)
+    rule = calibration or IDENTITY
+    calibrated = rule.apply(y_prob)
+    y_pred = rule.predict(y_prob)
+    y_conf = np.maximum(calibrated, 1.0 - calibrated)
     return ClassificationReport(
         accuracy=accuracy(y_true, y_pred),
         macro_f1=macro_f1(y_true, y_pred),
