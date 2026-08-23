@@ -249,7 +249,8 @@ def test_out_of_range_probability_is_rejected() -> None:
 def test_consistency_as_dict_is_flat_and_complete() -> None:
     data = score_consistency(0.61, [0.88, 0.45, 0.79]).as_dict()
     assert set(data) == {
-        "majority_label", "agreement", "prob_std", "prob_range", "flagged", "n_votes"
+        "majority_label", "agreement", "prob_std", "prob_range",
+        "unreliability", "flagged", "n_votes",
     }
 
 
@@ -427,3 +428,104 @@ def test_standin_ladder_is_distinguishable_from_the_real_one() -> None:
     ladder = build_standin_restorers()
     assert type(ladder[Tier.SUPER_RESOLUTION]).__name__ == "ClassicalRestorer"
     assert type(ladder[Tier.GENERATIVE]).__name__ == "StochasticClassicalRestorer"
+
+
+# --- continuous unreliability score ------------------------------------------
+#
+# The binary flag reported precision 0.696 at recall 0.207: flagged cases were
+# 1.8x more likely to be wrong, so the signal is real, but 79% of errors were
+# never flagged and the claim was recorded as NOT ESTABLISHED. A fixed
+# operating point cannot be moved after the fact; a score can.
+
+
+def test_unreliability_is_zero_for_total_agreement() -> None:
+    from activevision.restoration.consistency import unreliability_score
+
+    assert unreliability_score(agreement=1.0, prob_std=0.0) == 0.0
+
+
+def test_unreliability_is_one_for_an_even_split_at_maximum_spread() -> None:
+    from activevision.restoration.consistency import unreliability_score
+
+    assert unreliability_score(agreement=0.5, prob_std=0.5) == 1.0
+
+
+def test_unreliability_rises_with_disagreement() -> None:
+    from activevision.restoration.consistency import unreliability_score
+
+    values = [unreliability_score(a, 0.1) for a in (1.0, 0.9, 0.75, 0.6, 0.5)]
+    assert values == sorted(values), f"not monotone in disagreement: {values}"
+
+
+def test_unreliability_rises_with_spread() -> None:
+    from activevision.restoration.consistency import unreliability_score
+
+    values = [unreliability_score(0.8, s) for s in (0.0, 0.1, 0.25, 0.4, 0.5)]
+    assert values == sorted(values), f"not monotone in spread: {values}"
+
+
+def test_unreliability_catches_unanimous_but_widely_spread_votes() -> None:
+    """The case agreement is blind to, and the reason a score is needed.
+
+    Both sets vote the same way on every candidate, so agreement is 1.0 for
+    each and cannot distinguish them. One is four confident votes; the other
+    ranges from 0.55 to 0.99, which is restoration changing its mind about how
+    defective the image is while never quite crossing the threshold.
+    """
+    from activevision.restoration.consistency import score_consistency
+
+    tight = score_consistency(0.95, [0.94, 0.96, 0.95])
+    spread = score_consistency(0.99, [0.55, 0.85, 0.60])
+
+    assert tight.agreement == 1.0
+    assert spread.agreement == 1.0, "fixture must be unanimous to make the point"
+    assert spread.unreliability > tight.unreliability
+
+
+def test_precision_recall_curve_is_ordered_and_bounded() -> None:
+    from activevision.restoration.consistency import precision_recall_curve
+
+    rng = new_rng(5)
+    score = rng.random(300)
+    error = (rng.random(300) < score * 0.8).astype(int)
+    curve = precision_recall_curve(score, error)
+
+    assert curve, "curve must not be empty when errors exist"
+    assert [r["threshold"] for r in curve] == sorted(r["threshold"] for r in curve)
+    for row in curve:
+        assert 0.0 <= row["precision"] <= 1.0
+        assert 0.0 <= row["recall"] <= 1.0
+        assert 0.0 < row["flagged_fraction"] <= 1.0
+
+
+def test_the_lowest_threshold_flags_everything_and_catches_every_error() -> None:
+    from activevision.restoration.consistency import precision_recall_curve
+
+    score = np.array([0.1, 0.4, 0.7, 0.9])
+    error = np.array([0, 1, 0, 1])
+    curve = precision_recall_curve(score, error)
+    assert curve[0]["recall"] == 1.0
+    assert curve[0]["flagged_fraction"] == 1.0
+
+
+def test_a_perfect_score_reaches_recall_one_at_full_precision() -> None:
+    from activevision.restoration.consistency import precision_recall_curve
+
+    score = np.array([0.1, 0.2, 0.8, 0.9])
+    error = np.array([0, 0, 1, 1])
+    curve = precision_recall_curve(score, error)
+    assert any(r["precision"] == 1.0 and r["recall"] == 1.0 for r in curve)
+
+
+def test_no_errors_yields_an_empty_curve() -> None:
+    """Precision and recall are undefined, which is not the same as zero."""
+    from activevision.restoration.consistency import precision_recall_curve
+
+    assert precision_recall_curve(np.array([0.1, 0.9]), np.array([0, 0])) == []
+
+
+def test_curve_rejects_mismatched_shapes() -> None:
+    from activevision.restoration.consistency import precision_recall_curve
+
+    with pytest.raises(ValueError, match="shape mismatch"):
+        precision_recall_curve(np.array([0.1, 0.2]), np.array([0, 1, 1]))

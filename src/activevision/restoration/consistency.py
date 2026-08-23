@@ -19,12 +19,25 @@ Two disagreement measures are returned, because they fail differently:
 
 ``agreement``
     Fraction of votes matching the majority label. Interpretable, and what the
-    spec describes -- but blind to a 0.51/0.49 split, which is nominally
-    unanimous and actually meaningless.
+    spec describes -- but blind to votes that all fall the same side of the
+    threshold while disagreeing wildly about how far. Four votes of 0.55, 0.60,
+    0.85 and 0.99 are unanimous and are not agreement in any useful sense.
+    (A 0.51/0.49 split is *not* an example: those vote differently, so
+    agreement does catch it.)
 
 ``prob_std``
     Standard deviation of the raw probabilities. Catches exactly that case.
     Correlating both against error rate is experiment 4 in spec section 7.
+
+``unreliability``
+    A continuous score combining the two, in ``[0, 1]``. The binary flag it
+    replaces reported **precision 0.696 at recall 0.207** -- flagged cases were
+    1.8x more likely to be wrong, so the signal is real, but 79% of errors were
+    never flagged and the claim was recorded as NOT ESTABLISHED. A single
+    operating point cannot be moved after the fact; a score can, and lets the
+    experiment report a precision-recall curve instead of one arbitrary
+    threshold. The flag is retained as one point on that curve so the earlier
+    result stays comparable rather than being quietly replaced.
 """
 from __future__ import annotations
 
@@ -45,6 +58,7 @@ class ConsistencyResult:
     agreement: float
     prob_std: float
     prob_range: float
+    unreliability: float
     flagged: bool
     n_votes: int
 
@@ -55,9 +69,83 @@ class ConsistencyResult:
             "agreement": float(self.agreement),
             "prob_std": float(self.prob_std),
             "prob_range": float(self.prob_range),
+            "unreliability": float(self.unreliability),
             "flagged": bool(self.flagged),
             "n_votes": int(self.n_votes),
         }
+
+
+# A binary vote can disagree at most half the time (agreement is in [0.5, 1]),
+# and the standard deviation of values in [0, 1] is at most 0.5. Both are
+# therefore divided by 0.5 to reach a common [0, 1] scale.
+_MAX_DISAGREEMENT = 0.5
+_MAX_PROB_STD = 0.5
+
+
+def unreliability_score(agreement: float, prob_std: float) -> float:
+    """Combine vote disagreement and probability spread into one score.
+
+    The two components are weighted equally and deliberately not fitted. The
+    measured correlations against error differ in strength -- agreement -0.288,
+    prob_std +0.189 -- so weighting by them would score better, but those
+    numbers come from the evaluation set and tuning on it would make the
+    reported precision-recall curve a fit rather than a measurement. Both
+    components are returned separately so a reader can see which carries the
+    signal.
+
+    Args:
+        agreement: Majority fraction, in ``[0.5, 1]``.
+        prob_std: Standard deviation of the votes, in ``[0, 0.5]``.
+
+    Returns:
+        Unreliability in ``[0, 1]``. Higher means less trustworthy: 0 is total
+        agreement with no spread, 1 an even split at maximum spread.
+    """
+    disagreement = min(1.0, max(0.0, 1.0 - float(agreement)) / _MAX_DISAGREEMENT)
+    spread = min(1.0, max(0.0, float(prob_std)) / _MAX_PROB_STD)
+    return float(0.5 * disagreement + 0.5 * spread)
+
+
+def precision_recall_curve(
+    score: np.ndarray, error: np.ndarray
+) -> list[dict[str, float]]:
+    """Precision and recall for flagging at every distinct score threshold.
+
+    Args:
+        score: Unreliability per observation; higher means flag sooner.
+        error: 1 where the prediction was wrong, 0 where right.
+
+    Returns:
+        One record per threshold, ascending, each with ``threshold``,
+        ``precision``, ``recall``, and ``flagged_fraction``. Empty when there
+        are no errors to find, since precision and recall are both undefined
+        then and returning zeros would read as a failed signal rather than an
+        unanswerable question.
+    """
+    score = np.asarray(score, dtype=np.float64).ravel()
+    error = np.asarray(error, dtype=np.int64).ravel()
+    if score.shape != error.shape:
+        raise ValueError(f"shape mismatch: {score.shape} vs {error.shape}")
+    total_errors = int(error.sum())
+    if score.size == 0 or total_errors == 0:
+        return []
+
+    rows: list[dict[str, float]] = []
+    for threshold in np.unique(score):
+        flagged = score >= threshold
+        n_flagged = int(flagged.sum())
+        if n_flagged == 0:
+            continue
+        caught = int(error[flagged].sum())
+        rows.append(
+            {
+                "threshold": float(threshold),
+                "precision": caught / n_flagged,
+                "recall": caught / total_errors,
+                "flagged_fraction": n_flagged / score.size,
+            }
+        )
+    return rows
 
 
 def score_consistency(
@@ -114,6 +202,7 @@ def score_consistency(
 
     prob_std = float(probs.std())
     prob_range = float(probs.max() - probs.min())
+    unreliability = unreliability_score(agreement, prob_std)
 
     flagged = agreement < agreement_threshold
     if std_threshold is not None and prob_std > std_threshold:
@@ -126,6 +215,7 @@ def score_consistency(
         agreement=float(agreement),
         prob_std=prob_std,
         prob_range=prob_range,
+        unreliability=unreliability,
         flagged=bool(flagged),
         n_votes=n_votes,
     )

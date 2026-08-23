@@ -15,12 +15,19 @@ output_dir: outputs/mvtec
 # Chosen by defect_stats (spec 6.1) to span the defect-area spectrum, which is
 # the axis that decides whether cropping can help at all. Measured medians:
 #   screw      0.29%   smallest defects in the dataset
+#   pill       1.03%
 #   toothbrush 1.08%
 #   zipper     2.35%
 #   tile       7.93%   largest
 # a 27x span. On the synthetic stand-in every category sat at 1.4-1.7%, so this
 # selection was arbitrary there and is not here.
-categories: [screw, toothbrush, zipper, tile]
+#
+# pill sits at effectively the same point on the spectrum as toothbrush but
+# carries 167 test images against toothbrush's 12, so the 1% point is well
+# powered. toothbrush is kept rather than replaced: it is a genuine small-data
+# case, and it is the category where threshold calibration measurably overfits
+# (validation n=12), which is worth reporting rather than hiding.
+categories: [screw, pill, toothbrush, zipper, tile]
 
 backbone: resnet18
 pretrained: true

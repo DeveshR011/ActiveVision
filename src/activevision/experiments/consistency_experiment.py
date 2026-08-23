@@ -41,7 +41,10 @@ from activevision.data.splits import load_manifest  # noqa: E402
 from activevision.models.classifier import BinaryClassifier, ClassifierRunner  # noqa: E402
 from activevision.restoration.base import Tier  # noqa: E402
 from activevision.restoration.classical import StochasticClassicalRestorer  # noqa: E402
-from activevision.restoration.consistency import score_consistency  # noqa: E402
+from activevision.restoration.consistency import (
+    precision_recall_curve,
+    score_consistency,
+)  # noqa: E402
 from activevision.rl.inference import LocalPredictor  # noqa: E402
 from activevision.seeding import set_seed  # noqa: E402
 from activevision.vram import vram_report  # noqa: E402
@@ -179,6 +182,34 @@ def analyse(results: pd.DataFrame) -> dict[str, object]:
     summary["flag_recall"] = (
         float(error[flagged].sum() / n_errors) if n_errors else float("nan")
     )
+
+    # The binary flag is one operating point on a curve. Reporting only that
+    # point is what left the earlier result stuck at recall 0.207 with no way
+    # to say whether a different threshold would do better -- so the whole
+    # curve is reported, with the flag kept as a labelled point on it.
+    score = results["unreliability"].to_numpy(dtype=np.float64)
+    curve = precision_recall_curve(score, error.astype(np.int64))
+    summary["corr_unreliability_vs_error"] = _correlation(score)
+    summary["pr_curve"] = curve
+    if curve:
+        # The best recall available at precision no worse than the flag's, and
+        # the best precision available at recall >= 0.5. Two honest summary
+        # points, chosen before looking at the numbers.
+        flag_precision = summary["flag_precision"]
+        usable = [
+            r for r in curve
+            if not np.isfinite(flag_precision) or r["precision"] >= flag_precision
+        ]
+        summary["best_recall_at_flag_precision"] = (
+            max((r["recall"] for r in usable), default=float("nan"))
+        )
+        at_half_recall = [r for r in curve if r["recall"] >= 0.5]
+        summary["best_precision_at_half_recall"] = (
+            max((r["precision"] for r in at_half_recall), default=float("nan"))
+        )
+    else:
+        summary["best_recall_at_flag_precision"] = float("nan")
+        summary["best_precision_at_half_recall"] = float("nan")
 
     if np.isfinite(summary["error_rate_flagged"]) and np.isfinite(
         summary["error_rate_unflagged"]
