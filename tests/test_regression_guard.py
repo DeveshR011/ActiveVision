@@ -21,6 +21,7 @@ torch = pytest.importorskip("torch")
 
 from torch.utils.data import DataLoader  # noqa: E402
 
+from activevision.calibration import Calibration  # noqa: E402
 from activevision.data.mvtec import MVTecDataset  # noqa: E402
 from activevision.data.splits import load_manifest  # noqa: E402
 from activevision.metrics import accuracy  # noqa: E402
@@ -147,8 +148,19 @@ def test_baseline_a_accuracy_is_reproducible(reference) -> None:
             shuffle=False,
             num_workers=0,
         )
+        # The reference records accuracy under the checkpoint's fitted decision
+        # rule, so the guard must reproduce it under the same rule. Comparing a
+        # calibrated recorded number against a bare >= 0.5 here reported
+        # `pill` seed 1 as 0.706897 against a recorded 0.655172 -- a real
+        # 3-sample disagreement that was entirely an artefact of the guard
+        # using a different threshold from the thing it guards.
+        #
+        # The reference is seeded from severity 0, so that is the rule to load.
+        calibration = Calibration.from_dict(
+            (checkpoint.get("calibration") or {}).get("0")
+        )
         labels, prediction, _ = ClassifierRunner(model, device="cpu").predict_loader(loader)
-        observed = accuracy(labels, (prediction.prob >= 0.5).astype(np.int64))
+        observed = accuracy(labels, calibration.predict(prediction.prob))
 
         tolerance = FLIP_BUDGET / max(1, len(manifest.test))
         flips = abs(observed - expected) * len(manifest.test)
@@ -215,3 +227,28 @@ def test_flip_budget_still_catches_a_real_regression() -> None:
     assert 2 / n > tolerance, "two flips must fail"
     # A wrong resize or normalisation moves accuracy by percentage points.
     assert 0.02 > tolerance
+
+
+def test_the_guard_uses_the_checkpoints_own_decision_rule(reference) -> None:
+    """A guard that thresholds differently from the recorded number is broken.
+
+    Pins the fix for a real failure: the reference records accuracy under the
+    checkpoint's fitted calibration, and reproducing it with a bare >= 0.5
+    reported `pill` seed 1 as 0.706897 against a recorded 0.655172. That is a
+    three-sample disagreement caused entirely by the guard, not by drift.
+    """
+    directory, data = reference
+    checked = 0
+    for seed, per_category in data["accuracy_by_seed"].items():
+        for category in per_category:
+            path = directory / f"baseline_{category}_s{int(seed)}.pt"
+            if not path.is_file():
+                continue
+            checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+            assert "calibration" in checkpoint, (
+                f"{path.name} predates calibration; the guard would silently "
+                f"fall back to >= 0.5 while the reference records a fitted rule"
+            )
+            checked += 1
+    if checked == 0:
+        pytest.skip("no per-seed checkpoints on disk")

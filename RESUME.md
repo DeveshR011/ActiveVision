@@ -101,5 +101,5 @@ py -3.14 scripts/preflight.py --config configs/mvtec.yaml
 py -3.14 -m pytest tests/ -q
 ```
 
-433 tests pass, 1 skipped. The §11.4 regression guard is armed — if it fails,
+434 tests pass, 1 skipped. The §11.4 regression guard is armed — if it fails,
 Baseline A moved, and the message names the category and seed.

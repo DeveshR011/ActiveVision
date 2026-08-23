@@ -275,13 +275,18 @@ throughput at batch 16; 8 parallel environments cost 22.4 MiB, flat.
 
 ## 9. Provenance
 
-- 433 tests pass, 1 skipped.
+- 434 tests pass, 1 skipped.
 - The §11.4 regression guard is **armed** (4 passed, 0 skipped). It had been
   silently disarmed: `_find_reference` returned the first file in directory
   order, which was a stale single-seed reference, and skipped without looking
   further. Arming it exposed a second defect — the reference is recorded on CUDA
   and re-evaluated on CPU, so one borderline sample flips and accuracy moves by
   1/n. The budget is now counted in flipped samples, not accuracy points.
+  Calibration then broke it a third time: the reference records accuracy under
+  the checkpoint's fitted rule while the guard still thresholded at 0.5,
+  reporting `pill` seed 1 as 0.706897 against a recorded 0.655172. The guard
+  now loads the checkpoint's own calibration, and a test asserts it cannot
+  silently fall back.
 - `scripts/report_phase3.py` regenerates every table here, and carries a
   stale-artefact guard that fires when `oracle_crop.csv` disagrees with
   `baseline_a.csv` — it caught exactly that after calibration landed, 28 of 60
