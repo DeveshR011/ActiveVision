@@ -1,0 +1,77 @@
+# Phase 3: real MVTec AD.
+#
+# The first config pointed at the real dataset rather than the byte-compatible
+# synthetic stand-in. Everything before this is a pipeline-correctness study.
+#
+# Bergmann et al., "MVTec AD -- A Comprehensive Real-World Dataset for
+# Unsupervised Anomaly Detection", CVPR 2019. CC BY-NC-SA 4.0; attribution is
+# required in the writeup, and these numbers are NOT comparable to published
+# unsupervised MVTec leaderboards because section 4.2 re-splits test/ into a
+# supervised train/val/test partition.
+
+dataset_root: data/mvtec_raw
+output_dir: outputs/mvtec
+
+# Chosen by defect_stats (spec 6.1) to span the defect-area spectrum, which is
+# the axis that decides whether cropping can help at all. Measured medians:
+#   screw      0.29%   smallest defects in the dataset
+#   toothbrush 1.08%
+#   zipper     2.35%
+#   tile       7.93%   largest
+# a 27x span. On the synthetic stand-in every category sat at 1.4-1.7%, so this
+# selection was arbitrary there and is not here.
+categories: [screw, toothbrush, zipper, tile]
+
+backbone: resnet18
+pretrained: true
+image_size: 128
+
+batch_size: 64
+epochs: 30
+learning_rate: 0.001
+weight_decay: 0.0001
+
+seed: 0
+seeds: [0, 1, 2, 3, 4]
+
+device: cuda
+num_workers: 0
+
+degrade_axis: blur
+severities: [0, 2, 4]
+
+n_synthetic_positives: 200
+split_ratios: [0.6, 0.2, 0.2]
+
+zoom_levels: [0.5, 0.25]
+min_crop_size: 32
+headroom_threshold_pp: 2.0
+
+cascade:
+  resolutions: [64, 96, 128]
+  thresholds: [0.95, 0.90]
+
+env:
+  max_steps: 8
+  base_resolution: 128
+  resolution_levels: [64, 128]
+  degrade_axis: blur
+  degrade_severity: 0
+
+reward:
+  correct: 1.0
+  incorrect: -1.0
+  cost_weight: 0.05
+  timeout_penalty: -0.25
+
+ppo:
+  total_timesteps: 30000
+  # 32 x 4 = 128 per rollout gives 234 gradient updates at 30k timesteps.
+  # The Phase 2 default of 256 x 8 bought four updates and taught nothing.
+  n_envs: 4
+  n_steps: 32
+  batch_size: 32
+  learning_rate: 0.0003
+  ent_coef: 0.01
+  vec_env: batched
+  policy_device: cpu

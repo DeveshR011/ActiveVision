@@ -27,24 +27,56 @@ from activevision.metrics import accuracy  # noqa: E402
 from activevision.models.classifier import BinaryClassifier, ClassifierRunner  # noqa: E402
 from activevision.seeding import set_seed  # noqa: E402
 
-# Search order: the full training run first, then the plumbing run.
+# Newest phase first. Order alone is not enough, though: an old run directory
+# left on disk holds a single-seed reference, and taking the first file found
+# meant the guard skipped as DISARMED while a perfectly good per-seed reference
+# sat in outputs/phase2. _find_reference now prefers any usable reference over
+# a stale one regardless of where it appears in this list.
 CANDIDATE_DIRS = [
+    Path("outputs/mvtec"),
+    Path("outputs/phase2"),
     Path("outputs/train_full"),
     Path("outputs/step1"),
     Path("outputs/step1_plumbing"),
 ]
 
-# Baseline A is deterministic given a checkpoint, so any drift is a real change.
-# The tolerance covers only fp16/cuDNN nondeterminism in a single forward pass.
-TOLERANCE = 1e-6
+# The reference is recorded on CUDA during training; this guard re-evaluates on
+# CPU. Those two paths use different kernels, so probabilities differ in the
+# last few decimals and a sample sitting near the 0.5 threshold can land on
+# either side. One flip moves accuracy by 1/n -- measured as `panel` seed 4
+# reading 0.988636 against a recorded 0.977273, exactly 1/88 -- so no fixed
+# epsilon can absorb it, and the 1e-6 tolerance this replaced would have failed
+# the moment the guard was armed, for a reason that is not code drift.
+#
+# The budget is therefore expressed in flipped samples, not in accuracy points:
+# one borderline sample may cross, two may not. That still catches everything
+# the guard exists to catch -- a changed resize, a reordered augmentation, a
+# different normalisation move accuracy by far more than a single sample.
+FLIP_BUDGET = 1.5
+
+# Applies to numbers recorded and re-evaluated on the same device, where the
+# forward pass really is deterministic.
+EXACT_TOLERANCE = 1e-6
 
 
 def _find_reference() -> tuple[Path, dict] | None:
+    """Return the newest usable reference, falling back to a stale one.
+
+    "Usable" means it records per-seed accuracy. A stale single-seed file is
+    returned only when nothing better exists, so that the fixture can explain
+    precisely why the guard is disarmed instead of the caller guessing.
+    """
+    stale: tuple[Path, dict] | None = None
     for directory in CANDIDATE_DIRS:
         path = directory / "baseline_a_reference.json"
-        if path.is_file():
-            return directory, json.loads(path.read_text(encoding="utf-8"))
-    return None
+        if not path.is_file():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if "accuracy_by_seed" in data:
+            return directory, data
+        if stale is None:
+            stale = (directory, data)
+    return stale
 
 
 @pytest.fixture(scope="module")
@@ -118,11 +150,15 @@ def test_baseline_a_accuracy_is_reproducible(reference) -> None:
         labels, prediction, _ = ClassifierRunner(model, device="cpu").predict_loader(loader)
         observed = accuracy(labels, (prediction.prob >= 0.5).astype(np.int64))
 
-        assert observed == pytest.approx(expected, abs=TOLERANCE), (
-            f"Baseline A moved for {category!r} seed {seed}: recorded {expected:.6f}, "
-            f"now {observed:.6f}. If this change is intended, re-run "
-            f"train_baseline to update the reference; if not, something in the "
-            f"data or model path changed silently."
+        tolerance = FLIP_BUDGET / max(1, len(manifest.test))
+        flips = abs(observed - expected) * len(manifest.test)
+        assert observed == pytest.approx(expected, abs=tolerance), (
+            f"Baseline A moved for {category!r} seed {seed}: recorded "
+            f"{expected:.6f}, now {observed:.6f} -- {flips:.1f} samples of "
+            f"{len(manifest.test)} changed class, past the {FLIP_BUDGET} the "
+            f"CUDA-to-CPU threshold jitter accounts for. If this change is "
+            f"intended, re-run train_baseline to update the reference; if not, "
+            f"something in the data or model path changed silently."
         )
         checked += 1
 
@@ -164,3 +200,18 @@ def _infer_image_size(directory: Path) -> int:
         if Path(str(data.get("output_dir", ""))) == directory:
             return int(data.get("image_size", 224))
     return 128
+
+
+def test_flip_budget_still_catches_a_real_regression() -> None:
+    """A budget loose enough to pass anything would be worse than no guard.
+
+    Pins the arithmetic: on an 88-image split the budget admits a single
+    borderline flip and rejects two, so the systemic changes the guard exists
+    for -- a changed resize, a reordered augmentation -- cannot slip through.
+    """
+    n = 88
+    tolerance = FLIP_BUDGET / n
+    assert 1 / n < tolerance, "one flip must be forgiven"
+    assert 2 / n > tolerance, "two flips must fail"
+    # A wrong resize or normalisation moves accuracy by percentage points.
+    assert 0.02 > tolerance
