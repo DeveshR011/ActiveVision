@@ -1,123 +1,105 @@
-# Resume — state as of 2026-08-20
+# Resume — state as of 2026-08-24
 
-> **The committed checkpoint under `checkpoints/` is HISTORICAL, not a resume
-> point.** It holds SmallCNN models with `weights_source=random`, trained on the
-> pre-calibration dataset (difficulty 1.0). Phase 2 moved the backbones to real
-> ImageNet weights via timm and the dataset to difficulty 0.525, so those
-> checkpoints reproduce superseded numbers. Keep them for provenance; retrain
-> before quoting anything.
-
-Everything needed to continue is committed under `checkpoints/train_full/`
-(15 MB). The 450 MB synthetic dataset is **not** committed because it
-regenerates byte-identically from its seed — see step 1.
-
-## Restore in three commands
+Phase 3 (real MVTec AD) is complete except the Pareto F-vs-G sweep. Results are
+in [RESULTS.md](RESULTS.md); regenerate every table with:
 
 ```bash
-py -3.14 -m pip install -e ".[dev]"
+py -3.14 scripts/report_phase3.py --config configs/mvtec.yaml
 ```
+
+## What is on disk and what is not
+
+`outputs/` and `data/` are gitignored. The repo holds code, configs and docs;
+the run artefacts live locally.
+
+- **`data/mvtec_raw/`** — 5.0 GB, 15 categories. MVTec AD, Bergmann et al.,
+  CVPR 2019, CC BY-NC-SA 4.0. Attribution is required in the writeup. Re-fetch
+  with the Kaggle mirror `ipythonx/mvtec-ad` if lost.
+- **`outputs/mvtec/`** — 25 trained checkpoints (5 categories × 5 seeds), each
+  carrying its fitted calibration, plus every results CSV.
+- **`checkpoints/`** — HISTORICAL. SmallCNN, `weights_source=random`, synthetic
+  data. Reproduces superseded numbers. Keep for provenance; do not quote.
+
+If `outputs/mvtec/` is lost, the full rebuild is ~3 h:
 
 ```bash
-py -3.14 scripts/make_synthetic_data.py --root outputs/synthetic_mvtec_large --categories bracket panel weave --defect-types scratch blob --n-train-good 300 --n-test-good 220 --n-test-defect 110 --image-size 256 --seed 0 --difficulty 0.525
+py -3.14 -m activevision.experiments.train_baseline --config configs/mvtec.yaml
 ```
+
+Calibration alone, from existing checkpoints, is ~6 min and needs no retraining:
 
 ```bash
-py -3.14 scripts/restore_checkpoint.py
+py -3.14 scripts/recalibrate.py --config configs/mvtec.yaml
 ```
 
-Then verify nothing drifted:
+## Pick up here
+
+### 1. The consistency divergence check — minutes, and it is blocking
+
+The consistency signal came back **NOT ESTABLISHED** with real diffusion
+(recall 0.092), and the classical stand-in **beat** it on every metric. Two
+explanations are not distinguished:
+
+- the premise is wrong, which is a genuine finding; or
+- SD-Turbo at 4 steps / strength 0.35 barely changes the image, so its
+  candidates are near-identical and disagreement cannot arise.
+
+`zipper` severity 4 flagged 0.000 — not one image — which fits the second.
+Measure how far the restored candidates actually diverge (pixel distance, and
+spread of their predicted probabilities) before writing this up either way.
+It needs no training.
+
+### 2. Finish the sweep, with seeds
+
+The sweep is 3 of 9 points into seed 0 and was stopped deliberately. Restart it
+**without `cw=0.0`**: that point is the least informative and the most
+expensive, because burning steps means maximum restoration calls. The finished F
+points already justify dropping it — `cw=0.0` gives accuracy 0.478 at 7.83
+steps, `cw=0.2` gives 0.652 at 0.42 steps.
+
+```bash
+FORCE=1 bash run_overnight.sh
+```
+
+Edit `--cost-weights 0.0 0.05 0.2` to `--cost-weights 0.05 0.2` first. The
+chain is idempotent — completed stages are skipped unless `FORCE=1`.
+
+**Budget honestly:** the earlier 5 h/seed estimate was ~2.5× optimistic. It came
+from Phase 2's 6.6 h on synthetic 256 px images; real MVTec at 1024 px costs
+more per step throughout.
+
+### 3. Do not repeat this mistake
+
+`consistency_experiment` defaults to `--restorer stochastic`, a classical
+parameter-jitter stand-in. Run without the flag it reported
+"VERDICT: SUPPORTED" at recall 0.276 — which is an ablation, not the claim. The
+tells were runtime (2m39s vs ~70 min) and VRAM (+8.1 MiB vs gigabytes), and the
+experiment printed a four-line warning at the top of its own log. **Always pass
+`--restorer diffusion` for the real claim.** The stand-in run is preserved as
+`consistency_*_stochastic.*` and is worth reporting as a contrast.
+
+### 4. Smaller items
+
+- `toothbrush` has 12 test images. It breaks the headroom-vs-defect-area
+  monotonicity and is where threshold calibration overfits. Report it as a
+  small-data case; do not drop it silently.
+- The 24 pp policy-to-oracle gap from Phase 2 is untested on MVTec. Whether more
+  than 234 PPO updates closes it needs a full sweep re-run per point.
+- Only the five configured categories are trained. `defect_stats` covers all 15
+  and lives at `outputs/mvtec_stats/defect_area_by_category.csv`.
+
+## Environment
+
+`py -3.14` is the **only** interpreter with CUDA torch (2.10.0+cu128). Bare
+`python` is a 3.13 Store shim with no torch. RTX 4050 Laptop, 6141 MiB.
+
+```bash
+py -3.14 scripts/preflight.py --config configs/mvtec.yaml
+```
 
 ```bash
 py -3.14 -m pytest tests/ -q
 ```
 
-```bash
-py -3.14 scripts/preflight.py --config configs/train_full_smallcnn.yaml
-```
-
-The regression guard in `tests/test_regression_guard.py` reproduces Baseline A
-from the restored checkpoint and **fails if the number moved**, so a green test
-run is real evidence the restore worked, not just that files copied.
-
-## What is checkpointed
-
-| artefact | what it is | why it matters |
-|---|---|---|
-| `baseline_{bracket,panel,weave}.pt` | trained SmallCNN classifiers, 4.5 MB each | ~2.5 min of training each; every RL and cascade experiment depends on them |
-| `manifest_*.json` | the train/val/test split | **the most important file here** — regenerating a different split invalidates every recorded number |
-| `ppo_bracket.zip` | a trained PPO policy | |
-| `tier_costs.json` | measured Tier 1/2/3 costs | took a 2.5 GB download and a 60 s-per-call benchmark to obtain |
-| `ppo_best_params*.json` | tuned hyperparameters | ~25 min of search each |
-| `baseline_a_reference.json` | the §11.4 regression guard's reference | |
-| `*.csv` | every results table | |
-
-## Not checkpointed, and why
-
-- **Synthetic dataset (450 MB)** — regenerates exactly from seed 0. The command
-  above is the one that produced it; the seed is what guarantees identity.
-- **`weights/RealESRGAN_x4.pth` (67 MB)** — re-downloadable:
-  `hf_hub_download('ai-forever/Real-ESRGAN', 'RealESRGAN_x4.pth')`
-- **SD-Turbo (2.5 GB)** — lives in the HuggingFace cache
-  (`~/.cache/huggingface`). If that cache is intact it loads offline; the
-  loader tries `local_files_only` first. Otherwise re-pull `stabilityai/sd-turbo`.
-- **TensorBoard logs** — reproducible, and large.
-
-## Where training left off
-
-All experiments completed. 316 tests pass. Current results are in
-[RESULTS.md](RESULTS.md).
-
-Trained and saved:
-
-- Baseline A on 3 categories, 25 epochs, with scale + multi-resolution augmentation
-- PPO on `bracket` (batched vec env, 8 envs)
-- Hyperparameter searches on `weave`, clean and hard regimes — 18 configs each
-
-## Tomorrow: the one change worth making first
-
-**Rewire the default backbones through `timm` to get real ImageNet weights.**
-
-Every number currently carries `weights_source=random` because
-`download.pytorch.org` is unreachable. But `timm` pulls ImageNet weights from
-HuggingFace, **which does work** — verified: `timm.create_model('resnet18',
-pretrained=True)` downloads successfully and gives genuinely pretrained weights
-(conv1 std 0.235 vs 0.025 random).
-
-This is the highest-value remaining change because it removes the single
-largest caveat on every result in the project. Concretely, in
-`src/activevision/models/backbone.py`, route `resnet18` and
-`mobilenetv3_small` through `_build_timm` instead of `_build_torchvision`
-(timm names: `resnet18.a1_in1k`, `mobilenetv3_small_100.lamb_in1k`), then:
-
-```bash
-py -3.14 scripts/run_all.py --config configs/train_full_smallcnn.yaml --force
-```
-
-Expect Baseline A to rise substantially, which may also restore the crop/zoom
-headroom that a from-scratch model cannot exploit.
-
-## Then, in order
-
-1. **MVTec AD.** Licence-gated, needs your account. Every current number is
-   synthetic; this is what stands between the repo and a thesis result. Download,
-   then point `dataset_root` at it — no code changes required.
-2. **Seed repeats.** Everything is single-seed, so nothing has error bars. Run
-   3–5 seeds before quoting any number.
-3. **The consistency signal needs rework.** It fires on 2.6% of images and
-   misses 85% of errors. Try a lower flagging threshold, or replace the binary
-   flag with a continuous score.
-4. **Tier 3 residency.** The load swap is 98% of its cost. Either keep SD-Turbo
-   resident and measure what that costs the rest of the pipeline, or treat Tier 3
-   as batch-only rather than per-image.
-
-## Known traps, so tomorrow does not rediscover them
-
-- Use `py -3.14`. Bare `python` is a 3.13 shim with no torch.
-- Do **not** install `realesrgan` or `basicsr` — the wheel build fails on 3.14.
-  Tier 2 goes through `spandrel`.
-- Tier 3 `int(num_inference_steps * strength)` must be ≥ 1, or the pipeline
-  silently does nothing and crashes in the scheduler.
-- `vec_env: subproc` is refused by design; it would load one model copy per
-  worker. Use `batched`.
-- Two GPU jobs with SD-Turbo resident will nearly OOM a 6 GB card and slow each
-  other ~20x. Run diffusion work alone.
+433 tests pass, 1 skipped. The §11.4 regression guard is armed — if it fails,
+Baseline A moved, and the message names the category and seed.

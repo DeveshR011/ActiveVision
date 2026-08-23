@@ -1,192 +1,288 @@
-# ActiveVision — Results (Phase 2)
+# ActiveVision — Results (Phase 3)
 
-**Run:** 2026-08-22 · **Backbone:** ResNet18, **real ImageNet weights** via timm
-**Data:** synthetic MVTec-layout stand-in, difficulty-calibrated to 0.525. **Not MVTec AD.**
-**Seeds:** 5 (each varying the split, not only initialisation)
+**Run:** 2026-08-23/24 · **Backbone:** ResNet18, real ImageNet weights via timm
+**Data:** **MVTec AD** (Bergmann et al., CVPR 2019; CC BY-NC-SA 4.0)
+**Categories:** 5, chosen by defect area · **Seeds:** 5, each varying the split
 
-> **What this is.** A synthetic-data study with real pretrained weights, real
-> restoration models (Real-ESRGAN and SD-Turbo), and error bars. It establishes
-> that the pipeline is correct and the experiments are correctly specified.
-> **It is not the thesis result** — that needs MVTec AD, which is licence-gated.
+> **What this is.** The first results on real MVTec AD. Everything before this
+> was a pipeline-correctness study on a synthetic stand-in.
 >
-> The previous version of this file is superseded. Six of its claims were
-> overturned by more measurement; see §7.
+> **Not comparable to published MVTec leaderboards.** Spec §4.2 re-splits
+> `test/` into a supervised train/val/test partition and adds CutPaste
+> positives, so these numbers answer a different question from unsupervised
+> anomaly-detection AUROC.
 
 ```bash
-py -3.14 scripts/run_all.py --config configs/phase2.yaml --force
+py -3.14 scripts/report_phase3.py --config configs/mvtec.yaml
 ```
 
 ---
 
-## 1. Baseline A — full-image inference
+## 1. The headline: headroom tracks defect area
 
-3 categories × 5 seeds × 3 severities, 45 rows. Every row `weights_source=pretrained`.
+Oracle ceiling over the agent's whole action space (full image, 8 crop presets,
+both resolutions), against the full-image baseline.
 
-| severity | accuracy | AUROC |
+| category | median defect area | mean headroom |
 |---|---|---|
-| 0 | 0.948 ± 0.021 | 0.982 |
-| 2 | 0.905 ± 0.034 | 0.955 |
-| 4 | **0.500 ± 0.004** | 0.513 |
+| `screw` | 0.29 % | 36.5 ± 10.2 pp |
+| `pill` | 1.03 % | 34.7 ± 9.3 pp |
+| `toothbrush` | 1.08 % | **39.4 ± 12.0 pp** |
+| `zipper` | 2.35 % | 23.2 ± 13.2 pp |
+| `tile` | 7.93 % | 20.0 ± 12.7 pp |
 
-At severity 4 the full-image view is at chance. That does **not** mean the
-information is gone — see §3.
+Pearson −0.824, Spearman −0.70.
 
-## 2. Baselines A–E across every degradation axis
+**Among the four well-powered categories the relationship is monotone**
+(36.5 → 34.7 → 23.2 → 20.0). The one category that breaks it, `toothbrush`, has
+**12 test images**. `pill` sits at effectively the same defect area with 167 and
+reports 34.7 where `toothbrush` says 39.4.
 
-1,125 rows: 3 categories × 5 axes × 3 severities × 5 seeds.
+This is the premise the project rests on — that *where you look* matters most
+when the defect is small relative to the frame — and it could not be tested on
+synthetic data, where every category sat at 1.4–1.7 % defect area. It is the
+first measurement to give §6.1 real work to do.
 
-| method | accuracy | mean cost |
-|---|---|---|
-| E — tuned cascade | 0.810 ± 0.169 | 0.992 |
-| A — full image | 0.791 ± 0.189 | 1.000 |
-| B — fixed resolution | 0.637 ± 0.102 | 0.250 |
-| D — confidence heuristic | 0.632 ± 0.125 | 3.674 |
-| C — random *(sanity floor)* | 0.490 ± 0.039 | 2.565 |
-
-**E's 1.9 pp lead over A sits inside a ±0.17 spread — the two are
-indistinguishable.** Earlier single-seed runs showed E winning clearly, and that
-claim does not survive error bars. This is the clearest case in the project of
-seeds changing a conclusion.
-
-Two results that do hold:
-
-- **D, the naive confidence heuristic, is worse than doing nothing** (0.632 vs
-  0.791) at **3.7× the cost**. Escalating on low confidence is counterproductive
-  when low confidence means the extra looks are also uninformative.
-- **C establishes the floor at 0.490.** Every method clears it.
-
-## 3. Oracle kill check — severity 4 is the richest cell
-
-Ceiling over the agent's whole action space (full image, 8 crop presets, both
-resolutions).
+### Kill check
 
 | severity | baseline | oracle | headroom |
 |---|---|---|---|
-| 0 | 0.948 | 1.000 | +5.23 ± 2.10 pp |
-| 2 | 0.905 | 1.000 | +9.47 ± 3.40 pp |
-| **4** | **0.500** | **0.888** | **+38.79 ± 14.88 pp** |
+| 0 | 0.707 | 0.993 | +28.59 ± 14.41 pp |
+| 2 | 0.674 | 0.955 | +28.12 ± 12.46 pp |
+| 4 | 0.577 | 0.933 | **+35.61 ± 13.28 pp** |
 
-**VERDICT: GO** — 45 of 45 cells clear the 2 pp threshold.
+**VERDICT: GO** — 74 of 75 cells clear 2 pp.
 
-Severity 4 has AUROC 0.513 on the full image yet **+38.8 pp of headroom**. The
-defect survives in views the default one does not show: a tight crop preserves
-relative detail, and a lower resolution acts as a matched filter against blur.
-"No information in one view" is not "no information in the frame" — which is
-the premise the whole project rests on.
+Headroom is large **even at severity 0, with no degradation at all**. `screw`
+clean: baseline 0.552, oracle 0.991. A 0.29 % defect is roughly 7×7 pixels at
+128 px, so it is invisible in the full frame whether or not anything is
+degraded. On synthetic data the premise depended on artificial degradation; on
+MVTec it does not. Degradation still earns its place for the restoration branch,
+which has nothing to act on at severity 0.
 
-## 4. F vs G — restoration helps, once the agent is actually trained
+## 2. Baselines A–E, all five degradation axes
 
-`weave`, severity 4. Baseline A 0.500, cascade 0.546, oracle 0.888.
+1,875 rows: 5 categories × 5 axes × 3 severities × 5 seeds.
 
-| method | pricing | cw=0.0 | cw=0.05 | cw=0.2 |
-|---|---|---|---|---|
-| F — inspection only | — | 0.500 | 0.500 | 0.511 |
-| **G — + restoration** | resident | 0.500 | **0.648** | 0.489 |
-| G | swapped | 0.511 | 0.625 | 0.580 |
-| G | counterfactual | 0.500 | 0.500 | 0.602 |
+| method | accuracy | mean cost |
+|---|---|---|
+| E — tuned cascade | 0.627 ± 0.148 | 0.802 |
+| A — full image | 0.624 ± 0.136 | 1.000 |
+| D — confidence heuristic | 0.556 ± 0.091 | **3.698** |
+| B — fixed resolution | 0.550 ± 0.092 | 0.250 |
+| C — random *(floor)* | 0.520 ± 0.067 | 2.287 |
 
-Best G is **0.648 at cost 0.57** — +14.8 pp over Baseline A, +10 pp over the
-cascade, at roughly half the compute. G beats F by ~14 pp.
+Three Phase 2 findings replicate on real data:
 
-The learned policy concentrates on **tight crops** (zoom 0.25 at 0.184 and
-0.183, against a uniform 0.071), i.e. it learned to zoom in, which is what
-survives heavy blur.
+- **E and A are indistinguishable** — 0.2 pp apart inside a ±0.14 spread. E's
+  real advantage is cost (0.80 vs 1.00), not accuracy.
+- **D is worse than doing nothing at 3.7× the cost.** Escalating on low
+  confidence stays counterproductive when low confidence means the extra looks
+  are also uninformative.
+- **C establishes the floor at 0.520**, and every method clears it.
 
-The cost term does real work: at `cw=0.0` the agent burns all 8 steps for
-nothing (cost 4.61 resident, 25.52 swapped, both ~0.50 accuracy). Pricing
-compute is what produces the efficient operating point, not just efficiency.
+Per axis at severity 4:
 
-### The caveat that stops this being quotable
+| axis | accuracy | E − A |
+|---|---|---|
+| downsample | 0.599 | +0.020 |
+| jpeg | 0.573 | +0.008 |
+| noise | 0.545 | +0.016 |
+| blur | 0.530 | +0.015 |
+| **lowlight** | **0.511** | −0.002 |
 
-**Free Tier 3 (counterfactual, 0.602) scores below costly Tier 3 (resident,
-0.648).** That cannot be true in principle — cheapening an action cannot make
-the optimal policy worse. It is direct evidence that run-to-run variance at this
-horizon is comparable to some of the gaps being read.
+Severity 0 is identical across all five axes (0.6969), which is a correctness
+check on the identity case and it passes. `lowlight` is the harshest axis and
+the only one where the cascade does not help — coherent with it being the one
+axis that is genuinely resolution-invariant (§5): its damage is a global
+intensity change, and there is no spatial detail for a closer or cheaper look
+to exploit.
 
-So the 14 pp G-vs-F gap is **directionally credible but not established**. The
-sweep is single-seed; it was skipped for seeds because it costs ~20× any other
-stage. **Seeds on the sweep are the first thing to fix.**
+## 3. Consistency signal — NOT ESTABLISHED, and the ablation beats the method
 
-## 5. Consistency signal (§3, §7.4) — NOT ESTABLISHED, but characterised
+2,940 observations, 5 categories × 5 seeds.
 
-Real SD-Turbo, 1,350 observations across 5 seeds.
+| metric | **diffusion (the claim)** | stochastic (ablation) |
+|---|---|---|
+| corr(agreement, error) | −0.128 | −0.225 |
+| corr(prob_std, error) | +0.133 | +0.182 |
+| flag precision | 0.513 | 0.582 |
+| **flag recall** | **0.092** | 0.276 |
+| flagging lift | +0.068 | +0.222 |
+| verdict | **NOT ESTABLISHED** | supported |
 
-| metric | value | claim | |
+**Classical parameter jitter detects errors better than SD-Turbo restoration
+does, on every signal metric.** That is the opposite of the premise: the whole
+argument for this signal is that a *generative* prior invents structure in a way
+that betrays unreliability, where mere perturbation cannot.
+
+Recall 0.092 is worse than Phase 2's already-failing 0.207, on a 2.2× larger
+sample.
+
+### What the continuous score recovers
+
+| flagging rule | precision | recall | fraction flagged |
 |---|---|---|---|
-| corr(agreement, error) | −0.288 | negative | ✅ |
-| corr(prob_std, error) | +0.189 | positive | ✅ |
-| flagged | 168 of 1350 (12.4%) | | |
-| flag precision | 0.696 | | |
-| **flag recall** | **0.207** | | ❌ |
-| error rate, flagged | 0.696 | | |
-| error rate, unflagged | 0.378 | | |
-| lift | +0.318 | positive | ✅ |
+| binary flag | 0.513 | 0.092 | 8.0 % |
+| **score threshold** | **0.513** | **0.507** | 43.7 % |
 
-Both correlations now carry the predicted sign, on a flagged sample 24× larger
-than the earlier single-seed run (which had 7 flags and the *wrong* sign on
-`prob_std`). Flagged cases are **1.8× more likely to be wrong**, so the signal
-is real.
+At identical precision the continuous score reaches **recall 0.507 against the
+flag's 0.092** — 5.5×, purely from moving the operating point. The binary flag
+was a badly chosen threshold, not a measurement of the signal's ceiling.
 
-It still fails the bar: **recall 0.207** means 79% of errors are never flagged.
-Useful as a precision-oriented review queue; not usable as an error detector.
-Lowering the threshold or replacing the binary flag with a continuous score is
-the obvious next step.
+But precision 0.513 against a 0.450 base error rate is a lift of +0.06. The
+signal is real and weak. It is usable as a precision-oriented review queue at
+~50 % recall; it is not an error detector.
 
-## 6. Hardware (§4, §7.6)
+### The open question
 
-RTX 4050 Laptop, 6141 MiB, fp16. All tiers measured on real weights.
+Two explanations are not yet distinguished:
+
+1. **The premise is wrong** — a genuine finding.
+2. **SD-Turbo at 4 steps / strength 0.35 barely changes the image**, so its
+   candidates are near-identical and disagreement cannot arise — a parameter
+   problem wearing a negative result's clothes.
+
+`zipper` severity 4 flagged **0.000** — not one image — which fits (2) better
+than (1). Measuring how far the restored candidates actually diverge is minutes
+of compute and settles it. **Do this before writing the signal up either way.**
+
+## 4. Calibration — a measurement failure, not a cosmetic one
+
+Every experiment turned a probability into a class with the literal constant
+`0.5`, at eight call sites. Measured ECE ran 0.27–0.46, and `tile` at severity 4
+returned **AUROC 0.661 alongside accuracy exactly 0.500 and macro-F1 0.3333 on
+all five seeds with zero variance** — a predictor assigning one class to
+everything. The oracle scores views by thresholded accuracy, so it reported
+**0.0 pp headroom** for those five cells. They were the only five of sixty to
+fail the GO threshold. The information was there; the decision rule discarded it.
+
+Temperature and threshold are now fitted on **validation**, stored in the
+checkpoint, one rule per severity.
+
+| severity | Δaccuracy | Δmacro-F1 | ΔECE |
+|---|---|---|---|
+| 0 | 0.000 | +0.000 | −0.074 |
+| 2 | +0.035 | +0.076 | −0.070 |
+| 4 | **+0.062** | **+0.168** | **−0.167** |
+
+Severity 0 moves by exactly zero — nothing was broken there.
+
+| | before | after |
+|---|---|---|
+| GO verdict | 55 of 60 | **74 of 75** |
+| severity-4 headroom | 28.08 ± **22.42** | **35.61 ± 13.28** |
+| severity-4 oracle ceiling | 0.801 | 0.933 |
+
+The variance nearly halving matters more than the mean moving: much of what
+looked like seed noise was the threshold collapsing on different cells in
+different seeds.
+
+## 5. Two defects the MVTec transition exposed
+
+### Severity was resolution-dependent
+
+The ladders are calibrated for a 256 px source resized to 128 px, and the
+parameters are absolute. Blur σ 4.6 is σ 2.3 after 256→128 but **σ 0.58** after
+1024→128. Applied unscaled to MVTec, severity 4 left `screw` at **AUROC 1.000** —
+the cell carrying +38.8 pp of headroom on the stand-in had become a no-op.
+
+Degradation still happens at native resolution, because the crop premise
+requires damage to live in native pixels. Each ladder now scales by its own
+physics. Measured damage at 1024 px, severity 4, against the reference target:
+
+| axis | unscaled | scaled | target |
+|---|---|---|---|
+| blur | 44.57 | 28.01 | 27.79 |
+| downsample | 53.15 | 32.82 | 32.37 |
+| noise | 37.28 | 25.36 | 25.37 |
+| jpeg | 39.29 | 34.52 | 33.75 |
+| lowlight | 8.80 | 8.80 | 8.86 |
+
+**Lowlight is deliberately unscaled**: a gain is a per-pixel multiplier and
+survives the resize untouched, so it already lands on target. Scaling its read
+noise moved it the *wrong* way, because at gain 0.22 the extra noise clips
+against zero and the asymmetry brightens the image back toward clean.
+
+### Test splits were 73 % defective
+
+MVTec's `test/` holds 253 positives against 93 negatives, so "always defect"
+scored **0.731** without looking at a pixel — and a trained model on `screw`
+returned accuracy 0.7419 with macro-F1 0.4259, exactly the constant predictor on
+23 of 31. `train/good` holds 209–391 clean images per category and was used only
+as a CutPaste source.
+
+| | before | after |
+|---|---|---|
+| test balance | 253+ / 93− | 253+ / 257− |
+| free accuracy | 0.731 | **0.504** |
+| `screw` train | 271+ / 25− | 271+ / 217− |
+
+Pools are disjoint across splits, so no background serves as both a paste source
+and a test negative. Within train they deliberately overlap, so the only
+difference between a positive and a negative is the pasted defect.
+
+## 6. Threshold fitting overfits small splits
+
+Measured, not assumed. Test-accuracy change tracked validation size
+monotonically:
+
+| category | val n | Δaccuracy |
+|---|---|---|
+| `screw` | 50 | +0.046 |
+| `zipper` | 46 | +0.071 |
+| `tile` | 34 | +0.042 |
+| `toothbrush` | **12** | **−0.050** |
+
+`toothbrush` supplied 5 of the 10 cells calibration made worse. A move is now
+accepted only when it beats the 0.5 rule on validation by more than `0.5/√n`.
+That took `toothbrush` to −0.017 accuracy and **+0.011** macro-F1, cut harmful
+cells from 10 to 6, and extreme thresholds from 7 to 2.
+
+The same category breaks the headroom-vs-defect-area monotonicity in §1. Two
+independent lines of evidence pointing at the same weakness.
+
+## 7. Hardware
+
+RTX 4050 Laptop, 6141 MiB, fp16.
 
 | tier | implementation | latency | cost (fwd passes) |
 |---|---|---|---|
-| 1 | CLAHE + unsharp + bilateral | 1.1 ms | **0.30** |
-| 1 | *with NLM denoise (rejected)* | 89 ms | 29.8 |
-| 2 | Real-ESRGAN x4 via spandrel | 109 ms | **28.97** |
+| 1 | CLAHE + unsharp + bilateral | 1.1 ms | 0.30 |
+| 2 | Real-ESRGAN x4 via spandrel | 109 ms | 28.97 |
 | 3 | SD-Turbo, resident | 1226 ms | ~326 |
-| 3 | SD-Turbo, load-swapped | 60.9 s | **16,180** |
+| 3 | SD-Turbo, load-swapped | 60.9 s | 16,180 |
 
-**The load swap is 98% of Tier 3's cost** (59.5 s of 60.9 s). On 6 GB it is so
-dominant that Tier 3 is unusable per-image unless the model stays resident.
+The load swap is 98 % of Tier 3's cost. Batched inference gives 8.19×
+throughput at batch 16; 8 parallel environments cost 22.4 MiB, flat.
 
-Two placeholder costs were wrong before measurement: Tier 2 by **6.4×**, and
-Tier 1 by **99×** in the other direction (NLM denoise). A wrong price does not
-crash — it silently teaches the agent the wrong economics.
+## 8. What is not done
 
-**Batched inference** (§10.1): 8.19× throughput at batch 16; 8 parallel
-environments cost **22.4 MiB**, flat, because one model serves all of them.
+- **The Pareto F-vs-G sweep is incomplete.** 3 of 9 points at seed 0. The three
+  finished points are inspection-only (F), and show the cost term doing real
+  work: `cw=0.0` burns 7.83 steps for accuracy 0.478, `cw=0.2` reaches 0.652 at
+  0.42 steps. The six restoration points are materially slower. Seeds on this
+  sweep remain the largest outstanding gap, exactly as in Phase 2.
+- **The sweep's cost was underestimated by ~2.5×.** The estimate came from Phase
+  2's 6.6 h on synthetic 256 px images; real MVTec at 1024 px costs more per
+  step throughout. Dropping `cw=0.0` — least informative and most expensive,
+  since burning steps means maximum restoration calls — roughly halves the
+  remaining work.
+- **The consistency divergence check** (§3) has not been run.
+- **`toothbrush` is underpowered** at 12 test images and is reported as such
+  rather than dropped.
+- **The 24 pp policy-to-oracle gap** from Phase 2 is untested here.
 
-## 7. Claims this phase overturned
+## 9. Provenance
 
-Every one traces to the same three causes: single seeds, a from-scratch
-backbone, and 4–10 gradient updates.
-
-| earlier claim | what measurement showed |
-|---|---|
-| "cascade beats RL 4.5×" | environment artifact — `reset()` billed a full-resolution observation before the agent could act |
-| "no method beats a tuned cascade" | E and A are indistinguishable within ±0.17 |
-| "severity 4 is a dead cell" | richest cell, +38.8 pp headroom |
-| "hyperparameters don't matter" | nothing was learning in any of the 18 configs |
-| "RL captures none of the headroom" | captures +14.8 pp once trained |
-| "restoration is ignored once priced" | helps by ~14 pp |
-
-### The root cause worth remembering
-
-`updates = total_timesteps / (n_steps × n_envs)`. Every RL run used 256 × 8 =
-2048 per rollout, so 10k timesteps bought **4 gradient updates** and 20k bought
-9. The action mix was uniform — an untrained policy — which was being read as
-deliberate behaviour.
-
-The fix was **shrinking the rollout, not raising timesteps**: 32 × 4 = 128 gives
-234 updates at 30k timesteps. Raising timesteps instead would have cost ~6 h per
-G point, because Tier 3 calls scale with timesteps, not updates.
-
-## 8. Known limitations
-
-- **Synthetic data.** Nothing transfers to MVTec AD without re-running.
-- **The F-vs-G sweep is single-seed**, and its internal inconsistency (free
-  Tier 3 scoring below costly Tier 3) shows the noise floor is comparable to
-  some reported gaps. Fix this first.
-- The consistency signal misses 79% of errors.
-- The difficulty calibration used ~3× less training data than the real run and
-  under-predicted final accuracy (0.854 predicted, 0.948 measured).
-- 234 updates produced learning but left 24 pp between the best policy (0.648)
-  and the oracle (0.888). Whether that closes with more updates is untested.
+- 433 tests pass, 1 skipped.
+- The §11.4 regression guard is **armed** (4 passed, 0 skipped). It had been
+  silently disarmed: `_find_reference` returned the first file in directory
+  order, which was a stale single-seed reference, and skipped without looking
+  further. Arming it exposed a second defect — the reference is recorded on CUDA
+  and re-evaluated on CPU, so one borderline sample flips and accuracy moves by
+  1/n. The budget is now counted in flipped samples, not accuracy points.
+- `scripts/report_phase3.py` regenerates every table here, and carries a
+  stale-artefact guard that fires when `oracle_crop.csv` disagrees with
+  `baseline_a.csv` — it caught exactly that after calibration landed, 28 of 60
+  cells, max drift 0.2500.
