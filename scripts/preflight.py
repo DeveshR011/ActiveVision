@@ -24,7 +24,7 @@ from torch.utils.data import DataLoader
 
 from activevision.config import Config, load_config
 from activevision.data.mvtec import MVTecDataset, list_categories
-from activevision.data.splits import build_splits
+from activevision.data.splits import SplitManifest, build_splits, load_manifest
 from activevision.metrics import evaluate
 from activevision.models.classifier import (
     BinaryClassifier,
@@ -108,6 +108,109 @@ def check_splits(config: Config) -> Result:
     if paths[0] & paths[1] or paths[0] & paths[2] or paths[1] & paths[2]:
         return Result("splits", FAIL, "splits overlap -- data leak")
     return Result("splits", PASS, f"{category}: {manifest.counts()}, no leakage")
+
+
+def check_real_artifacts(config: Config) -> Result:
+    """Validate every manifest/checkpoint pair and exercise real batched inference."""
+    from activevision.rl.config import load_rl_config
+    from activevision.rl.env import InspectionEnv
+    from activevision.rl.train_ppo import build_predictor
+    from activevision.rl.vec_env import BatchedInspectionVecEnv
+
+    categories = config.categories or list_categories(config.dataset_root)
+    missing: list[str] = []
+    pairs: list[tuple[str, int, SplitManifest, Path]] = []
+    for seed in config.seeds:
+        for category in categories:
+            manifest_path = config.manifest_path(category, seed)
+            checkpoint_path = config.checkpoint_path(category, seed)
+            for path in (manifest_path, checkpoint_path):
+                if not path.is_file():
+                    missing.append(str(path))
+            if not manifest_path.is_file() or not checkpoint_path.is_file():
+                continue
+            manifest = load_manifest(manifest_path)
+            if manifest.category != category or manifest.seed != seed:
+                return Result(
+                    "real_artifacts",
+                    FAIL,
+                    f"identity mismatch in {manifest_path}",
+                )
+            parts = [manifest.train, manifest.val, manifest.test]
+            paths = [{sample.path for sample in part} for part in parts]
+            if paths[0] & paths[1] or paths[0] & paths[2] or paths[1] & paths[2]:
+                return Result(
+                    "real_artifacts", FAIL, f"split leakage in {manifest_path}"
+                )
+            for sample in sum(parts, []):
+                if not Path(sample.path).is_file():
+                    return Result(
+                        "real_artifacts", FAIL, f"missing sample {sample.path}"
+                    )
+                if sample.mask_path and not Path(sample.mask_path).is_file():
+                    return Result(
+                        "real_artifacts", FAIL, f"missing mask {sample.mask_path}"
+                    )
+                if sample.synthetic:
+                    expected = config.cache_dir_for_seed(seed).resolve()
+                    try:
+                        Path(sample.path).resolve().relative_to(expected)
+                    except ValueError:
+                        return Result(
+                            "real_artifacts",
+                            FAIL,
+                            f"seed {seed} synthetic cache escapes {expected}: {sample.path}",
+                        )
+            checkpoint = torch.load(
+                checkpoint_path, map_location="cpu", weights_only=True
+            )
+            if checkpoint.get("seed") != seed:
+                return Result(
+                    "real_artifacts", FAIL, f"seed mismatch in {checkpoint_path}"
+                )
+            required = {str(severity) for severity in config.severities}
+            calibration = checkpoint.get("calibration") or {}
+            if not required.issubset(calibration):
+                return Result(
+                    "real_artifacts",
+                    FAIL,
+                    f"missing calibration {sorted(required - set(calibration))} in {checkpoint_path}",
+                )
+            pairs.append((category, seed, manifest, checkpoint_path))
+    if missing:
+        return Result(
+            "real_artifacts", FAIL, f"missing {len(missing)} files; first: {missing[0]}"
+        )
+    if not pairs:
+        return Result("real_artifacts", SKIP, "no complete trained artifact pairs")
+
+    category, seed, manifest, checkpoint_path = pairs[0]
+    # The key distinction from the old constant-predictor smoke test: load one
+    # real checkpoint and batch actual validation images through the real vec env.
+    _, env_config, _ = load_rl_config(config.source_path)
+    predictor = build_predictor(
+        checkpoint_path,
+        config.device,
+        batched=True,
+        max_batch=2,
+        severity=env_config.degrade_severity,
+    )
+    vec = BatchedInspectionVecEnv(
+        [lambda: InspectionEnv(manifest.val, predictor, env_config) for _ in range(2)],
+        predictor,
+    )
+    vec.reset()
+    next_observations, rewards, _, _ = vec.step(np.zeros(2, dtype=np.int64))
+    vec.close()
+    if not np.all(np.isfinite(next_observations)) or not np.all(np.isfinite(rewards)):
+        return Result(
+            "real_artifacts", FAIL, "real batched rollout produced non-finite values"
+        )
+    return Result(
+        "real_artifacts",
+        PASS,
+        f"{len(pairs)} pairs valid; real batched rollout passed on {category} seed {seed}",
+    )
 
 
 def check_smoke_run(config: Config) -> Result:
@@ -319,6 +422,7 @@ CHECKS: list[Callable[[Config], Result]] = [
     check_environment,
     check_dataset,
     check_splits,
+    check_real_artifacts,
     check_smoke_run,
     check_finite_values,
     check_determinism,
@@ -335,13 +439,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--config", type=Path, default=Path("configs/step1_oracle.yaml")
     )
+    parser.add_argument(
+        "--artifacts-only",
+        action="store_true",
+        help="validate all persisted artefacts plus one real batched rollout; do not train",
+    )
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
     print(f"preflight against {args.config}\n" + "-" * 78)
 
     results: list[Result] = []
-    for check in CHECKS:
+    checks = [check_real_artifacts] if args.artifacts_only else CHECKS
+    for check in checks:
         try:
             result = check(config)
         except Exception as error:  # noqa: BLE001 - a failing check must not abort the run

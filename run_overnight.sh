@@ -64,10 +64,10 @@ stage consistency_diffusion "$OUT/consistency_calibration_v1_diffusion.json" \
 for seed in 0 1 2; do
   stage "pareto_s${seed}" "$OUT/pareto_calibration_v1_s${seed}.json" \
     py -3.14 -m activevision.experiments.pareto_sweep \
-      --config configs/mvtec.yaml \
+      --config configs/mvtec_hard.yaml \
       --seed "$seed" \
       --timesteps 30000 \
-      --cost-weights 0.0 0.05 0.2 \
+      --cost-weights 0.05 0.2 \
       --pricings resident counterfactual \
       --n-envs 4
   if [ -f "$OUT/pareto_sweep.csv" ] && [ ! -f "$OUT/pareto_sweep_s${seed}.csv" ]; then

@@ -1,4 +1,5 @@
 """Fail-fast configuration tests for expensive experiment entry points."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -52,6 +53,12 @@ def test_categories_must_be_unique_and_non_blank(tmp_path: Path) -> None:
         load_config(_write_config(tmp_path, categories=["pill", "pill"]))
     with pytest.raises(ValueError, match="blank"):
         load_config(_write_config(tmp_path, categories=["pill", " "]))
+
+
+def test_synthetic_cache_is_namespaced_by_seed(tmp_path: Path) -> None:
+    config = load_config(_write_config(tmp_path, output_dir=str(tmp_path / "out")))
+    assert config.cache_dir_for_seed(0) == tmp_path / "out" / "cache" / "seed_0"
+    assert config.cache_dir_for_seed(4) != config.cache_dir_for_seed(0)
 
 
 @pytest.mark.parametrize(

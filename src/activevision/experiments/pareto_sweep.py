@@ -20,6 +20,7 @@ Baselines drawn for reference:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -33,6 +34,12 @@ from stable_baselines3.common.monitor import Monitor  # noqa: E402
 from stable_baselines3.common.vec_env import DummyVecEnv  # noqa: E402
 
 from activevision.data.splits import load_manifest  # noqa: E402
+from activevision.artifacts import (  # noqa: E402
+    atomic_write_csv,
+    atomic_write_json,
+    experiment_provenance,
+    sha256_file,
+)
 from activevision.restoration.base import Tier, TierUnavailable  # noqa: E402
 from activevision.restoration.classical import (  # noqa: E402
     ClassicalRestorer,
@@ -177,7 +184,7 @@ def train_point(
     seed: int = 0,
 ) -> dict[str, object]:
     """Train one policy at one price of compute and score it on held-out data."""
-    set_seed(base.seed)
+    set_seed(seed)
     variant = EnvConfig(
         max_steps=env_config.max_steps,
         base_resolution=env_config.base_resolution,
@@ -208,7 +215,7 @@ def train_point(
 
     def _factory(rank: int):
         env = InspectionEnv(manifest.train, predictor, variant)
-        env.reset(seed=base.seed + rank)
+        env.reset(seed=seed + rank)
         return env
 
     probe = InspectionEnv(manifest.train, predictor, variant)
@@ -228,7 +235,7 @@ def train_point(
         n_epochs=int(params["n_epochs"]),
         gamma=ppo_config.gamma,
         ent_coef=params["ent_coef"],
-        seed=base.seed,
+        seed=seed,
         device=base.device,
         verbose=0,
     )
@@ -246,6 +253,8 @@ def train_point(
         "tier3_cost": TIER3_PRICINGS[pricing] if with_restoration else float("nan"),
         "counterfactual": bool(with_restoration and pricing == "counterfactual"),
         "seed": seed,
+        "category": manifest.category,
+        "severity": env_config.degrade_severity,
         "accuracy": metrics["accuracy"],
         "mean_cost": metrics["mean_cost"],
         "mean_steps": metrics["mean_steps"],
@@ -364,12 +373,70 @@ def main(argv: list[str] | None = None) -> int:
                 "These cannot invent structure; do not report as restoration results."
             )
 
-    rows: list[dict[str, object]] = []
+    result_path = base.output_dir / f"pareto_sweep_s{seed}.csv"
+    action_path = base.output_dir / f"pareto_action_mix_s{seed}.json"
+    protocol_hash = hashlib.sha256(
+        json.dumps(
+            {
+                "config": args.config.read_text(encoding="utf-8"),
+                "checkpoint_sha256": sha256_file(base.checkpoint_path(category, seed)),
+                "manifest_sha256": sha256_file(base.manifest_path(category, seed)),
+                "timesteps": args.timesteps,
+                "n_envs": args.n_envs,
+                "restorer_backend": args.restorers,
+                "tuned": tuned,
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()
+    rows: list[dict[str, object]]
+    if result_path.is_file():
+        rows = pd.read_csv(result_path, keep_default_na=False).to_dict("records")
+        print(f"  resuming with {len(rows)} completed points from {result_path}")
+    else:
+        rows = []
+
+    def condition_key(row: dict[str, object]) -> tuple[object, ...]:
+        return (
+            row.get("method"),
+            float(row.get("cost_weight", float("nan"))),
+            row.get("tier3_pricing"),
+            int(row.get("seed", seed)),
+            row.get("category", category),
+            int(row.get("severity", env_config.degrade_severity)),
+            row.get("protocol_hash"),
+        )
+
+    completed = {condition_key(row) for row in rows}
+    action_mixes = (
+        json.loads(action_path.read_text(encoding="utf-8"))
+        if action_path.is_file()
+        else {}
+    )
     for with_restoration in variants:
         # F has no restoration, so its curve does not depend on Tier 3's price.
         pricings = args.pricings if with_restoration else [DEFAULT_PRICING]
         for pricing in pricings:
             for cost_weight in args.cost_weights:
+                expected = {
+                    "method": (
+                        "G (RL + restoration)"
+                        if with_restoration
+                        else "F (RL, inspection only)"
+                    ),
+                    "cost_weight": cost_weight,
+                    "tier3_pricing": pricing if with_restoration else "n/a",
+                    "seed": seed,
+                    "category": category,
+                    "severity": env_config.degrade_severity,
+                    "protocol_hash": protocol_hash,
+                }
+                if condition_key(expected) in completed:
+                    print(
+                        f"  SKIP completed {expected['method']} cw={cost_weight} "
+                        f"pricing={expected['tier3_pricing']}"
+                    )
+                    continue
                 row = train_point(
                     base,
                     env_config,
@@ -385,7 +452,20 @@ def main(argv: list[str] | None = None) -> int:
                     pricing=pricing,
                     seed=seed,
                 )
+                row["protocol_hash"] = protocol_hash
                 rows.append(row)
+                completed.add(condition_key(row))
+                action_mixes["|".join(map(str, condition_key(row)))] = row[
+                    "action_fractions"
+                ]
+                atomic_write_csv(
+                    result_path,
+                    pd.DataFrame.from_records(rows).drop(columns=["action_fractions"]),
+                )
+                atomic_write_json(
+                    action_path,
+                    action_mixes,
+                )
                 tag = f" [{pricing}]" if with_restoration else ""
                 flag = "  COUNTERFACTUAL" if row["counterfactual"] else ""
                 print(
@@ -404,7 +484,8 @@ def main(argv: list[str] | None = None) -> int:
     if baseline_path.is_file():
         baseline = pd.read_csv(baseline_path)
         clean = baseline[
-            (baseline["category"] == category) & (baseline["severity"] == 0)
+            (baseline["category"] == category)
+            & (baseline["severity"] == env_config.degrade_severity)
         ]
         if not clean.empty:
             points.attrs["baseline_accuracy"] = float(clean.iloc[0]["accuracy"])
@@ -416,34 +497,28 @@ def main(argv: list[str] | None = None) -> int:
         cascade = table[
             (table["kind"] == "pareto")
             & (table["category"] == category)
-            & (table["severity"] == 0)
+            & (table["severity"] == env_config.degrade_severity)
         ]
 
-    points.drop(columns=["action_fractions"]).to_csv(
-        base.output_dir / "pareto_sweep.csv", index=False
-    )
-    (base.output_dir / "pareto_action_mix.json").write_text(
-        json.dumps(
-            {
-                f"{r['method']}|cw={r['cost_weight']}": r["action_fractions"]
-                for r in rows
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
+    atomic_write_csv(
+        base.output_dir / "pareto_sweep.csv",
+        points.drop(columns=["action_fractions"], errors="ignore"),
     )
     plot(points, cascade, base.output_dir / "pareto.png")
-    (base.output_dir / f"pareto_calibration_v1_s{seed}.json").write_text(
-        json.dumps(
-            {
-                "decision_rule": "checkpoint calibration by severity",
-                "seed": seed,
-                "category": category,
-                "n_points": len(rows),
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
+    atomic_write_json(
+        base.output_dir / f"pareto_calibration_v1_s{seed}.json",
+        {
+            "decision_rule": "checkpoint calibration by severity",
+            "seed": seed,
+            "category": category,
+            "n_points": len(rows),
+            "provenance": experiment_provenance(
+                args.config,
+                manifest_path=base.manifest_path(category, seed),
+                checkpoint_path=base.checkpoint_path(category, seed),
+                experiment="pareto_sweep",
+            ),
+        },
     )
 
     print(f"\nwritten to {base.output_dir / 'pareto.png'}")

@@ -5,6 +5,7 @@ embedding)``. That tuple is exactly the observation the Step 2 RL environment
 consumes -- the environment will be a stateful wrapper over this call, never a
 reimplementation of it.
 """
+
 from __future__ import annotations
 
 import random
@@ -115,7 +116,9 @@ class ClassifierRunner:
             torch.cuda.synchronize()
 
     @torch.no_grad()
-    def predict_loader(self, loader: DataLoader) -> tuple[np.ndarray, Prediction, float]:
+    def predict_loader(
+        self, loader: DataLoader
+    ) -> tuple[np.ndarray, Prediction, float]:
         """Run over a DataLoader.
 
         Returns:
@@ -164,8 +167,8 @@ def train_classifier(
     Args:
         model: The classifier to train, modified in place.
         train_loader: Yields ``{"image", "label"}`` batches.
-        val_loader: Optional; when given, validation accuracy is tracked and
-            the best-accuracy weights are restored at the end.
+        val_loader: Optional; when given, validation AUROC is tracked and the
+            best threshold-independent weights are restored at the end.
         epochs: Number of passes over ``train_loader``.
         learning_rate: AdamW learning rate.
         weight_decay: AdamW weight decay.
@@ -178,7 +181,7 @@ def train_classifier(
             runs at the loader's original size.
 
     Returns:
-        ``{"train_loss": [...], "val_accuracy": [...]}``.
+        ``{"train_loss": [...], "val_accuracy": [...], "val_auroc": [...]}``.
     """
     device = torch.device(device)
     if device.type == "cuda" and not torch.cuda.is_available():
@@ -188,15 +191,21 @@ def train_classifier(
     optimiser = torch.optim.AdamW(
         model.parameters(), lr=learning_rate, weight_decay=weight_decay
     )
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimiser, T_max=max(1, epochs))
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimiser, T_max=max(1, epochs)
+    )
     use_amp = device.type == "cuda"
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     criterion = nn.CrossEntropyLoss(
         weight=None if class_weights is None else class_weights.to(device)
     )
 
-    history: dict[str, list[float]] = {"train_loss": [], "val_accuracy": []}
-    best_accuracy = -1.0
+    history: dict[str, list[float]] = {
+        "train_loss": [],
+        "val_accuracy": [],
+        "val_auroc": [],
+    }
+    best_score = -float("inf")
     best_state: dict[str, torch.Tensor] | None = None
 
     base_resolution = getattr(train_loader.dataset, "image_size", None)
@@ -204,8 +213,12 @@ def train_classifier(
 
     for epoch in range(epochs):
         model.train()
+        if hasattr(train_loader.dataset, "set_epoch"):
+            train_loader.dataset.set_epoch(epoch)
         if resolution_choices and hasattr(train_loader.dataset, "set_resolution"):
-            train_loader.dataset.set_resolution(epoch_rng.choice(list(resolution_choices)))
+            train_loader.dataset.set_resolution(
+                epoch_rng.choice(list(resolution_choices))
+            )
         running = 0.0
         seen = 0
         for batch in train_loader:
@@ -234,14 +247,29 @@ def train_classifier(
             labels, prediction, _ = runner.predict_loader(val_loader)
             report = evaluate(labels, prediction.prob)
             history["val_accuracy"].append(report.accuracy)
-            if report.accuracy > best_accuracy:
-                best_accuracy = report.accuracy
-                best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            history["val_auroc"].append(report.auroc)
+            # AUROC does not depend on the as-yet-unfitted decision threshold.
+            # A single-class validation split has undefined AUROC; negative
+            # cross-entropy remains threshold-independent and finite.
+            if np.isfinite(report.auroc):
+                selection_score = report.auroc
+            else:
+                clipped = np.clip(prediction.prob, 1e-7, 1.0 - 1e-7)
+                selection_score = -float(
+                    np.mean(
+                        -(labels * np.log(clipped) + (1 - labels) * np.log(1 - clipped))
+                    )
+                )
+            if selection_score > best_score:
+                best_score = selection_score
+                best_state = {
+                    k: v.detach().cpu().clone() for k, v in model.state_dict().items()
+                }
             model.train()
             if verbose:
                 print(
                     f"epoch {epoch + 1:3d}/{epochs}  loss {train_loss:.4f}  "
-                    f"val_acc {report.accuracy:.4f}"
+                    f"val_acc {report.accuracy:.4f}  val_auroc {report.auroc:.4f}"
                 )
         elif verbose:
             print(f"epoch {epoch + 1:3d}/{epochs}  loss {train_loss:.4f}")

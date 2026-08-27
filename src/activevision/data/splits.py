@@ -21,6 +21,7 @@ re-deriving it. Numbers produced under this protocol are **not** comparable to
 published unsupervised MVTec AUROC leaderboards; that must be stated in the
 writeup.
 """
+
 from __future__ import annotations
 
 import json
@@ -32,6 +33,7 @@ import numpy as np
 from PIL import Image
 
 from activevision.data.cutpaste import synthesize_defect
+from activevision.artifacts import atomic_write_json
 from activevision.seeding import new_rng
 
 GOOD = "good"
@@ -192,12 +194,18 @@ def build_splits(
         label = 0 if defect_type == GOOD else 1
         for image_path in sorted(type_dir.glob("*.png")):
             mask_path = (
-                root / category / "ground_truth" / defect_type / f"{image_path.stem}_mask.png"
+                root
+                / category
+                / "ground_truth"
+                / defect_type
+                / f"{image_path.stem}_mask.png"
             )
             by_type[defect_type].append(
                 Sample(
                     path=str(image_path),
-                    mask_path=str(mask_path) if label == 1 and mask_path.is_file() else None,
+                    mask_path=str(mask_path)
+                    if label == 1 and mask_path.is_file()
+                    else None,
                     label=label,
                     defect_type=defect_type,
                     category=category,
@@ -303,7 +311,7 @@ def save_manifest(manifest: SplitManifest, path: Path) -> None:
     """Write a manifest to JSON."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(asdict(manifest), indent=2), encoding="utf-8")
+    atomic_write_json(path, asdict(manifest))
 
 
 def load_manifest(path: Path) -> SplitManifest:

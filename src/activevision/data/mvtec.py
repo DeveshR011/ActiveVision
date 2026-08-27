@@ -4,6 +4,7 @@ The per-item pipeline is ``load -> degrade -> crop -> resize -> tensor``.
 Degradation is applied before cropping deliberately: a real inspection camera
 degrades the whole frame, not the region the agent happens to look at.
 """
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -27,7 +28,9 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 def list_categories(root: Path) -> list[str]:
     """Return the sorted category names under a dataset root."""
     root = Path(root)
-    return sorted(p.name for p in root.iterdir() if p.is_dir() and (p / "test").is_dir())
+    return sorted(
+        p.name for p in root.iterdir() if p.is_dir() and (p / "test").is_dir()
+    )
 
 
 def load_image(path: Path) -> np.ndarray:
@@ -79,6 +82,7 @@ class MVTecDataset(Dataset):
         self.degrade_axis = degrade_axis
         self.degrade_severity = degrade_severity
         self.seed = seed
+        self.epoch = 0
         self.crop = crop
         # Anchored at construction, and deliberately NOT updated by
         # set_resolution: severity describes the capture, so it must not change
@@ -102,6 +106,12 @@ class MVTecDataset(Dataset):
         self.image_size = resolution
         # degrade_working_size is intentionally left alone -- see __init__.
 
+    def set_epoch(self, epoch: int) -> None:
+        """Select a reproducible but different augmentation stream per epoch."""
+        if epoch < 0:
+            raise ValueError(f"epoch must be non-negative, got {epoch}")
+        self.epoch = epoch
+
     def __len__(self) -> int:
         return len(self.samples)
 
@@ -115,9 +125,7 @@ class MVTecDataset(Dataset):
                 self.degrade_axis,
                 self.degrade_severity,
                 self.seed + index,
-                scale=resolution_scale(
-                    min(image.shape[:2]), self.degrade_working_size
-                ),
+                scale=resolution_scale(min(image.shape[:2]), self.degrade_working_size),
             )
         if self.crop is not None:
             image = self.crop.apply(image)
@@ -137,7 +145,7 @@ class MVTecDataset(Dataset):
         and the agent cannot benefit from looking closer -- which shows up as
         the oracle ceiling falling *below* the full-image baseline.
         """
-        rng = new_rng(self.seed * 100_003 + index)
+        rng = new_rng(self.seed * 100_003 + self.epoch * 1_000_003 + index)
         height, width = image.shape[:2]
         scale = float(rng.uniform(0.35, 1.0))
         box_h = max(8, int(height * scale))

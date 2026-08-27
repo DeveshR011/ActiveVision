@@ -45,6 +45,7 @@ class Config:
     zoom_levels: tuple[float, ...]
     min_crop_size: int
     headroom_threshold_pp: float
+    source_path: Path = Path("<unknown>")
     extra: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -54,8 +55,17 @@ class Config:
 
     @property
     def cache_dir(self) -> Path:
-        """Where synthetic positives are materialised."""
+        """Legacy root for synthetic positives.
+
+        New callers must use :meth:`cache_dir_for_seed`; retaining this root
+        keeps old manifests readable without allowing new runs to overwrite
+        another seed's images.
+        """
         return self.output_dir / "cache"
+
+    def cache_dir_for_seed(self, seed: int) -> Path:
+        """Seed-isolated synthetic cache used by a split manifest."""
+        return self.cache_dir / f"seed_{seed}"
 
     def manifest_path(self, category: str, seed: int) -> Path:
         """Per-seed split manifest.
@@ -202,6 +212,7 @@ def load_config(path: Path) -> Config:
         zoom_levels=zoom_levels,
         min_crop_size=min_crop_size,
         headroom_threshold_pp=headroom_threshold_pp,
+        source_path=path,
         extra={k: v for k, v in data.items() if k not in _KNOWN_KEYS},
     )
 

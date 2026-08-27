@@ -14,7 +14,6 @@ see ``activevision.rl.inference``.
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +24,7 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv
 
 from activevision.calibration import IDENTITY, Calibration
+from activevision.artifacts import atomic_write_json, experiment_provenance
 from activevision.data.splits import SplitManifest, load_manifest
 from activevision.models.classifier import BinaryClassifier, ClassifierRunner
 from activevision.rl.callbacks import ActionAuditCallback
@@ -140,6 +140,11 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="trained split seed to use; defaults to the config's first seed",
     )
+    parser.add_argument(
+        "--tag",
+        default=None,
+        help="optional output tag such as 'smoke'; prevents overwriting a full policy",
+    )
     args = parser.parse_args(argv)
 
     base, env_config, ppo_config = load_rl_config(args.config)
@@ -245,15 +250,29 @@ def main(argv: list[str] | None = None) -> int:
             tb_log_name=f"ppo_{category}_s{seed}",
         )
 
-    model_path = base.output_dir / f"ppo_{category}_s{seed}.zip"
+    suffix = f"_{args.tag}" if args.tag else ""
+    model_path = base.output_dir / f"ppo_{category}_s{seed}{suffix}.zip"
     model.save(model_path)
 
     holdout = InspectionEnv(manifest.test, predictor, env_config)
     metrics = evaluate_policy(model, holdout, episodes=len(manifest.test))
     metrics["action_fractions"] = audit.action_fractions
 
-    results_path = base.output_dir / f"ppo_{category}_s{seed}_eval.json"
-    results_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    results_path = base.output_dir / f"ppo_{category}_s{seed}{suffix}_eval.json"
+    atomic_write_json(
+        results_path,
+        {
+            **metrics,
+            "timesteps": ppo_config.total_timesteps,
+            "degrade_severity": env_config.degrade_severity,
+            "provenance": experiment_provenance(
+                args.config,
+                manifest_path=manifest_path,
+                checkpoint_path=checkpoint_path,
+                experiment="train_ppo",
+            ),
+        },
+    )
 
     print(f"\npolicy saved to {model_path}")
     print(

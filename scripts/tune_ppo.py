@@ -18,13 +18,17 @@ from __future__ import annotations
 
 import argparse
 import itertools
-import json
 import time
 from pathlib import Path
 
 import pandas as pd
 from stable_baselines3 import PPO
 
+from activevision.artifacts import (
+    atomic_write_csv,
+    atomic_write_json,
+    experiment_provenance,
+)
 from activevision.data.splits import load_manifest
 from activevision.rl.config import load_rl_config
 from activevision.rl.env import InspectionEnv
@@ -105,12 +109,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--n-envs", type=int, default=8)
     parser.add_argument("--cost-weight", type=float, default=0.05)
     parser.add_argument(
+        "--stage",
+        choices=["pilot", "shortlist"],
+        default="pilot",
+        help="pilot searches six cheap settings on one category; shortlist evaluates its winners",
+    )
+    parser.add_argument("--pilot-category", default=None)
+    parser.add_argument("--shortlist-size", type=int, default=2)
+    parser.add_argument(
         "--seed",
         type=int,
         default=None,
         help="trained split seed to tune on; defaults to the config's first seed",
     )
     args = parser.parse_args(argv)
+    if args.shortlist_size < 1:
+        parser.error("--shortlist-size must be positive")
 
     base, env_config, ppo_config = load_rl_config(args.config)
     seed = args.seed if args.seed is not None else base.seeds[0]
@@ -119,6 +133,8 @@ def main(argv: list[str] | None = None) -> int:
     available = base.categories_on_disk()
     if not available:
         parser.error(f"no trained checkpoints in {base.output_dir}")
+    if args.stage == "pilot" and args.category == "all":
+        parser.error("pilot is intentionally one category; omit --category or name one")
     if args.category == "all":
         categories = available
     elif args.category:
@@ -129,9 +145,9 @@ def main(argv: list[str] | None = None) -> int:
     for category in categories:
         tune_one(base, env_config, ppo_config, category, seed, args)
     if args.category == "all":
-        (base.output_dir / f"ppo_tuning_complete_s{seed}.json").write_text(
-            json.dumps({"seed": seed, "categories": categories}, indent=2),
-            encoding="utf-8",
+        atomic_write_json(
+            base.output_dir / f"ppo_tuning_complete_s{seed}.json",
+            {"seed": seed, "categories": categories, "stage": args.stage},
         )
     return 0
 
@@ -152,24 +168,50 @@ def tune_one(base, env_config, ppo_config, category: str, seed: int, args) -> No
         severity=env_config.degrade_severity,
     )
 
-    # Deliberately small. These are the settings that move the result here; a
-    # wider grid would cost hours and mostly re-measure noise.
-    grid = {
-        "learning_rate": [1e-4, 3e-4, 1e-3],
-        "ent_coef": [0.0, 0.01, 0.05],
-        "n_steps": [128, 256],
+    fixed = {
+        "batch_size": ppo_config.batch_size,
+        "n_epochs": ppo_config.n_epochs,
+        "gamma": ppo_config.gamma,
     }
-    fixed = {"batch_size": 64, "n_epochs": 10, "gamma": 0.99}
-
-    combinations = list(itertools.product(*grid.values()))
+    if args.stage == "pilot":
+        # Six runs, not the old 18: identify useful learning-rate/entropy
+        # regions while preserving the rollout geometry already validated by
+        # the hard-regime config.
+        grid = {
+            "learning_rate": [1e-4, 3e-4, 1e-3],
+            "ent_coef": [0.0, 0.01],
+        }
+        combinations = [
+            {**dict(zip(grid, values)), "n_steps": ppo_config.n_steps, **fixed}
+            for values in itertools.product(*grid.values())
+        ]
+    else:
+        pilot_category = args.pilot_category or (
+            base.categories[0] if base.categories else base.categories_on_disk()[0]
+        )
+        pilot_path = base.output_dir / f"ppo_tuning_{pilot_category}.csv"
+        if not pilot_path.is_file():
+            raise FileNotFoundError(
+                f"no pilot at {pilot_path}; run --stage pilot --category {pilot_category} first"
+            )
+        pilot = pd.read_csv(pilot_path).sort_values("score", ascending=False)
+        combinations = [
+            {
+                "learning_rate": float(row["learning_rate"]),
+                "ent_coef": float(row["ent_coef"]),
+                "n_steps": int(row["n_steps"]),
+                **fixed,
+            }
+            for _, row in pilot.head(args.shortlist_size).iterrows()
+        ]
     print(
         f"searching {len(combinations)} configurations on {category!r}, "
         f"{args.timesteps} timesteps each, {args.n_envs} batched envs\n"
     )
 
     rows: list[dict[str, object]] = []
-    for values in combinations:
-        params = {**dict(zip(grid.keys(), values)), **fixed}
+    output_path = base.output_dir / f"ppo_tuning_{category}.csv"
+    for params in combinations:
         row = train_and_score(
             base,
             env_config,
@@ -183,6 +225,7 @@ def tune_one(base, env_config, ppo_config, category: str, seed: int, args) -> No
             ppo_config.policy_device,
         )
         rows.append(row)
+        atomic_write_csv(output_path, pd.DataFrame.from_records(rows))
         print(
             f"  lr={row['learning_rate']:<7} ent={row['ent_coef']:<5} "
             f"n_steps={row['n_steps']:<4} -> val_acc {row['val_accuracy']:.4f} "
@@ -192,27 +235,31 @@ def tune_one(base, env_config, ppo_config, category: str, seed: int, args) -> No
 
     table = pd.DataFrame.from_records(rows).sort_values("score", ascending=False)
     base.output_dir.mkdir(parents=True, exist_ok=True)
-    table.to_csv(base.output_dir / f"ppo_tuning_{category}.csv", index=False)
+    atomic_write_csv(output_path, table)
 
     best = table.iloc[0].to_dict()
-    (base.output_dir / f"ppo_best_params_{category}.json").write_text(
-        json.dumps(
-            {
-                "category": category,
-                "seed": seed,
-                "selected_on": "validation split",
-                "cost_weight": args.cost_weight,
-                "learning_rate": float(best["learning_rate"]),
-                "ent_coef": float(best["ent_coef"]),
-                "n_steps": int(best["n_steps"]),
-                "batch_size": int(fixed["batch_size"]),
-                "n_epochs": int(fixed["n_epochs"]),
-                "val_accuracy": float(best["val_accuracy"]),
-                "val_cost": float(best["val_cost"]),
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
+    atomic_write_json(
+        base.output_dir / f"ppo_best_params_{category}.json",
+        {
+            "category": category,
+            "seed": seed,
+            "selected_on": "validation split",
+            "tuning_stage": args.stage,
+            "cost_weight": args.cost_weight,
+            "learning_rate": float(best["learning_rate"]),
+            "ent_coef": float(best["ent_coef"]),
+            "n_steps": int(best["n_steps"]),
+            "batch_size": int(fixed["batch_size"]),
+            "n_epochs": int(fixed["n_epochs"]),
+            "val_accuracy": float(best["val_accuracy"]),
+            "val_cost": float(best["val_cost"]),
+            "provenance": experiment_provenance(
+                args.config,
+                manifest_path=base.manifest_path(category, seed),
+                checkpoint_path=base.checkpoint_path(category, seed),
+                experiment="tune_ppo",
+            ),
+        },
     )
 
     print(
@@ -225,7 +272,7 @@ def tune_one(base, env_config, ppo_config, category: str, seed: int, args) -> No
         gain = float(best["score"]) - float(default.iloc[0]["score"])
         print(f"  improvement over the library defaults: {gain:+.4f} score")
     print(f"\nwritten to {base.output_dir / f'ppo_best_params_{category}.json'}")
-    return 0
+    return None
 
 
 if __name__ == "__main__":

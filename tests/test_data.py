@@ -99,7 +99,9 @@ def test_every_defect_image_has_a_matching_mask(dataset_root: Path) -> None:
     category = dataset_root / "widget"
     for defect in ("scratch", "blob"):
         for image_path in sorted((category / "test" / defect).glob("*.png")):
-            mask_path = category / "ground_truth" / defect / f"{image_path.stem}_mask.png"
+            mask_path = (
+                category / "ground_truth" / defect / f"{image_path.stem}_mask.png"
+            )
             assert mask_path.is_file(), f"missing mask for {image_path}"
 
 
@@ -152,7 +154,11 @@ def test_load_mask_returns_a_binary_plane(dataset_root: Path) -> None:
 
 def test_splits_contain_both_classes(dataset_root: Path) -> None:
     manifest = build_splits(dataset_root, "widget", seed=0)
-    for name, part in (("train", manifest.train), ("val", manifest.val), ("test", manifest.test)):
+    for name, part in (
+        ("train", manifest.train),
+        ("val", manifest.val),
+        ("test", manifest.test),
+    ):
         assert {s.label for s in part} == {0, 1}, f"{name} split is single-class"
 
 
@@ -215,7 +221,9 @@ def test_all_test_images_are_consumed(dataset_root: Path) -> None:
 
 
 def _balance(samples) -> tuple[int, int]:
-    return sum(1 for s in samples if s.label == 1), sum(1 for s in samples if s.label == 0)
+    return sum(1 for s in samples if s.label == 1), sum(
+        1 for s in samples if s.label == 0
+    )
 
 
 def test_val_and_test_reach_parity_when_train_good_allows(dataset_root: Path) -> None:
@@ -228,7 +236,10 @@ def test_val_and_test_reach_parity_when_train_good_allows(dataset_root: Path) ->
 def test_balancing_never_drops_below_parity_in_train(dataset_root: Path) -> None:
     """Train carries the synthetic positives, so it needs the most topping up."""
     manifest = build_splits(
-        dataset_root, "widget", seed=0, n_synthetic_positives=4,
+        dataset_root,
+        "widget",
+        seed=0,
+        n_synthetic_positives=4,
         cache_dir=dataset_root / "_cache_balance",
     )
     positives, negatives = _balance(manifest.train)
@@ -242,8 +253,7 @@ def test_disabling_balancing_restores_the_old_behaviour(dataset_root: Path) -> N
     manifest = build_splits(dataset_root, "widget", seed=0, balance_negatives=False)
     on_disk = {p.resolve() for p in (dataset_root / "widget" / "test").rglob("*.png")}
     placed = {
-        Path(s.path).resolve()
-        for s in manifest.train + manifest.val + manifest.test
+        Path(s.path).resolve() for s in manifest.train + manifest.val + manifest.test
     }
     assert placed == on_disk
 
@@ -259,7 +269,11 @@ def test_no_clean_image_is_both_a_paste_source_and_a_test_negative(
     """
     cache = dataset_root / "_cache_leak"
     manifest = build_splits(
-        dataset_root, "widget", seed=0, n_synthetic_positives=6, cache_dir=cache,
+        dataset_root,
+        "widget",
+        seed=0,
+        n_synthetic_positives=6,
+        cache_dir=cache,
     )
     good_dir = (dataset_root / "widget" / "train" / "good").resolve()
 
@@ -277,7 +291,10 @@ def test_no_clean_image_is_both_a_paste_source_and_a_test_negative(
 
 def test_balanced_splits_stay_disjoint_across_every_pair(dataset_root: Path) -> None:
     manifest = build_splits(
-        dataset_root, "widget", seed=0, n_synthetic_positives=4,
+        dataset_root,
+        "widget",
+        seed=0,
+        n_synthetic_positives=4,
         cache_dir=dataset_root / "_cache_disjoint",
     )
     train = {Path(s.path).resolve() for s in manifest.train}
@@ -298,18 +315,30 @@ def test_defective_samples_carry_their_mask_path(dataset_root: Path) -> None:
             assert sample.mask_path is None
 
 
-def test_synthetic_positives_are_added_to_train_only(dataset_root: Path, tmp_path: Path) -> None:
+def test_synthetic_positives_are_added_to_train_only(
+    dataset_root: Path, tmp_path: Path
+) -> None:
     manifest = build_splits(
-        dataset_root, "widget", seed=0, n_synthetic_positives=5, cache_dir=tmp_path / "cache"
+        dataset_root,
+        "widget",
+        seed=0,
+        n_synthetic_positives=5,
+        cache_dir=tmp_path / "cache",
     )
     assert sum(1 for s in manifest.train if s.synthetic) == 5
     assert not any(s.synthetic for s in manifest.val)
     assert not any(s.synthetic for s in manifest.test)
 
 
-def test_synthetic_positives_are_written_to_disk(dataset_root: Path, tmp_path: Path) -> None:
+def test_synthetic_positives_are_written_to_disk(
+    dataset_root: Path, tmp_path: Path
+) -> None:
     manifest = build_splits(
-        dataset_root, "widget", seed=0, n_synthetic_positives=3, cache_dir=tmp_path / "cache2"
+        dataset_root,
+        "widget",
+        seed=0,
+        n_synthetic_positives=3,
+        cache_dir=tmp_path / "cache2",
     )
     synthetic = [s for s in manifest.train if s.synthetic]
     assert len(synthetic) == 3
@@ -383,7 +412,9 @@ def test_dataset_applies_crop(dataset_root: Path) -> None:
 
     manifest = build_splits(dataset_root, "widget", seed=0)
     full = MVTecDataset(manifest.test, image_size=64)[0]["image"]
-    cropped = MVTecDataset(manifest.test, image_size=64, crop=CropBox(0, 0, 32, 32))[0]["image"]
+    cropped = MVTecDataset(manifest.test, image_size=64, crop=CropBox(0, 0, 32, 32))[0][
+        "image"
+    ]
     assert cropped.shape == (3, 64, 64)
     assert not bool((full == cropped).all())
 
@@ -397,3 +428,27 @@ def test_dataset_is_deterministic_under_degradation(dataset_root: Path) -> None:
     first = MVTecDataset(manifest.test, **kwargs)[0]["image"]
     second = MVTecDataset(manifest.test, **kwargs)[0]["image"]
     assert bool((first == second).all())
+
+
+def test_augmentation_changes_by_epoch_but_is_reproducible(dataset_root: Path) -> None:
+    pytest.importorskip("torch")
+    from activevision.data.mvtec import MVTecDataset
+
+    manifest = build_splits(dataset_root, "widget", seed=0)
+    first = MVTecDataset(manifest.train, image_size=64, seed=9, augment=True)
+    repeat = MVTecDataset(manifest.train, image_size=64, seed=9, augment=True)
+    epoch_zero = first[0]["image"]
+    first.set_epoch(1)
+    repeat.set_epoch(1)
+    epoch_one = first[0]["image"]
+    assert not bool((epoch_zero == epoch_one).all())
+    assert bool((epoch_one == repeat[0]["image"]).all())
+
+
+def test_negative_epoch_is_rejected(dataset_root: Path) -> None:
+    from activevision.data.mvtec import MVTecDataset
+
+    manifest = build_splits(dataset_root, "widget", seed=0)
+    dataset = MVTecDataset(manifest.train, augment=True)
+    with pytest.raises(ValueError, match="non-negative"):
+        dataset.set_epoch(-1)

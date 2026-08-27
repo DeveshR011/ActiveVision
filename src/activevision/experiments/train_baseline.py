@@ -7,10 +7,10 @@ is measured, not assumed.
 
 The final clean-severity accuracy seeds the section 11.4 regression guard.
 """
+
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 import pandas as pd
@@ -18,6 +18,11 @@ import torch
 from torch.utils.data import DataLoader
 
 from activevision.aggregate import aggregate_seeds
+from activevision.artifacts import (
+    atomic_write_csv,
+    atomic_write_json,
+    experiment_provenance,
+)
 from activevision.calibration import fit_calibration
 from activevision.config import Config, load_config
 from activevision.data.mvtec import MVTecDataset, list_categories
@@ -38,6 +43,7 @@ def make_loader(
     severity: int = 0,
     shuffle: bool = False,
     augment: bool = False,
+    seed: int | None = None,
 ) -> DataLoader:
     """Build a DataLoader over one split at one degradation severity.
 
@@ -50,7 +56,7 @@ def make_loader(
         image_size=config.image_size,
         degrade_axis=config.degrade_axis,
         degrade_severity=severity,
-        seed=config.seed,
+        seed=config.seed if seed is None else seed,
         augment=augment,
     )
     return DataLoader(
@@ -88,14 +94,20 @@ def train_one_category(
         seed=seed,
         ratios=config.split_ratios,
         n_synthetic_positives=config.n_synthetic_positives,
-        cache_dir=config.cache_dir if config.n_synthetic_positives > 0 else None,
+        cache_dir=(
+            config.cache_dir_for_seed(seed)
+            if config.n_synthetic_positives > 0
+            else None
+        ),
     )
     config.output_dir.mkdir(parents=True, exist_ok=True)
     save_manifest(manifest, config.manifest_path(category, seed))
 
     counts = manifest.counts()
-    print(f"\n=== {category} (seed {seed}) === splits {counts} "
-          f"(+{sum(1 for s in manifest.train if s.synthetic)} synthetic positives)")
+    print(
+        f"\n=== {category} (seed {seed}) === splits {counts} "
+        f"(+{sum(1 for s in manifest.train if s.synthetic)} synthetic positives)"
+    )
 
     model = BinaryClassifier(
         config.backbone,
@@ -103,12 +115,21 @@ def train_one_category(
         allow_random_fallback=config.allow_random_fallback,
     )
     if model.weights_source != "pretrained":
-        print(f"  WARNING: backbone weights are {model.weights_source!r}, not pretrained")
+        print(
+            f"  WARNING: backbone weights are {model.weights_source!r}, not pretrained"
+        )
     with vram_report(f"train[{category}]"):
         train_classifier(
             model,
-            make_loader(manifest.train, config, severity=0, shuffle=True, augment=True),
-            make_loader(manifest.val, config, severity=0),
+            make_loader(
+                manifest.train,
+                config,
+                severity=0,
+                shuffle=True,
+                augment=True,
+                seed=seed,
+            ),
+            make_loader(manifest.val, config, severity=0, seed=seed),
             epochs=config.epochs,
             learning_rate=config.learning_rate,
             weight_decay=config.weight_decay,
@@ -117,7 +138,13 @@ def train_one_category(
             # Cascade stages and the agent's SET_RESOLUTION actions feed sizes
             # below image_size; without training on them they are OOD.
             resolution_choices=tuple(
-                sorted({config.image_size, config.image_size // 2, (config.image_size * 3) // 4})
+                sorted(
+                    {
+                        config.image_size,
+                        config.image_size // 2,
+                        (config.image_size * 3) // 4,
+                    }
+                )
             ),
         )
 
@@ -129,13 +156,15 @@ def train_one_category(
         # clean images -- and severity is where the headroom lives.
         val_labels, val_prediction, _ = ClassifierRunner(
             model, device=config.device
-        ).predict_loader(make_loader(manifest.val, config, severity=severity))
+        ).predict_loader(
+            make_loader(manifest.val, config, severity=severity, seed=seed)
+        )
         calibration = fit_calibration(val_labels, val_prediction.prob)
         calibrations[str(severity)] = calibration.to_dict()
 
         report, seconds_per_image = evaluate_loader(
             model,
-            make_loader(manifest.test, config, severity=severity),
+            make_loader(manifest.test, config, severity=severity, seed=seed),
             device=config.device,
             calibration=calibration,
         )
@@ -164,7 +193,9 @@ def train_one_category(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Baseline A: full-image inference")
-    parser.add_argument("--config", type=Path, default=Path("configs/step1_oracle.yaml"))
+    parser.add_argument(
+        "--config", type=Path, default=Path("configs/step1_oracle.yaml")
+    )
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
@@ -180,6 +211,7 @@ def main(argv: list[str] | None = None) -> int:
         for category in categories:
             model, table, calibrations = train_one_category(config, category, seed)
             tables.append(table)
+            checkpoint_path = config.checkpoint_path(category, seed)
             torch.save(
                 {
                     "state_dict": model.state_dict(),
@@ -192,33 +224,41 @@ def main(argv: list[str] | None = None) -> int:
                     # failure this prevents.
                     "calibration": calibrations,
                 },
-                config.checkpoint_path(category, seed),
+                checkpoint_path,
+            )
+            atomic_write_json(
+                checkpoint_path.with_suffix(".provenance.json"),
+                experiment_provenance(
+                    config.source_path,
+                    manifest_path=config.manifest_path(category, seed),
+                    checkpoint_path=checkpoint_path,
+                    experiment="train_baseline",
+                ),
             )
 
     results = pd.concat(tables, ignore_index=True)
-    results.to_csv(config.output_dir / "baseline_a.csv", index=False)
+    atomic_write_csv(config.output_dir / "baseline_a.csv", results)
 
     # Seed the section 11.4 regression guard, per seed. A reference holding one
     # seed would let the other four drift undetected.
     clean = results[results["severity"] == 0]
     guard = {
         str(seed): {
-            str(row["category"]): float(row["accuracy"])
-            for _, row in group.iterrows()
+            str(row["category"]): float(row["accuracy"]) for _, row in group.iterrows()
         }
         for seed, group in clean.groupby("seed")
     }
     if guard:
-        (config.output_dir / "baseline_a_reference.json").write_text(
-            json.dumps(
-                {
-                    "backbone": config.backbone,
-                    "image_size": config.image_size,
-                    "accuracy_by_seed": guard,
-                },
-                indent=2,
-            ),
-            encoding="utf-8",
+        atomic_write_json(
+            config.output_dir / "baseline_a_reference.json",
+            {
+                "backbone": config.backbone,
+                "image_size": config.image_size,
+                "accuracy_by_seed": guard,
+                "provenance": experiment_provenance(
+                    config.source_path, experiment="baseline_a"
+                ),
+            },
         )
 
     # Report mean +/- std across seeds when there is more than one.
@@ -226,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
         summary = aggregate_seeds(results, keys=("category", "severity"))
         print("\nacross seeds:")
         print(summary.to_string(index=False))
-        summary.to_csv(config.output_dir / "baseline_a_by_seed.csv", index=False)
+        atomic_write_csv(config.output_dir / "baseline_a_by_seed.csv", summary)
 
     print(f"\nresults written to {config.output_dir / 'baseline_a.csv'}")
     return 0
