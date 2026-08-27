@@ -1,5 +1,15 @@
 # Resume — state as of 2026-08-24
 
+## 2026-08-28 correctness audit
+
+Checkpoint calibration and split-seed provenance now flow through the cascade,
+PPO, tuner, and consistency paths. Previously those entry points either fell
+back to `probability >= 0.5` or looked for the old non-seeded artifact names.
+The stored Baseline A and oracle results remain valid, but regenerate the
+cascade, comparison, consistency, and Pareto outputs before quoting them. The
+full diffusion consistency run and PPO sweep remain expensive; do not relabel
+the existing rows as corrected without rerunning them.
+
 Phase 3 (real MVTec AD) is complete except the Pareto F-vs-G sweep. Results are
 in [RESULTS.md](RESULTS.md); regenerate every table with:
 
@@ -70,13 +80,14 @@ more per step throughout.
 
 ### 3. Do not repeat this mistake
 
-`consistency_experiment` defaults to `--restorer stochastic`, a classical
-parameter-jitter stand-in. Run without the flag it reported
+`consistency_experiment` originally defaulted to `--restorer stochastic`, a
+classical parameter-jitter stand-in. Run without the flag it reported
 "VERDICT: SUPPORTED" at recall 0.276 — which is an ablation, not the claim. The
-tells were runtime (2m39s vs ~70 min) and VRAM (+8.1 MiB vs gigabytes), and the
-experiment printed a four-line warning at the top of its own log. **Always pass
-`--restorer diffusion` for the real claim.** The stand-in run is preserved as
-`consistency_*_stochastic.*` and is worth reporting as a contrast.
+tells were runtime (2m39s vs ~70 min) and VRAM (+8.1 MiB vs gigabytes). The
+default is now diffusion, and each restorer writes kind-qualified artifacts so
+one cannot overwrite the other. **Still pass `--restorer diffusion`
+explicitly in recorded runs.** The stand-in remains worth reporting as a
+contrast.
 
 ### 4. Smaller items
 
@@ -101,5 +112,5 @@ py -3.14 scripts/preflight.py --config configs/mvtec.yaml
 py -3.14 -m pytest tests/ -q
 ```
 
-434 tests pass, 1 skipped. The §11.4 regression guard is armed — if it fails,
+482 tests pass, 1 skipped. The §11.4 regression guard is armed — if it fails,
 Baseline A moved, and the message names the category and seed.

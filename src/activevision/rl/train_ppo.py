@@ -10,6 +10,7 @@ every ``SubprocVecEnv`` worker re-imports torch from scratch. The route to
 parallel envs is a batching :class:`ViewPredictor`, not more model copies --
 see ``activevision.rl.inference``.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -21,8 +22,9 @@ import torch
 from gymnasium.utils.env_checker import check_env
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
-from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
+from stable_baselines3.common.vec_env import DummyVecEnv
 
+from activevision.calibration import IDENTITY, Calibration
 from activevision.data.splits import SplitManifest, load_manifest
 from activevision.models.classifier import BinaryClassifier, ClassifierRunner
 from activevision.rl.callbacks import ActionAuditCallback
@@ -35,7 +37,11 @@ from activevision.vram import snapshot, vram_report
 
 
 def build_predictor(
-    checkpoint_path: Path, device: str, batched: bool = False, max_batch: int = 32
+    checkpoint_path: Path,
+    device: str,
+    batched: bool = False,
+    max_batch: int = 32,
+    severity: int = 0,
 ):
     """Load the Step 1 classifier and wrap it as a view predictor.
 
@@ -52,9 +58,16 @@ def build_predictor(
             f"{checkpoint.get('weights_source', 'unknown')!r} weights"
         )
     runner = ClassifierRunner(model, device=device)
+    calibration_payload = (checkpoint.get("calibration") or {}).get(str(severity))
+    calibration = Calibration.from_dict(calibration_payload)
+    if calibration is IDENTITY:
+        print(
+            f"  NOTE: checkpoint has no fitted calibration for severity {severity}; "
+            "using the legacy >= 0.5 decision rule"
+        )
     if batched:
-        return BatchedPredictor(runner, max_batch=max_batch)
-    return LocalPredictor(runner)
+        return BatchedPredictor(runner, max_batch=max_batch, calibration=calibration)
+    return LocalPredictor(runner, calibration=calibration)
 
 
 def make_env_factory(
@@ -76,7 +89,9 @@ def make_env_factory(
     return _factory
 
 
-def _bare_env(manifest, predictor, env_config: EnvConfig, seed: int, rank: int) -> InspectionEnv:
+def _bare_env(
+    manifest, predictor, env_config: EnvConfig, seed: int, rank: int
+) -> InspectionEnv:
     """An unwrapped env for the batched vec env, which does its own bookkeeping."""
     env = InspectionEnv(manifest.train, predictor, env_config)
     env.reset(seed=seed + rank)
@@ -100,7 +115,9 @@ def evaluate_policy(model: PPO, env: InspectionEnv, episodes: int) -> dict[str, 
         correct.append(float(bool(info.get("correct", False))))
         costs.append(float(info.get("total_cost", 0.0)))
         steps.append(float(info.get("steps", 0)))
-        pixel_fractions.append(float(info.get("pixel_fraction_inspected", float("nan"))))
+        pixel_fractions.append(
+            float(info.get("pixel_fraction_inspected", float("nan")))
+        )
     return {
         "accuracy": float(np.mean(correct)) if correct else float("nan"),
         "mean_cost": float(np.mean(costs)) if costs else float("nan"),
@@ -117,40 +134,55 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, default=Path("configs/step2_ppo.yaml"))
     parser.add_argument("--category", type=str, default=None)
     parser.add_argument("--timesteps", type=int, default=None)
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="trained split seed to use; defaults to the config's first seed",
+    )
     args = parser.parse_args(argv)
 
     base, env_config, ppo_config = load_rl_config(args.config)
     if args.timesteps is not None:
-        ppo_config = PPOConfig(**{**ppo_config.__dict__, "total_timesteps": args.timesteps})
+        ppo_config = PPOConfig(
+            **{**ppo_config.__dict__, "total_timesteps": args.timesteps}
+        )
 
     category = args.category or (base.categories[0] if base.categories else None)
     if category is None:
         print("no category given and none in config")
         return 1
 
-    manifest_path = base.output_dir / f"manifest_{category}.json"
-    checkpoint_path = base.output_dir / f"baseline_{category}.pt"
+    seed = args.seed if args.seed is not None else base.seeds[0]
+    if seed not in base.seeds:
+        print(f"seed {seed} is not configured; expected one of {base.seeds}")
+        return 1
+    manifest_path = base.manifest_path(category, seed)
+    checkpoint_path = base.checkpoint_path(category, seed)
     for path in (manifest_path, checkpoint_path):
         if not path.is_file():
             print(f"missing {path}; run train_baseline first")
             return 1
 
-    set_seed(base.seed)
+    set_seed(seed)
     manifest = load_manifest(manifest_path)
     predictor = build_predictor(
         checkpoint_path,
         base.device,
         batched=ppo_config.vec_env == "batched",
         max_batch=max(ppo_config.n_envs, 8),
+        severity=env_config.degrade_severity,
     )
 
     # Preflight 1: environment contract, before any PPO code touches it.
     probe = InspectionEnv(manifest.train, predictor, env_config)
     check_env(probe, skip_render_check=True)
-    print(f"check_env: PASS ({probe.action_space.n} actions, obs {probe.observation_space.shape})")
+    print(
+        f"check_env: PASS ({probe.action_space.n} actions, obs {probe.observation_space.shape})"
+    )
 
     factories = [
-        make_env_factory(manifest, predictor, env_config, base.seed, rank)
+        make_env_factory(manifest, predictor, env_config, seed, rank)
         for rank in range(ppo_config.n_envs)
     ]
     if ppo_config.vec_env == "subproc":
@@ -166,7 +198,11 @@ def main(argv: list[str] | None = None) -> int:
     if ppo_config.vec_env == "batched":
         vec_env = BatchedInspectionVecEnv(
             [
-                (lambda rank=rank: _bare_env(manifest, predictor, env_config, base.seed, rank))
+                (
+                    lambda rank=rank: _bare_env(
+                        manifest, predictor, env_config, seed, rank
+                    )
+                )
                 for rank in range(ppo_config.n_envs)
             ],
             predictor,
@@ -190,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
         gae_lambda=ppo_config.gae_lambda,
         clip_range=ppo_config.clip_range,
         ent_coef=ppo_config.ent_coef,
-        seed=base.seed,
+        seed=seed,
         # The policy is a small MLP over embeddings; SB3 warns such policies run
         # POORLY on GPU because per-update kernel launches dominate. The
         # classifier stays on CUDA -- only the policy moves. Splitting them keeps
@@ -206,26 +242,26 @@ def main(argv: list[str] | None = None) -> int:
         model.learn(
             total_timesteps=ppo_config.total_timesteps,
             callback=audit,
-            tb_log_name=f"ppo_{category}",
+            tb_log_name=f"ppo_{category}_s{seed}",
         )
 
-    model_path = base.output_dir / f"ppo_{category}.zip"
+    model_path = base.output_dir / f"ppo_{category}_s{seed}.zip"
     model.save(model_path)
 
     holdout = InspectionEnv(manifest.test, predictor, env_config)
     metrics = evaluate_policy(model, holdout, episodes=len(manifest.test))
     metrics["action_fractions"] = audit.action_fractions
 
-    results_path = base.output_dir / f"ppo_{category}_eval.json"
+    results_path = base.output_dir / f"ppo_{category}_s{seed}_eval.json"
     results_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
     print(f"\npolicy saved to {model_path}")
-    print(f"held-out: accuracy {metrics['accuracy']:.4f}  "
-          f"mean cost {metrics['mean_cost']:.3f}  mean steps {metrics['mean_steps']:.2f}")
+    print(
+        f"held-out: accuracy {metrics['accuracy']:.4f}  "
+        f"mean cost {metrics['mean_cost']:.3f}  mean steps {metrics['mean_steps']:.2f}"
+    )
     print("action mix:")
-    for name, fraction in sorted(
-        audit.action_fractions.items(), key=lambda kv: -kv[1]
-    ):
+    for name, fraction in sorted(audit.action_fractions.items(), key=lambda kv: -kv[1]):
         print(f"  {name:28s} {fraction:6.3f}")
     print(f"tensorboard: py -3.14 -m tensorboard.main --logdir {tensorboard_dir}")
     return 0

@@ -21,6 +21,7 @@ really are.
 A negative result here is publishable and must not be buried: it says the
 signal does not work, which is worth knowing before building a system on it.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -35,11 +36,11 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 
+from activevision.calibration import Calibration  # noqa: E402
 from activevision.config import Config, load_config  # noqa: E402
 from activevision.data.mvtec import MVTecDataset  # noqa: E402
 from activevision.data.splits import load_manifest  # noqa: E402
 from activevision.models.classifier import BinaryClassifier, ClassifierRunner  # noqa: E402
-from activevision.restoration.base import Tier  # noqa: E402
 from activevision.restoration.classical import StochasticClassicalRestorer  # noqa: E402
 from activevision.restoration.consistency import (
     precision_recall_curve,
@@ -62,10 +63,25 @@ def build_restorer(kind: str, device: str):
     if kind == "stochastic":
         return StochasticClassicalRestorer()
     if kind == "diffusion":
-        from activevision.restoration.diffusion import DiffusionConfig, DiffusionRestorer
+        from activevision.restoration.diffusion import (
+            DiffusionConfig,
+            DiffusionRestorer,
+        )
 
         return DiffusionRestorer(DiffusionConfig(device=device, keep_resident=True))
     raise ValueError(f"unknown restorer {kind!r}; expected 'diffusion' or 'stochastic'")
+
+
+def result_paths(output_dir: Path, restorer_kind: str) -> dict[str, Path]:
+    """Return non-colliding artifact paths for the claim and its ablation."""
+    if restorer_kind not in {"diffusion", "stochastic"}:
+        raise ValueError(f"unknown restorer {restorer_kind!r}")
+    output_dir = Path(output_dir)
+    return {
+        "raw": output_dir / f"consistency_raw_{restorer_kind}.csv",
+        "summary": output_dir / f"consistency_summary_{restorer_kind}.json",
+        "plot": output_dir / f"consistency_{restorer_kind}.png",
+    }
 
 
 def run_category(
@@ -88,15 +104,21 @@ def run_category(
     manifest = load_manifest(config.manifest_path(category, split_seed))
 
     checkpoint = torch.load(
-        config.checkpoint_path(category, split_seed), map_location="cpu", weights_only=True
+        config.checkpoint_path(category, split_seed),
+        map_location="cpu",
+        weights_only=True,
     )
     model = BinaryClassifier(checkpoint["backbone"], pretrained=False)
     model.load_state_dict(checkpoint["state_dict"])
-    predictor = LocalPredictor(ClassifierRunner(model, device=config.device))
+    runner = ClassifierRunner(model, device=config.device)
     restorer = build_restorer(restorer_kind, config.device)
 
     rows: list[dict[str, object]] = []
     for severity in config.severities:
+        calibration = Calibration.from_dict(
+            (checkpoint.get("calibration") or {}).get(str(severity))
+        )
+        predictor = LocalPredictor(runner, calibration=calibration)
         dataset = MVTecDataset(
             manifest.test,
             image_size=config.image_size,
@@ -116,10 +138,14 @@ def run_category(
 
             candidates = restorer.restore_multi(degraded, seeds=seeds)
             candidate_probs = [
-                predictor.predict_view(c.image, config.image_size).prob for c in candidates
+                predictor.predict_view(c.image, config.image_size).prob
+                for c in candidates
             ]
             consistency = score_consistency(
-                original.prob, candidate_probs, agreement_threshold=threshold
+                original.prob,
+                candidate_probs,
+                agreement_threshold=threshold,
+                calibration=calibration,
             )
             rows.append(
                 {
@@ -147,6 +173,9 @@ def run_category(
 
 def analyse(results: pd.DataFrame) -> dict[str, object]:
     """Test the section 7.4 claim: does low agreement predict error?"""
+    restorers = results["restorer"].dropna().unique().tolist()
+    if len(restorers) != 1:
+        raise ValueError(f"analyse expects exactly one restorer kind, got {restorers}")
     error = 1 - results["majority_correct"].to_numpy()
     agreement = results["agreement"].to_numpy()
     prob_std = results["prob_std"].to_numpy()
@@ -158,12 +187,15 @@ def analyse(results: pd.DataFrame) -> dict[str, object]:
 
     flagged = results["flagged"].to_numpy().astype(bool)
     summary: dict[str, object] = {
+        "restorer": str(restorers[0]),
         "n": int(len(results)),
         "overall_error_rate": float(error.mean()),
         "corr_agreement_vs_error": _correlation(agreement),
         "corr_prob_std_vs_error": _correlation(prob_std),
         "flagged_fraction": float(flagged.mean()),
-        "error_rate_flagged": float(error[flagged].mean()) if flagged.any() else float("nan"),
+        "error_rate_flagged": float(error[flagged].mean())
+        if flagged.any()
+        else float("nan"),
         "error_rate_unflagged": (
             float(error[~flagged].mean()) if (~flagged).any() else float("nan")
         ),
@@ -197,15 +229,16 @@ def analyse(results: pd.DataFrame) -> dict[str, object]:
         # points, chosen before looking at the numbers.
         flag_precision = summary["flag_precision"]
         usable = [
-            r for r in curve
+            r
+            for r in curve
             if not np.isfinite(flag_precision) or r["precision"] >= flag_precision
         ]
-        summary["best_recall_at_flag_precision"] = (
-            max((r["recall"] for r in usable), default=float("nan"))
+        summary["best_recall_at_flag_precision"] = max(
+            (r["recall"] for r in usable), default=float("nan")
         )
         at_half_recall = [r for r in curve if r["recall"] >= 0.5]
-        summary["best_precision_at_half_recall"] = (
-            max((r["precision"] for r in at_half_recall), default=float("nan"))
+        summary["best_precision_at_half_recall"] = max(
+            (r["precision"] for r in at_half_recall), default=float("nan")
         )
     else:
         summary["best_recall_at_flag_precision"] = float("nan")
@@ -230,16 +263,21 @@ def analyse(results: pd.DataFrame) -> dict[str, object]:
         and summary["flag_recall"] > 0.25
     )
     summary["caveats"] = [
-        c for c in (
+        c
+        for c in (
             f"only {n_flagged} images flagged; lift rests on a tiny sample"
-            if summary["small_sample"] else "",
+            if summary["small_sample"]
+            else "",
             f"recall {summary['flag_recall']:.2f}: most errors are never flagged"
-            if np.isfinite(summary["flag_recall"]) and summary["flag_recall"] <= 0.25 else "",
+            if np.isfinite(summary["flag_recall"]) and summary["flag_recall"] <= 0.25
+            else "",
             "corr(prob_std, error) has the wrong sign; the spread variant of the "
             "signal does not hold here"
             if np.isfinite(summary["corr_prob_std_vs_error"])
-            and summary["corr_prob_std_vs_error"] < 0 else "",
-        ) if c
+            and summary["corr_prob_std_vs_error"] < 0
+            else "",
+        )
+        if c
     ]
 
     bins = results.groupby("agreement").agg(
@@ -265,10 +303,14 @@ def plot(results: pd.DataFrame, summary: dict[str, object], path: Path) -> None:
         color="#b4413c",
     )
     left.set_xticks(range(len(levels)))
-    left.set_xticklabels([f"{a:.2f}\n(n={by_agreement[a]['n']})" for a in levels], fontsize=8)
+    left.set_xticklabels(
+        [f"{a:.2f}\n(n={by_agreement[a]['n']})" for a in levels], fontsize=8
+    )
     left.set_xlabel("restoration agreement")
     left.set_ylabel("error rate")
-    left.set_title("Error rate by agreement\n(claim: should fall to the right)", fontsize=10)
+    left.set_title(
+        "Error rate by agreement\n(claim: should fall to the right)", fontsize=10
+    )
     left.grid(axis="y", alpha=0.3)
 
     right.bar(
@@ -288,13 +330,21 @@ def plot(results: pd.DataFrame, summary: dict[str, object], path: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Consistency vs error (spec section 7.4)")
-    parser.add_argument("--config", type=Path, default=Path("configs/train_full_smallcnn.yaml"))
-    parser.add_argument("--restorer", choices=["diffusion", "stochastic"], default="stochastic")
+    parser = argparse.ArgumentParser(
+        description="Consistency vs error (spec section 7.4)"
+    )
+    parser.add_argument(
+        "--config", type=Path, default=Path("configs/train_full_smallcnn.yaml")
+    )
+    parser.add_argument(
+        "--restorer", choices=["diffusion", "stochastic"], default="diffusion"
+    )
     parser.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     parser.add_argument("--threshold", type=float, default=0.75)
     parser.add_argument(
-        "--max-images", type=int, default=None,
+        "--max-images",
+        type=int,
+        default=None,
         help="subsample this many test images per category (Tier 3 is seconds each)",
     )
     args = parser.parse_args(argv)
@@ -317,8 +367,13 @@ def main(argv: list[str] | None = None) -> int:
         results = pd.concat(
             [
                 run_category(
-                    config, c, args.restorer, tuple(args.seeds), args.threshold,
-                    max_images=args.max_images, split_seed=s,
+                    config,
+                    c,
+                    args.restorer,
+                    tuple(args.seeds),
+                    args.threshold,
+                    max_images=args.max_images,
+                    split_seed=s,
                 )
                 for s in config.seeds
                 for c in categories
@@ -326,25 +381,54 @@ def main(argv: list[str] | None = None) -> int:
             ignore_index=True,
         )
 
-    results.to_csv(config.output_dir / "consistency_raw.csv", index=False)
+    paths = result_paths(config.output_dir, args.restorer)
+    results.to_csv(paths["raw"], index=False)
     summary = analyse(results)
-    (config.output_dir / "consistency_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
+    summary_json = json.dumps(summary, indent=2)
+    paths["summary"].write_text(summary_json, encoding="utf-8")
+    plot(results, summary, paths["plot"])
+    (config.output_dir / f"consistency_calibration_v1_{args.restorer}.json").write_text(
+        json.dumps(
+            {
+                "decision_rule": "checkpoint calibration by severity",
+                "restorer": args.restorer,
+                "seeds": config.seeds,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
     )
-    plot(results, summary, config.output_dir / "consistency.png")
+
+    # Backward-compatible generic names always mean the actual diffusion
+    # claim. The stochastic ablation must never overwrite what report_phase3
+    # reads as the contribution's result.
+    if args.restorer == "diffusion":
+        results.to_csv(config.output_dir / "consistency_raw.csv", index=False)
+        (config.output_dir / "consistency_summary.json").write_text(
+            summary_json, encoding="utf-8"
+        )
+        plot(results, summary, config.output_dir / "consistency.png")
 
     print("\n" + "=" * 70)
     print(f"n                        {summary['n']}")
     print(f"overall error rate       {summary['overall_error_rate']:.4f}")
-    print(f"corr(agreement, error)   {summary['corr_agreement_vs_error']:+.4f}  "
-          f"(claim: negative)")
-    print(f"corr(prob_std, error)    {summary['corr_prob_std_vs_error']:+.4f}  "
-          f"(claim: positive)")
-    print(f"flagged fraction         {summary['flagged_fraction']:.4f} "
-          f"({summary['n_flagged']} of {summary['n']})")
+    print(
+        f"corr(agreement, error)   {summary['corr_agreement_vs_error']:+.4f}  "
+        f"(claim: negative)"
+    )
+    print(
+        f"corr(prob_std, error)    {summary['corr_prob_std_vs_error']:+.4f}  "
+        f"(claim: positive)"
+    )
+    print(
+        f"flagged fraction         {summary['flagged_fraction']:.4f} "
+        f"({summary['n_flagged']} of {summary['n']})"
+    )
     print(f"flag precision           {summary['flag_precision']:.4f}")
-    print(f"flag recall              {summary['flag_recall']:.4f}  "
-          f"({summary['n_errors']} errors total)")
+    print(
+        f"flag recall              {summary['flag_recall']:.4f}  "
+        f"({summary['n_errors']} errors total)"
+    )
     print(f"error rate | flagged     {summary['error_rate_flagged']:.4f}")
     print(f"error rate | unflagged   {summary['error_rate_unflagged']:.4f}")
     print(f"flagging lift            {summary['flagging_lift']:+.4f}")

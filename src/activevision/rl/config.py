@@ -3,9 +3,11 @@
 Kept separate from ``activevision.config`` so the data/model layers never
 import the RL layer.
 """
+
 from __future__ import annotations
 
 import json
+import math
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
@@ -49,6 +51,26 @@ class PPOConfig:
             )
         if self.n_envs < 1:
             raise ValueError(f"n_envs must be at least 1, got {self.n_envs}")
+        for name in ("total_timesteps", "n_steps", "batch_size", "n_epochs"):
+            value = getattr(self, name)
+            if value < 1:
+                raise ValueError(f"{name} must be positive, got {value}")
+        if not math.isfinite(self.learning_rate) or self.learning_rate <= 0.0:
+            raise ValueError(
+                f"learning_rate must be finite and positive, got {self.learning_rate}"
+            )
+        for name in ("gamma", "gae_lambda"):
+            value = getattr(self, name)
+            if not math.isfinite(value) or not 0.0 < value <= 1.0:
+                raise ValueError(f"{name} must lie in (0, 1], got {value}")
+        if not math.isfinite(self.ent_coef) or self.ent_coef < 0.0:
+            raise ValueError(
+                f"ent_coef must be finite and non-negative, got {self.ent_coef}"
+            )
+        if not math.isfinite(self.clip_range) or self.clip_range <= 0.0:
+            raise ValueError(
+                f"clip_range must be finite and positive, got {self.clip_range}"
+            )
         if (self.n_steps * self.n_envs) % self.batch_size != 0:
             raise ValueError(
                 f"n_steps * n_envs ({self.n_steps * self.n_envs}) must be divisible by "
@@ -88,7 +110,8 @@ def load_tier_costs(
         calibrated.add(Tier[name])
 
     uncalibrated = [
-        t.name for t in (Tier.CLASSICAL, Tier.SUPER_RESOLUTION, Tier.GENERATIVE)
+        t.name
+        for t in (Tier.CLASSICAL, Tier.SUPER_RESOLUTION, Tier.GENERATIVE)
         if t not in calibrated
     ]
     if uncalibrated:
@@ -122,7 +145,10 @@ def load_rl_config(path: Path) -> tuple[Config, EnvConfig, PPOConfig]:
         raise ValueError(f"degrade_severity {severity} outside [0, {MAX_SEVERITY}]")
 
     resolution_levels = tuple(
-        int(r) for r in env_data.get("resolution_levels", (base.image_size // 2, base.image_size))
+        int(r)
+        for r in env_data.get(
+            "resolution_levels", (base.image_size // 2, base.image_size)
+        )
     )
     # ViT patch embedding needs the input side divisible by the patch size, and
     # the agent can pick any configured resolution at run time -- so check here

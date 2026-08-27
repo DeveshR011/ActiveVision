@@ -13,6 +13,7 @@ Selection objective is the same one the agent optimises and the cascade is
 tuned against: ``accuracy - cost_weight * mean_cost``. Using accuracy alone
 would pick whichever setting spends the most compute.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -41,12 +42,14 @@ def train_and_score(
     n_envs: int,
     timesteps: int,
     cost_weight: float,
+    seed: int,
+    policy_device: str,
 ) -> dict[str, object]:
     """Train one configuration and score it on the validation split."""
-    set_seed(base.seed)
+    set_seed(seed)
     vec = BatchedInspectionVecEnv(
         [
-            (lambda rank=rank: _env(manifest.train, predictor, env_config, base.seed, rank))
+            (lambda rank=rank: _env(manifest.train, predictor, env_config, seed, rank))
             for rank in range(n_envs)
         ],
         predictor,
@@ -60,8 +63,8 @@ def train_and_score(
         n_epochs=int(params["n_epochs"]),
         gamma=params["gamma"],
         ent_coef=params["ent_coef"],
-        seed=base.seed,
-        device=base.device,
+        seed=seed,
+        device=policy_device,
         verbose=0,
     )
     started = time.perf_counter()
@@ -90,20 +93,32 @@ def _env(samples, predictor, env_config, seed: int, rank: int) -> InspectionEnv:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="PPO hyperparameter search")
-    parser.add_argument("--config", type=Path, default=Path("configs/train_full_smallcnn.yaml"))
     parser.add_argument(
-        "--category", default=None,
+        "--config", type=Path, default=Path("configs/train_full_smallcnn.yaml")
+    )
+    parser.add_argument(
+        "--category",
+        default=None,
         help="category to tune, or 'all' to tune each one separately",
     )
     parser.add_argument("--timesteps", type=int, default=20000)
     parser.add_argument("--n-envs", type=int, default=8)
     parser.add_argument("--cost-weight", type=float, default=0.05)
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="trained split seed to tune on; defaults to the config's first seed",
+    )
     args = parser.parse_args(argv)
 
     base, env_config, ppo_config = load_rl_config(args.config)
-    available = sorted(
-        p.stem.removeprefix("baseline_") for p in base.output_dir.glob("baseline_*.pt")
-    )
+    seed = args.seed if args.seed is not None else base.seeds[0]
+    if seed not in base.seeds:
+        parser.error(f"seed {seed} is not configured; expected one of {base.seeds}")
+    available = base.categories_on_disk()
+    if not available:
+        parser.error(f"no trained checkpoints in {base.output_dir}")
     if args.category == "all":
         categories = available
     elif args.category:
@@ -112,21 +127,29 @@ def main(argv: list[str] | None = None) -> int:
         categories = [base.categories[0] if base.categories else available[0]]
 
     for category in categories:
-        tune_one(base, env_config, ppo_config, category, args)
+        tune_one(base, env_config, ppo_config, category, seed, args)
+    if args.category == "all":
+        (base.output_dir / f"ppo_tuning_complete_s{seed}.json").write_text(
+            json.dumps({"seed": seed, "categories": categories}, indent=2),
+            encoding="utf-8",
+        )
     return 0
 
 
-def tune_one(base, env_config, ppo_config, category: str, args) -> None:
+def tune_one(base, env_config, ppo_config, category: str, seed: int, args) -> None:
     """Search hyperparameters for one category and write its own best file.
 
     Categories differ in defect scale and how much degradation hurts them, so a
     setting fitted on one is not automatically right for another. Writing per
     category makes that explicit rather than quietly reusing one result.
     """
-    manifest = load_manifest(base.output_dir / f"manifest_{category}.json")
+    manifest = load_manifest(base.manifest_path(category, seed))
     predictor = build_predictor(
-        base.output_dir / f"baseline_{category}.pt", base.device,
-        batched=True, max_batch=max(args.n_envs, 8),
+        base.checkpoint_path(category, seed),
+        base.device,
+        batched=True,
+        max_batch=max(args.n_envs, 8),
+        severity=env_config.degrade_severity,
     )
 
     # Deliberately small. These are the settings that move the result here; a
@@ -148,8 +171,16 @@ def tune_one(base, env_config, ppo_config, category: str, args) -> None:
     for values in combinations:
         params = {**dict(zip(grid.keys(), values)), **fixed}
         row = train_and_score(
-            base, env_config, manifest, predictor, params,
-            args.n_envs, args.timesteps, args.cost_weight,
+            base,
+            env_config,
+            manifest,
+            predictor,
+            params,
+            args.n_envs,
+            args.timesteps,
+            args.cost_weight,
+            seed,
+            ppo_config.policy_device,
         )
         rows.append(row)
         print(
@@ -168,6 +199,7 @@ def tune_one(base, env_config, ppo_config, category: str, args) -> None:
         json.dumps(
             {
                 "category": category,
+                "seed": seed,
                 "selected_on": "validation split",
                 "cost_weight": args.cost_weight,
                 "learning_rate": float(best["learning_rate"]),
@@ -183,16 +215,16 @@ def tune_one(base, env_config, ppo_config, category: str, args) -> None:
         encoding="utf-8",
     )
 
-    print(f"\nbest on validation: lr={best['learning_rate']}, "
-          f"ent_coef={best['ent_coef']}, n_steps={int(best['n_steps'])}")
+    print(
+        f"\nbest on validation: lr={best['learning_rate']}, "
+        f"ent_coef={best['ent_coef']}, n_steps={int(best['n_steps'])}"
+    )
     print(f"  val accuracy {best['val_accuracy']:.4f} @ cost {best['val_cost']:.3f}")
-    default = table[
-        (table["learning_rate"] == 3e-4) & (table["ent_coef"] == 0.01)
-    ]
+    default = table[(table["learning_rate"] == 3e-4) & (table["ent_coef"] == 0.01)]
     if not default.empty:
         gain = float(best["score"]) - float(default.iloc[0]["score"])
         print(f"  improvement over the library defaults: {gain:+.4f} score")
-    print(f"\nwritten to {base.output_dir / 'ppo_best_params.json'}")
+    print(f"\nwritten to {base.output_dir / f'ppo_best_params_{category}.json'}")
     return 0
 
 

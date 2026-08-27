@@ -14,6 +14,7 @@ The environment is a stateful wrapper over :class:`ViewPredictor` -- it never
 reimplements inference, so the observation the agent sees is exactly the
 ``(prob, confidence, embedding)`` triple Step 1 measured.
 """
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -30,9 +31,14 @@ from activevision.data.mvtec import load_image
 from activevision.data.splits import Sample
 from activevision.restoration.base import Restorer, Tier
 from activevision.restoration.consistency import score_consistency
-from activevision.rl.actions import ActionKind, ActionSpace, compose_crop
+from activevision.rl.actions import ActionKind, ActionSpace, DecodedAction, compose_crop
 from activevision.rl.inference import ViewPrediction, ViewPredictor
-from activevision.rl.reward import RewardConfig, action_cost, step_reward, terminal_reward
+from activevision.rl.reward import (
+    RewardConfig,
+    action_cost,
+    step_reward,
+    terminal_reward,
+)
 
 # Scalar observation features appended after the embedding.
 N_SCALAR_FEATURES = 10
@@ -44,6 +50,7 @@ class ViewRequest:
 
     view: np.ndarray
     resolution: int
+
 
 # Restoration cost in base-forward-pass units. These are placeholders in the
 # same sense the spec's VRAM table is: calibrate them from measured latency on
@@ -70,7 +77,9 @@ class EnvConfig:
     degrade_severity: int = 0
     reward: RewardConfig = RewardConfig()
     restorers: dict[Tier, Restorer] = field(default_factory=dict)
-    tier_costs: dict[Tier, float] = field(default_factory=lambda: dict(DEFAULT_TIER_COSTS))
+    tier_costs: dict[Tier, float] = field(
+        default_factory=lambda: dict(DEFAULT_TIER_COSTS)
+    )
     consistency_seeds: tuple[int, ...] = (0, 1, 2)
     consistency_threshold: float = 0.75
     initial_resolution: int | None = None
@@ -83,11 +92,34 @@ class EnvConfig:
                 f"base_resolution {self.base_resolution} must appear in "
                 f"resolution_levels {self.resolution_levels}"
             )
+        if not self.resolution_levels or any(r < 1 for r in self.resolution_levels):
+            raise ValueError(
+                f"resolution_levels must contain positive values, got {self.resolution_levels}"
+            )
+        if tuple(sorted(set(self.resolution_levels))) != self.resolution_levels:
+            raise ValueError(
+                "resolution_levels must be unique and ascending, got "
+                f"{self.resolution_levels}"
+            )
+        if self.min_crop_size < 1:
+            raise ValueError(
+                f"min_crop_size must be positive, got {self.min_crop_size}"
+            )
         for tier in self.restorers:
             if tier not in self.tier_costs:
                 raise ValueError(f"no cost configured for restoration tier {tier.name}")
         if not self.consistency_seeds:
             raise ValueError("consistency_seeds must not be empty")
+        if not 0.0 <= self.consistency_threshold <= 1.0:
+            raise ValueError(
+                "consistency_threshold must lie in [0, 1], got "
+                f"{self.consistency_threshold}"
+            )
+        for tier, cost in self.tier_costs.items():
+            if not np.isfinite(cost) or cost < 0.0:
+                raise ValueError(
+                    f"tier cost for {tier.name} must be finite and non-negative, got {cost}"
+                )
         if (
             self.initial_resolution is not None
             and self.initial_resolution not in self.resolution_levels
@@ -165,10 +197,24 @@ class InspectionEnv(gym.Env):
         )
 
         self.action_space = spaces.Discrete(self.actions.n_actions)
+        # Embeddings are unconstrained model activations, but they are emitted
+        # as float32 and must be finite. Using the dtype's exact finite limits
+        # states that contract without Gym's misleading +/-infinity warning.
+        # Every appended state feature is normalised into [0, 1].
+        float32 = np.finfo(np.float32)
         self.observation_space = spaces.Box(
-            low=-np.inf,
-            high=np.inf,
-            shape=(self.predictor.embedding_dim + N_SCALAR_FEATURES,),
+            low=np.concatenate(
+                [
+                    np.full(self.predictor.embedding_dim, float32.min, np.float32),
+                    np.zeros(N_SCALAR_FEATURES, np.float32),
+                ]
+            ),
+            high=np.concatenate(
+                [
+                    np.full(self.predictor.embedding_dim, float32.max, np.float32),
+                    np.ones(N_SCALAR_FEATURES, np.float32),
+                ]
+            ),
             dtype=np.float32,
         )
 
@@ -183,12 +229,15 @@ class InspectionEnv(gym.Env):
         worst_restoration = max(
             (
                 self.config.tier_costs[tier]
-                + pass_cost * (len(self.config.consistency_seeds) if tier is Tier.GENERATIVE else 1)
+                + pass_cost
+                * (len(self.config.consistency_seeds) if tier is Tier.GENERATIVE else 1)
                 for tier in self.config.restoration_tiers
             ),
             default=0.0,
         )
-        self._max_cost = pass_cost + self.config.max_steps * max(pass_cost, worst_restoration)
+        self._max_cost = pass_cost + self.config.max_steps * max(
+            pass_cost, worst_restoration
+        )
 
         self._image: np.ndarray = np.zeros((1, 1, 3), dtype=np.uint8)
         self._label: int = 0
@@ -197,14 +246,14 @@ class InspectionEnv(gym.Env):
         self._resolution_index: int = 0
         self._steps: int = 0
         self._total_cost: float = 0.0
-        self._last = None
+        self._last: ViewPrediction | None = None
         self._tier: Tier = Tier.NONE
         self._agreement: float = 1.0
         self._flagged: bool = False
         self._tier_counts: dict[str, int] = {}
         self._pixels_processed: int = 0
         self._viewed: np.ndarray | None = None
-        self._pending = None
+        self._pending: DecodedAction | None = None
         self._pending_cost: float | None = None
 
     # -- internals ------------------------------------------------------------
@@ -263,7 +312,9 @@ class InspectionEnv(gym.Env):
         self._mark_viewed()
         return cost
 
-    def _info(self, terminated: bool = False, truncated: bool = False) -> dict[str, object]:
+    def _info(
+        self, terminated: bool = False, truncated: bool = False
+    ) -> dict[str, object]:
         assert self._last is not None
         return {
             "index": self._index,
@@ -306,13 +357,15 @@ class InspectionEnv(gym.Env):
             seeds = self.config.consistency_seeds
             candidates = restorer.restore_multi(view_pixels, seeds=seeds)
             predictions = [
-                self.predictor.predict_view(c.image, self._resolution) for c in candidates
+                self.predictor.predict_view(c.image, self._resolution)
+                for c in candidates
             ]
             assert self._last is not None
             consistency = score_consistency(
                 self._last.prob,
                 [p.prob for p in predictions],
                 agreement_threshold=self.config.consistency_threshold,
+                calibration=self._last.calibration,
             )
             self._agreement = consistency.agreement
             self._flagged = consistency.flagged
@@ -367,7 +420,10 @@ class InspectionEnv(gym.Env):
         """Load an image and reset all per-episode state, without classifying."""
         super().reset(seed=seed)
         if options and "index" in options:
-            index = int(options["index"])
+            raw_index = options["index"]
+            if not isinstance(raw_index, (int, np.integer)):
+                raise TypeError(f"reset index must be an integer, got {raw_index!r}")
+            index = int(raw_index)
             if not 0 <= index < len(self.samples):
                 raise IndexError(
                     f"reset index {index} out of range [0, {len(self.samples)})"
@@ -410,7 +466,6 @@ class InspectionEnv(gym.Env):
         self._pending = None
         self._pending_cost = None
 
-
     def reset_begin(
         self, *, seed: int | None = None, options: dict[str, object] | None = None
     ) -> ViewRequest:
@@ -425,7 +480,9 @@ class InspectionEnv(gym.Env):
         self._prepare_episode(seed=seed, options=options)
         return self._reset_request()
 
-    def reset_finish(self, prediction: ViewPrediction) -> tuple[np.ndarray, dict[str, object]]:
+    def reset_finish(
+        self, prediction: ViewPrediction
+    ) -> tuple[np.ndarray, dict[str, object]]:
         """Complete the reset begun by :meth:`reset_begin`."""
         self._last = prediction
         self._charge_view()
@@ -520,7 +577,13 @@ class InspectionEnv(gym.Env):
             correct = self._last.label == self._label
             reward += terminal_reward(correct, reward_config, timed_out=True)
 
-        return self._observe(), reward, False, truncated, self._info(truncated=truncated)
+        return (
+            self._observe(),
+            reward,
+            False,
+            truncated,
+            self._info(truncated=truncated),
+        )
 
     def step(
         self, action: int

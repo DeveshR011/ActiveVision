@@ -9,12 +9,12 @@ and seed. It skips (rather than fails) when those artefacts are absent, so a
 fresh clone with no trained model does not report a false failure; run
 ``train_baseline`` to arm it.
 """
+
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
@@ -159,7 +159,9 @@ def test_baseline_a_accuracy_is_reproducible(reference) -> None:
         calibration = Calibration.from_dict(
             (checkpoint.get("calibration") or {}).get("0")
         )
-        labels, prediction, _ = ClassifierRunner(model, device="cpu").predict_loader(loader)
+        labels, prediction, _ = ClassifierRunner(model, device="cpu").predict_loader(
+            loader
+        )
         observed = accuracy(labels, calibration.predict(prediction.prob))
 
         tolerance = FLIP_BUDGET / max(1, len(manifest.test))

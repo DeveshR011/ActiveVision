@@ -4,6 +4,7 @@ Exit logic is asserted against hand-computed cases, because a cascade that
 silently never exits early (or always does) still produces plausible-looking
 accuracy numbers and would quietly become the strawman the spec warns against.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -15,6 +16,7 @@ from activevision.baselines.cascade import (
     stage_costs,
     tune_thresholds,
 )
+from activevision.calibration import Calibration
 
 COSTS = (0.25, 0.5, 1.0)
 
@@ -118,7 +120,9 @@ def test_one_dimensional_input_raises() -> None:
 # --- tuning -------------------------------------------------------------------
 
 
-def _separable_stages(rng: np.random.Generator, n: int = 200) -> tuple[np.ndarray, np.ndarray]:
+def _separable_stages(
+    rng: np.random.Generator, n: int = 200
+) -> tuple[np.ndarray, np.ndarray]:
     """Cheap stage is noisy, expensive stage is accurate — the cascade premise."""
     labels = rng.integers(0, 2, n)
     noisy = np.clip(labels * 0.55 + 0.2 + rng.normal(0, 0.22, n), 0.01, 0.99)
@@ -141,8 +145,12 @@ def test_free_compute_pushes_thresholds_towards_never_exiting_early() -> None:
 
 def test_expensive_compute_makes_the_cascade_exit_earlier() -> None:
     probs, labels = _separable_stages(np.random.default_rng(5))
-    free = run_cascade(probs, tune_thresholds(probs, labels, (0.25, 1.0), 0.0), (0.25, 1.0))
-    dear = run_cascade(probs, tune_thresholds(probs, labels, (0.25, 1.0), 2.0), (0.25, 1.0))
+    free = run_cascade(
+        probs, tune_thresholds(probs, labels, (0.25, 1.0), 0.0), (0.25, 1.0)
+    )
+    dear = run_cascade(
+        probs, tune_thresholds(probs, labels, (0.25, 1.0), 2.0), (0.25, 1.0)
+    )
     assert dear.mean_cost <= free.mean_cost
 
 
@@ -168,13 +176,24 @@ def test_single_stage_cascade_needs_no_thresholds() -> None:
     assert (result.stage_used == 0).all()
 
 
+def test_report_uses_the_same_calibration_as_the_cascade() -> None:
+    """Stored predictions and reported metrics must share one decision rule."""
+    calibration = Calibration(threshold=0.7)
+    result = run_cascade(np.array([[0.6], [0.8]]), (), (1.0,), calibration=calibration)
+    labels = np.array([0, 1])
+    assert result.predictions.tolist() == labels.tolist()
+    assert result.report(labels).accuracy == 1.0
+
+
 # --- pareto frontier ----------------------------------------------------------
 
 
 def test_pareto_frontier_is_monotone_in_cost() -> None:
     """Charging more for compute must never increase the compute used."""
     probs, labels = _separable_stages(np.random.default_rng(7))
-    rows = pareto_frontier(probs, labels, (0.25, 1.0), cost_weights=(0.0, 0.05, 0.2, 1.0))
+    rows = pareto_frontier(
+        probs, labels, (0.25, 1.0), cost_weights=(0.0, 0.05, 0.2, 1.0)
+    )
     costs = [row["mean_cost"] for row in rows]
     assert all(b <= a + 1e-9 for a, b in zip(costs, costs[1:])), costs
 
@@ -182,5 +201,13 @@ def test_pareto_frontier_is_monotone_in_cost() -> None:
 def test_pareto_frontier_reports_every_headline_metric() -> None:
     probs, labels = _separable_stages(np.random.default_rng(8))
     row = pareto_frontier(probs, labels, (0.25, 1.0), cost_weights=(0.05,))[0]
-    assert {"cost_weight", "thresholds", "accuracy", "macro_f1", "auroc", "ece",
-            "mean_cost", "exit_rates"} <= set(row)
+    assert {
+        "cost_weight",
+        "thresholds",
+        "accuracy",
+        "macro_f1",
+        "auroc",
+        "ece",
+        "mean_cost",
+        "exit_rates",
+    } <= set(row)

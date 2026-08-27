@@ -7,11 +7,16 @@ crashes when it is, so its binning convention is stated explicitly: ``n_bins``
 equal-width bins over ``[0, 1]``, membership by ``(lo, hi]`` with the first bin
 also closed on the left, and empty bins contributing zero weight.
 """
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from activevision.calibration import Calibration
 
 
 def _check_pair(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -22,6 +27,29 @@ def _check_pair(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     if a.size == 0:
         raise ValueError("empty input")
     return a, b
+
+
+def _check_finite(name: str, values: np.ndarray) -> None:
+    """Reject non-finite numeric inputs before they become plausible metrics."""
+    try:
+        finite = np.isfinite(values)
+    except TypeError as error:
+        raise ValueError(f"{name} must be numeric") from error
+    if not np.all(finite):
+        raise ValueError(f"{name} contains NaN or infinity")
+
+
+def _check_binary(name: str, values: np.ndarray) -> None:
+    _check_finite(name, values)
+    if not np.all(np.isin(values, (0, 1))):
+        unique = np.unique(values)
+        raise ValueError(f"{name} must contain only 0 and 1, got {unique.tolist()}")
+
+
+def _check_unit_interval(name: str, values: np.ndarray) -> None:
+    _check_finite(name, values)
+    if np.any((values < 0.0) | (values > 1.0)):
+        raise ValueError(f"{name} must lie in [0, 1]")
 
 
 def accuracy(y_true: np.ndarray, y_pred: np.ndarray) -> float:
@@ -54,6 +82,8 @@ def auroc(y_true: np.ndarray, y_score: np.ndarray) -> float:
     than zero -- callers must not silently average it away.
     """
     y_true, y_score = _check_pair(y_true, y_score)
+    _check_binary("y_true", y_true)
+    _check_finite("y_score", y_score)
     n_positive = int((y_true == 1).sum())
     n_negative = int((y_true == 0).sum())
     if n_positive == 0 or n_negative == 0:
@@ -73,7 +103,9 @@ def auroc(y_true: np.ndarray, y_score: np.ndarray) -> float:
             start = end
 
     rank_sum = ranks[y_true == 1].sum()
-    return float((rank_sum - n_positive * (n_positive + 1) / 2) / (n_positive * n_negative))
+    return float(
+        (rank_sum - n_positive * (n_positive + 1) / 2) / (n_positive * n_negative)
+    )
 
 
 def expected_calibration_error(
@@ -85,6 +117,9 @@ def expected_calibration_error(
     """Weighted mean gap between per-bin accuracy and per-bin mean confidence."""
     y_true, y_pred = _check_pair(y_true, y_pred)
     _, y_conf = _check_pair(y_true, y_conf)
+    _check_binary("y_true", y_true)
+    _check_binary("y_pred", y_pred)
+    _check_unit_interval("y_conf", y_conf)
     if n_bins < 1:
         raise ValueError(f"n_bins must be >= 1, got {n_bins}")
 
@@ -124,7 +159,7 @@ def evaluate(
     y_true: np.ndarray,
     y_prob: np.ndarray,
     n_bins: int = 15,
-    calibration: "Calibration | None" = None,
+    calibration: Calibration | None = None,
 ) -> ClassificationReport:
     """Score binary predictions given P(label = 1).
 
@@ -144,6 +179,8 @@ def evaluate(
     from activevision.calibration import IDENTITY
 
     y_true, y_prob = _check_pair(y_true, y_prob)
+    _check_binary("y_true", y_true)
+    _check_unit_interval("y_prob", y_prob)
     rule = calibration or IDENTITY
     calibrated = rule.apply(y_prob)
     y_pred = rule.predict(y_prob)

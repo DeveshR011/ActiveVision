@@ -21,6 +21,7 @@ Three selection rules are reported:
     for negatives no comparable rule exists, so a centre crop is used. The
     asymmetry is real and is reported alongside the number.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -41,7 +42,6 @@ from activevision.config import Config, load_config  # noqa: E402
 from activevision.crops import CropBox  # noqa: E402
 from activevision.data.mvtec import (  # noqa: E402
     MVTecDataset,
-    list_categories,
     load_image,
     load_mask,
 )
@@ -75,8 +75,12 @@ def _loader(
     )
 
 
-def centroid_box(sample: Sample, image_shape: tuple[int, int], size: tuple[int, int],
-                 rng: np.random.Generator) -> CropBox:
+def centroid_box(
+    sample: Sample,
+    image_shape: tuple[int, int],
+    size: tuple[int, int],
+    rng: np.random.Generator,
+) -> CropBox:
     """Crop centred on the ground-truth defect centroid, or the image centre.
 
     Positives use the mask centroid -- this leaks label information and is why
@@ -156,7 +160,9 @@ def run_category(config: Config, category: str, seed: int) -> pd.DataFrame:
     for severity in config.severities:
         calibration = Calibration.from_dict(calibrations.get(str(severity)))
         # --- Baseline A: one full-image pass -------------------------------
-        _, full, full_seconds = runner.predict_loader(_loader(samples, config, severity, None))
+        _, full, full_seconds = runner.predict_loader(
+            _loader(samples, config, severity, None)
+        )
         full_pred = calibration.predict(full.prob)
         baseline_accuracy = accuracy(labels, full_pred)
 
@@ -198,7 +204,9 @@ def run_category(config: Config, category: str, seed: int) -> pd.DataFrame:
         oracle_pred = np.where(correct.any(axis=1), labels, fallback)
 
         # best_confidence: implementable, no oracle information.
-        confident_pred = predictions[np.arange(len(samples)), confidences.argmax(axis=1)]
+        confident_pred = predictions[
+            np.arange(len(samples)), confidences.argmax(axis=1)
+        ]
 
         # mask_centroid: unachievable upper bound, leaks masks for positives.
         rng = new_rng(config.seed)
@@ -287,13 +295,17 @@ def plot_headroom(results: pd.DataFrame, path: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Oracle-crop kill check")
-    parser.add_argument("--config", type=Path, default=Path("configs/step1_oracle.yaml"))
+    parser.add_argument(
+        "--config", type=Path, default=Path("configs/step1_oracle.yaml")
+    )
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
     categories = config.categories or config.categories_on_disk()
     missing = [
-        (c, s) for c in categories for s in config.seeds
+        (c, s)
+        for c in categories
+        for s in config.seeds
         if not config.checkpoint_path(c, s).is_file()
     ]
     if missing:
@@ -312,7 +324,9 @@ def main(argv: list[str] | None = None) -> int:
     print("\n" + "=" * 72)
     print(results.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
     print("=" * 72)
-    print(f"decision rule: kill if headroom < {threshold:.1f} pp on every category and severity")
+    print(
+        f"decision rule: kill if headroom < {threshold:.1f} pp on every category and severity"
+    )
     print(f"best headroom observed: {best:+.2f} pp")
     if len(config.seeds) > 1:
         spread = aggregate_seeds(
@@ -324,7 +338,9 @@ def main(argv: list[str] | None = None) -> int:
         print("VERDICT: NO-GO -- crop/zoom has no headroom on this data.")
     else:
         winners = results[results["headroom_pp"] >= threshold]
-        print(f"VERDICT: GO -- {len(winners)} of {len(results)} cells clear the threshold.")
+        print(
+            f"VERDICT: GO -- {len(winners)} of {len(results)} cells clear the threshold."
+        )
         print(winners[["category", "severity", "headroom_pp"]].to_string(index=False))
     return 0
 

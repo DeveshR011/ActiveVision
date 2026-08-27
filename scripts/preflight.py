@@ -8,6 +8,7 @@ Checks that do not yet apply at Step 1 are reported as SKIPPED **with a
 reason**, never silently omitted, so this script grows into Step 2 without
 losing coverage.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -25,7 +26,11 @@ from activevision.config import Config, load_config
 from activevision.data.mvtec import MVTecDataset, list_categories
 from activevision.data.splits import build_splits
 from activevision.metrics import evaluate
-from activevision.models.classifier import BinaryClassifier, ClassifierRunner, train_classifier
+from activevision.models.classifier import (
+    BinaryClassifier,
+    ClassifierRunner,
+    train_classifier,
+)
 from activevision.seeding import set_seed
 from activevision.vram import empty_cache, snapshot
 
@@ -39,7 +44,9 @@ class Result:
     detail: str
 
 
-def _loader(samples: list, config: Config, severity: int = 0, shuffle: bool = False) -> DataLoader:
+def _loader(
+    samples: list, config: Config, severity: int = 0, shuffle: bool = False
+) -> DataLoader:
     return DataLoader(
         MVTecDataset(
             samples,
@@ -57,18 +64,20 @@ def _loader(samples: list, config: Config, severity: int = 0, shuffle: bool = Fa
 def check_environment(config: Config) -> Result:
     """1. Interpreter, torch, and CUDA are what the project expects."""
     if sys.version_info < (3, 14):
-        return Result("environment", FAIL, f"python {sys.version_info[:2]}, need >= 3.14")
+        return Result(
+            "environment", FAIL, f"python {sys.version_info[:2]}, need >= 3.14"
+        )
     if not torch.cuda.is_available():
         return Result(
-            "environment", FAIL,
-            f"torch {torch.__version__} reports no CUDA device"
+            "environment", FAIL, f"torch {torch.__version__} reports no CUDA device"
         )
     state = snapshot()
     return Result(
-        "environment", PASS,
+        "environment",
+        PASS,
         f"python {sys.version_info.major}.{sys.version_info.minor}, "
         f"torch {torch.__version__}, {torch.cuda.get_device_name(0)}, "
-        f"{state.total_mb:.0f} MiB"
+        f"{state.total_mb:.0f} MiB",
     )
 
 
@@ -88,7 +97,11 @@ def check_splits(config: Config) -> Result:
     manifest = build_splits(
         config.dataset_root, category, seed=config.seed, ratios=config.split_ratios
     )
-    for name, part in (("train", manifest.train), ("val", manifest.val), ("test", manifest.test)):
+    for name, part in (
+        ("train", manifest.train),
+        ("val", manifest.val),
+        ("test", manifest.test),
+    ):
         if {s.label for s in part} != {0, 1}:
             return Result("splits", FAIL, f"{name} split is single-class")
     paths = [{s.path for s in p} for p in (manifest.train, manifest.val, manifest.test)]
@@ -114,9 +127,10 @@ def check_smoke_run(config: Config) -> Result:
         verbose=False,
     )
     return Result(
-        "smoke_run", PASS,
+        "smoke_run",
+        PASS,
         f"1 epoch on {category}, loss {history['train_loss'][0]:.4f}, "
-        f"val_acc {history['val_accuracy'][0]:.4f}"
+        f"val_acc {history['val_accuracy'][0]:.4f}",
     )
 
 
@@ -129,11 +143,16 @@ def check_finite_values(config: Config) -> Result:
     )
     model = BinaryClassifier(config.backbone, pretrained=False)
     history = train_classifier(
-        model, _loader(manifest.train, config, shuffle=True),
-        epochs=1, device=config.device, verbose=False,
+        model,
+        _loader(manifest.train, config, shuffle=True),
+        epochs=1,
+        device=config.device,
+        verbose=False,
     )
     if not all(np.isfinite(history["train_loss"])):
-        return Result("finite_values", FAIL, f"non-finite loss: {history['train_loss']}")
+        return Result(
+            "finite_values", FAIL, f"non-finite loss: {history['train_loss']}"
+        )
     runner = ClassifierRunner(model, device=config.device)
     labels, prediction, _ = runner.predict_loader(_loader(manifest.test, config))
     for name, array in (
@@ -147,8 +166,9 @@ def check_finite_values(config: Config) -> Result:
         return Result("finite_values", FAIL, "probabilities outside [0, 1]")
     report = evaluate(labels, prediction.prob)
     return Result(
-        "finite_values", PASS,
-        f"all finite; acc {report.accuracy:.4f}, ece {report.ece:.4f}"
+        "finite_values",
+        PASS,
+        f"all finite; acc {report.accuracy:.4f}, ece {report.ece:.4f}",
     )
 
 
@@ -163,13 +183,20 @@ def check_determinism(config: Config) -> Result:
         set_seed(config.seed)
         model = BinaryClassifier(config.backbone, pretrained=False)
         history = train_classifier(
-            model, _loader(manifest.train, config, shuffle=True),
-            epochs=1, device=config.device, verbose=False,
+            model,
+            _loader(manifest.train, config, shuffle=True),
+            epochs=1,
+            device=config.device,
+            verbose=False,
         )
         losses.append(history["train_loss"][0])
     if abs(losses[0] - losses[1]) > 1e-4:
-        return Result("determinism", FAIL, f"losses diverged: {losses[0]:.6f} vs {losses[1]:.6f}")
-    return Result("determinism", PASS, f"identical seeds gave loss {losses[0]:.6f} twice")
+        return Result(
+            "determinism", FAIL, f"losses diverged: {losses[0]:.6f} vs {losses[1]:.6f}"
+        )
+    return Result(
+        "determinism", PASS, f"identical seeds gave loss {losses[0]:.6f} twice"
+    )
 
 
 def check_vram_headroom(config: Config) -> Result:
@@ -178,20 +205,24 @@ def check_vram_headroom(config: Config) -> Result:
     baseline = snapshot().allocated_mb
     model = BinaryClassifier(config.backbone, pretrained=False)
     runner = ClassifierRunner(model, device=config.device)
-    runner.predict(torch.randn(config.batch_size, 3, config.image_size, config.image_size))
+    runner.predict(
+        torch.randn(config.batch_size, 3, config.image_size, config.image_size)
+    )
     peak = snapshot().allocated_mb
     del runner, model
     empty_cache()
     after = snapshot().allocated_mb
     if after > baseline + 1.0:
         return Result(
-            "vram_headroom", FAIL,
-            f"leak: baseline {baseline:.1f} -> {after:.1f} MiB after release"
+            "vram_headroom",
+            FAIL,
+            f"leak: baseline {baseline:.1f} -> {after:.1f} MiB after release",
         )
     return Result(
-        "vram_headroom", PASS,
+        "vram_headroom",
+        PASS,
         f"peak {peak:.1f} MiB at batch {config.batch_size}, returned to {after:.1f} MiB; "
-        f"{snapshot().total_mb - peak:.0f} MiB headroom"
+        f"{snapshot().total_mb - peak:.0f} MiB headroom",
     )
 
 
@@ -222,8 +253,9 @@ def check_env_contract(config: Config) -> Result:
     env = InspectionEnv(manifest.train, ConstantPredictor(0.9, 16), env_config)
     check_env(env, skip_render_check=True)
     return Result(
-        "gym_check_env", PASS,
-        f"{env.action_space.n} actions, obs {env.observation_space.shape}"
+        "gym_check_env",
+        PASS,
+        f"{env.action_space.n} actions, obs {env.observation_space.shape}",
     )
 
 
@@ -237,8 +269,7 @@ def check_parallel_env_vram(config: Config) -> Result:
     """
     from stable_baselines3.common.vec_env import DummyVecEnv
 
-    from activevision.rl.env import EnvConfig, InspectionEnv
-    from activevision.rl.inference import ConstantPredictor
+    from activevision.rl.env import EnvConfig
 
     category = (config.categories or list_categories(config.dataset_root))[0]
     manifest = build_splits(
@@ -254,10 +285,12 @@ def check_parallel_env_vram(config: Config) -> Result:
     empty_cache()
     before = snapshot().allocated_mb
     n_envs = 4
-    vec = DummyVecEnv([
-        (lambda rank=rank: _seeded_env(manifest, env_config, config.seed, rank))
-        for rank in range(n_envs)
-    ])
+    vec = DummyVecEnv(
+        [
+            (lambda rank=rank: _seeded_env(manifest, env_config, config.seed, rank))
+            for rank in range(n_envs)
+        ]
+    )
     vec.reset()
     for _ in range(20):
         vec.step(np.array([0] * n_envs))
@@ -265,9 +298,10 @@ def check_parallel_env_vram(config: Config) -> Result:
     vec.close()
     empty_cache()
     return Result(
-        "parallel_env_vram", PASS,
+        "parallel_env_vram",
+        PASS,
         f"{n_envs} DummyVecEnv envs used {peak - before:.1f} MiB; "
-        f"{snapshot().total_mb - peak:.0f} MiB headroom. SubprocVecEnv is refused by design."
+        f"{snapshot().total_mb - peak:.0f} MiB headroom. SubprocVecEnv is refused by design.",
     )
 
 
@@ -295,8 +329,12 @@ CHECKS: list[Callable[[Config], Result]] = [
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Preflight checklist (spec section 11.3)")
-    parser.add_argument("--config", type=Path, default=Path("configs/step1_oracle.yaml"))
+    parser = argparse.ArgumentParser(
+        description="Preflight checklist (spec section 11.3)"
+    )
+    parser.add_argument(
+        "--config", type=Path, default=Path("configs/step1_oracle.yaml")
+    )
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
@@ -307,7 +345,11 @@ def main(argv: list[str] | None = None) -> int:
         try:
             result = check(config)
         except Exception as error:  # noqa: BLE001 - a failing check must not abort the run
-            result = Result(check.__name__.removeprefix("check_"), FAIL, f"{type(error).__name__}: {error}")
+            result = Result(
+                check.__name__.removeprefix("check_"),
+                FAIL,
+                f"{type(error).__name__}: {error}",
+            )
             traceback.print_exc()
         results.append(result)
         print(f"[{result.status}] {result.name:20s} {result.detail}")

@@ -17,9 +17,11 @@ Accounting convention, stated once so it cannot be double-counted:
 Episode return therefore equals ``outcome - cost_weight * total_cost``
 (``+ timeout_penalty`` when truncated), with no term counted twice.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 
 
 @dataclass(frozen=True)
@@ -43,13 +45,19 @@ class RewardConfig:
     timeout_penalty: float = -0.25
 
     def __post_init__(self) -> None:
+        for name in ("correct", "incorrect", "cost_weight", "timeout_penalty"):
+            value = getattr(self, name)
+            if not math.isfinite(value):
+                raise ValueError(f"{name} must be finite, got {value}")
         if self.incorrect >= self.correct:
             raise ValueError(
                 f"incorrect ({self.incorrect}) must be less than correct "
                 f"({self.correct}), or the agent has no reason to be right"
             )
         if self.cost_weight < 0:
-            raise ValueError(f"cost_weight must be non-negative, got {self.cost_weight}")
+            raise ValueError(
+                f"cost_weight must be non-negative, got {self.cost_weight}"
+            )
         if self.timeout_penalty > 0:
             raise ValueError(
                 f"timeout_penalty must be non-positive, got {self.timeout_penalty}"
@@ -72,12 +80,14 @@ def action_cost(resolution: int, base_resolution: int) -> float:
 
 def step_reward(cost: float, config: RewardConfig) -> float:
     """Immediate reward for a non-STOP action: the price of its compute."""
-    if cost < 0:
-        raise ValueError(f"cost must be non-negative, got {cost}")
+    if not math.isfinite(cost) or cost < 0:
+        raise ValueError(f"cost must be finite and non-negative, got {cost}")
     return -config.cost_weight * cost
 
 
-def terminal_reward(correct: bool, config: RewardConfig, timed_out: bool = False) -> float:
+def terminal_reward(
+    correct: bool, config: RewardConfig, timed_out: bool = False
+) -> float:
     """Reward for ending an episode.
 
     Does **not** include accumulated cost: that was charged per action.

@@ -15,9 +15,11 @@ B, C and D run inside :class:`InspectionEnv`, so their cost, pixel accounting
 and stopping rules are identical to the RL agent's by construction and cannot
 flatter either side.
 """
+
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +35,8 @@ from activevision.baselines.policies import (
     run_policy,
 )
 from activevision.aggregate import aggregate_seeds
-from activevision.config import Config, load_config
+from activevision.calibration import Calibration
+from activevision.config import Config
 from activevision.data.degrade import AXES
 from activevision.data.mvtec import MVTecDataset
 from activevision.data.splits import load_manifest
@@ -46,7 +49,9 @@ from activevision.seeding import set_seed
 from activevision.vram import vram_report
 
 
-def _env(manifest, predictor, env_config: EnvConfig, axis: str, severity: int) -> InspectionEnv:
+def _env(
+    manifest, predictor, env_config: EnvConfig, axis: str, severity: int
+) -> InspectionEnv:
     """One env pinned to a specific degradation axis and severity."""
     variant = EnvConfig(
         max_steps=env_config.max_steps,
@@ -70,7 +75,7 @@ def run_cell(
     axis: str,
     severity: int,
     runner: ClassifierRunner,
-    predictor: LocalPredictor,
+    calibration: Calibration,
     manifest,
     seed: int,
 ) -> list[dict[str, object]]:
@@ -107,16 +112,25 @@ def run_cell(
         num_workers=0,
     )
     _, prediction, _ = runner.predict_loader(loader)
-    record("A (full image)", evaluate(labels, prediction.prob), 1.0, 0.0, 1.0)
+    record(
+        "A (full image)",
+        evaluate(labels, prediction.prob, calibration=calibration),
+        1.0,
+        0.0,
+        1.0,
+    )
 
     # --- B, C, D: policies inside the environment ----------------------------
     cheapest = min(env_config.resolution_levels)
+    predictor = LocalPredictor(runner, calibration=calibration)
     for policy in (
         FixedResolutionPolicy(resolution=cheapest),
         RandomPolicy(seed=config.seed),
         ConfidenceHeuristicPolicy(threshold=0.9),
     ):
-        result = run_policy(_env(manifest, predictor, env_config, axis, severity), policy)
+        result = run_policy(
+            _env(manifest, predictor, env_config, axis, severity), policy
+        )
         record(
             policy.name,
             result.report,
@@ -127,7 +141,9 @@ def run_cell(
 
     # --- E: tuned early-exit cascade -----------------------------------------
     resolutions = tuple(
-        sorted({config.image_size // 2, (config.image_size * 3) // 4, config.image_size})
+        sorted(
+            {config.image_size // 2, (config.image_size * 3) // 4, config.image_size}
+        )
     )
     costs = stage_costs(resolutions, config.image_size)
 
@@ -151,8 +167,16 @@ def run_cell(
 
     val_probs = stage_probs(manifest.val)
     val_labels = np.array([s.label for s in manifest.val], dtype=np.int64)
-    thresholds = tune_thresholds(val_probs, val_labels, costs, cost_weight=0.05)
-    cascade = run_cascade(stage_probs(manifest.test), thresholds, costs)
+    thresholds = tune_thresholds(
+        val_probs,
+        val_labels,
+        costs,
+        cost_weight=0.05,
+        calibration=calibration,
+    )
+    cascade = run_cascade(
+        stage_probs(manifest.test), thresholds, costs, calibration=calibration
+    )
     record(
         "E (tuned cascade)",
         cascade.report(labels),
@@ -164,8 +188,12 @@ def run_cell(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Baselines A-E across degradation axes")
-    parser.add_argument("--config", type=Path, default=Path("configs/train_full_smallcnn.yaml"))
+    parser = argparse.ArgumentParser(
+        description="Baselines A-E across degradation axes"
+    )
+    parser.add_argument(
+        "--config", type=Path, default=Path("configs/train_full_smallcnn.yaml")
+    )
     parser.add_argument("--axes", nargs="+", default=list(AXES))
     parser.add_argument("--severities", nargs="+", type=int, default=None)
     args = parser.parse_args(argv)
@@ -196,14 +224,23 @@ def main(argv: list[str] | None = None) -> int:
             model.load_state_dict(checkpoint["state_dict"])
             runner = ClassifierRunner(model, device=config.device)
             runner.warmup(config.image_size, config.batch_size)
-            predictor = LocalPredictor(runner)
 
             for axis in args.axes:
                 for severity in severities:
+                    calibration = Calibration.from_dict(
+                        (checkpoint.get("calibration") or {}).get(str(severity))
+                    )
                     rows.extend(
                         run_cell(
-                            config, env_config, category, axis, severity,
-                            runner, predictor, manifest, seed,
+                            config,
+                            env_config,
+                            category,
+                            axis,
+                            severity,
+                            runner,
+                            calibration,
+                            manifest,
+                            seed,
                         )
                     )
                     best = max(
@@ -218,6 +255,17 @@ def main(argv: list[str] | None = None) -> int:
     table = pd.DataFrame.from_records(rows)
     path = config.output_dir / "compare_baselines.csv"
     table.to_csv(path, index=False)
+    (config.output_dir / "compare_baselines_calibration_v1.json").write_text(
+        json.dumps(
+            {
+                "decision_rule": "checkpoint calibration by severity",
+                "seeds": config.seeds,
+                "categories": categories,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
 
     print("\nmean accuracy and cost by method, averaged over all axes and severities:")
     summary = (
@@ -233,7 +281,9 @@ def main(argv: list[str] | None = None) -> int:
         print("\nacross seeds (method only):")
         print(spread.to_string(index=False))
 
-    floor = summary.loc["C (random)", "accuracy"] if "C (random)" in summary.index else None
+    floor = (
+        summary.loc["C (random)", "accuracy"] if "C (random)" in summary.index else None
+    )
     if floor is not None:
         print(f"\nsanity floor (C, random): {floor:.4f}")
         beaten = summary[summary["accuracy"] > floor].index.tolist()

@@ -16,6 +16,7 @@ hand-picked thresholds *is* a strawman, so :func:`tune_thresholds` fits them on
 validation data and :func:`pareto_frontier` reports the whole accuracy/cost
 trade-off rather than a single flattering operating point.
 """
+
 from __future__ import annotations
 
 import itertools
@@ -37,13 +38,16 @@ class CascadeResult:
     stage_used: np.ndarray
     mean_cost: float
     exit_rates: tuple[float, ...]
+    calibration: Calibration = IDENTITY
 
     def report(self, labels: np.ndarray, n_bins: int = 15) -> ClassificationReport:
         """Score the cascade's final predictions."""
-        return evaluate(labels, self.probs, n_bins=n_bins)
+        return evaluate(labels, self.probs, n_bins=n_bins, calibration=self.calibration)
 
 
-def stage_costs(resolutions: tuple[int, ...], base_resolution: int) -> tuple[float, ...]:
+def stage_costs(
+    resolutions: tuple[int, ...], base_resolution: int
+) -> tuple[float, ...]:
     """Per-stage cost in base-forward-pass units.
 
     Compute scales with pixel count, so a stage at half the side length costs a
@@ -55,7 +59,9 @@ def stage_costs(resolutions: tuple[int, ...], base_resolution: int) -> tuple[flo
         raise ValueError(f"base_resolution must be positive, got {base_resolution}")
     if any(r <= 0 for r in resolutions):
         raise ValueError(f"resolutions must be positive, got {resolutions}")
-    return tuple(float(r * r) / float(base_resolution * base_resolution) for r in resolutions)
+    return tuple(
+        float(r * r) / float(base_resolution * base_resolution) for r in resolutions
+    )
 
 
 def run_cascade(
@@ -86,7 +92,9 @@ def run_cascade(
     """
     stage_probs = np.asarray(stage_probs, dtype=np.float64)
     if stage_probs.ndim != 2:
-        raise ValueError(f"stage_probs must be 2-D (n_samples, n_stages), got {stage_probs.shape}")
+        raise ValueError(
+            f"stage_probs must be 2-D (n_samples, n_stages), got {stage_probs.shape}"
+        )
     n_samples, n_stages = stage_probs.shape
     if n_samples == 0:
         raise ValueError("stage_probs must contain at least one sample")
@@ -96,7 +104,9 @@ def run_cascade(
             f"got {len(thresholds)}. The final stage always exits, so it has no threshold."
         )
     if len(costs) != n_stages:
-        raise ValueError(f"need one cost per stage: {n_stages} expected, got {len(costs)}")
+        raise ValueError(
+            f"need one cost per stage: {n_stages} expected, got {len(costs)}"
+        )
     for threshold in thresholds:
         if not 0.0 <= threshold <= 1.0:
             raise ValueError(f"thresholds must lie in [0, 1], got {threshold}")
@@ -125,6 +135,7 @@ def run_cascade(
         exit_rates=tuple(
             float((stage_used == stage).mean()) for stage in range(n_stages)
         ),
+        calibration=calibration or IDENTITY,
     )
 
 
@@ -134,6 +145,7 @@ def tune_thresholds(
     costs: tuple[float, ...],
     cost_weight: float = 0.05,
     grid: tuple[float, ...] = (0.50, 0.60, 0.70, 0.80, 0.85, 0.90, 0.95, 0.98, 1.01),
+    calibration: Calibration | None = None,
 ) -> tuple[float, ...]:
     """Fit exit thresholds on held-out data by exhaustive grid search.
 
@@ -161,7 +173,7 @@ def tune_thresholds(
     best: tuple[float, ...] = tuple(1.01 for _ in range(n_stages - 1))
     for candidate in itertools.product(grid, repeat=n_stages - 1):
         clipped = tuple(min(1.0, value) for value in candidate)
-        result = run_cascade(stage_probs, clipped, costs)
+        result = run_cascade(stage_probs, clipped, costs, calibration=calibration)
         accuracy = float((result.predictions == labels).mean())
         score = accuracy - cost_weight * result.mean_cost
         if score > best_score:
@@ -176,6 +188,7 @@ def pareto_frontier(
     costs: tuple[float, ...],
     cost_weights: tuple[float, ...] = (0.0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.8),
     grid: tuple[float, ...] = (0.50, 0.60, 0.70, 0.80, 0.85, 0.90, 0.95, 0.98, 1.01),
+    calibration: Calibration | None = None,
 ) -> list[dict[str, object]]:
     """Trace the cascade's accuracy/compute trade-off.
 
@@ -185,8 +198,10 @@ def pareto_frontier(
     """
     rows: list[dict[str, object]] = []
     for cost_weight in cost_weights:
-        thresholds = tune_thresholds(stage_probs, labels, costs, cost_weight, grid)
-        result = run_cascade(stage_probs, thresholds, costs)
+        thresholds = tune_thresholds(
+            stage_probs, labels, costs, cost_weight, grid, calibration
+        )
+        result = run_cascade(stage_probs, thresholds, costs, calibration=calibration)
         report = result.report(labels)
         rows.append(
             {

@@ -25,6 +25,7 @@ Two knobs, both fitted on data the model never trained on:
 everywhere, so the change is opt-in per call site and old results stay
 reproducible.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -52,7 +53,37 @@ def _logit(prob: np.ndarray) -> np.ndarray:
 
 
 def _sigmoid(z: np.ndarray) -> np.ndarray:
-    return 1.0 / (1.0 + np.exp(-z))
+    """Numerically stable sigmoid for extreme logits in either direction."""
+    z = np.asarray(z, dtype=np.float64)
+    result = np.empty_like(z)
+    positive = z >= 0
+    result[positive] = 1.0 / (1.0 + np.exp(-z[positive]))
+    exp_z = np.exp(z[~positive])
+    result[~positive] = exp_z / (1.0 + exp_z)
+    return result
+
+
+def _check_inputs(label: np.ndarray, prob: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Validate held-out labels and probabilities before fitting provenance."""
+    raw_label = np.asarray(label)
+    prob = np.asarray(prob, dtype=np.float64)
+    if prob.shape != raw_label.shape:
+        raise ValueError(
+            f"shape mismatch: prob {prob.shape} vs label {raw_label.shape}"
+        )
+    try:
+        labels_finite = np.isfinite(raw_label)
+    except TypeError as error:
+        raise ValueError("label must be numeric") from error
+    if not np.all(labels_finite):
+        raise ValueError("label contains NaN or infinity")
+    if not np.all(np.isin(raw_label, (0, 1))):
+        raise ValueError("label must contain only 0 and 1")
+    if not np.all(np.isfinite(prob)):
+        raise ValueError("prob contains NaN or infinity")
+    if np.any((prob < 0.0) | (prob > 1.0)):
+        raise ValueError("prob must lie in [0, 1]")
+    return raw_label.astype(np.int64, copy=False), prob
 
 
 @dataclass(frozen=True)
@@ -84,8 +115,13 @@ class Calibration:
         Monotone in ``prob``, so any ranking metric -- AUROC above all -- is
         unchanged by construction.
         """
+        prob = np.asarray(prob, dtype=np.float64)
+        if not np.all(np.isfinite(prob)):
+            raise ValueError("prob contains NaN or infinity")
+        if np.any((prob < 0.0) | (prob > 1.0)):
+            raise ValueError("prob must lie in [0, 1]")
         if self.temperature == 1.0:
-            return np.asarray(prob, dtype=np.float64)
+            return prob
         return _sigmoid(_logit(prob) / self.temperature)
 
     def predict(self, prob: np.ndarray) -> np.ndarray:
@@ -98,7 +134,10 @@ class Calibration:
         return (self.apply(prob) >= self.threshold).astype(np.int64)
 
     def to_dict(self) -> dict[str, float]:
-        return {"temperature": float(self.temperature), "threshold": float(self.threshold)}
+        return {
+            "temperature": float(self.temperature),
+            "threshold": float(self.threshold),
+        }
 
     @classmethod
     def from_dict(cls, data: dict[str, float] | None) -> "Calibration":
@@ -132,7 +171,8 @@ def fit_temperature(label: np.ndarray, prob: np.ndarray) -> float:
     bracketed search cannot diverge on the degenerate inputs this model
     produces (a split where every probability sits at one extreme).
     """
-    label = np.asarray(label, dtype=np.float64)
+    label, prob = _check_inputs(label, prob)
+    label = label.astype(np.float64, copy=False)
     logits = _logit(prob)
     if label.size == 0 or len(np.unique(label)) < 2:
         # A single-class split carries no calibration information; pretending
@@ -190,8 +230,7 @@ def fit_threshold(label: np.ndarray, prob: np.ndarray) -> float:
     made worse. The margin scales itself, so no arbitrary minimum split size is
     needed: at n=12 it demands a 0.144 gain, at n=50 only 0.071.
     """
-    prob = np.asarray(prob, dtype=np.float64)
-    label = np.asarray(label, dtype=np.int64)
+    label, prob = _check_inputs(label, prob)
     if prob.size == 0 or len(np.unique(label)) < 2:
         return 0.5
 
@@ -242,13 +281,12 @@ def fit_calibration(label: np.ndarray, prob: np.ndarray) -> Calibration:
         A fitted :class:`Calibration`, or :data:`IDENTITY` when the split
         carries no usable signal (empty, or single-class).
     """
-    prob = np.asarray(prob, dtype=np.float64)
-    label = np.asarray(label, dtype=np.int64)
-    if prob.shape != label.shape:
-        raise ValueError(f"shape mismatch: prob {prob.shape} vs label {label.shape}")
+    label, prob = _check_inputs(label, prob)
     if prob.size == 0 or len(np.unique(label)) < 2:
         return IDENTITY
 
     temperature = fit_temperature(label, prob)
     calibrated = Calibration(temperature=temperature, threshold=0.5).apply(prob)
-    return Calibration(temperature=temperature, threshold=fit_threshold(label, calibrated))
+    return Calibration(
+        temperature=temperature, threshold=fit_threshold(label, calibrated)
+    )

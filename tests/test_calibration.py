@@ -5,6 +5,7 @@ exactly. Every result recorded before calibration existed was produced by a
 bare ``>= 0.5``, and if the default drifts from that, those numbers stop being
 reproducible without anyone noticing.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -45,7 +46,13 @@ def _rescaled(prob: np.ndarray, factor: float) -> np.ndarray:
     temperature has a known target rather than merely a known direction.
     """
     logit = np.log(prob / (1.0 - prob))
-    return 1.0 / (1.0 + np.exp(-logit * factor))
+    scaled = logit * factor
+    result = np.empty_like(scaled)
+    positive = scaled >= 0
+    result[positive] = 1.0 / (1.0 + np.exp(-scaled[positive]))
+    exp_scaled = np.exp(scaled[~positive])
+    result[~positive] = exp_scaled / (1.0 + exp_scaled)
+    return result
 
 
 @pytest.fixture
@@ -92,7 +99,9 @@ def test_temperature_scaling_cannot_change_auroc() -> None:
     before = auroc(label, prob)
     for temperature in (0.5, 0.8, 1.0, 2.0, 7.0, 19.0):
         after = auroc(label, Calibration(temperature=temperature).apply(prob))
-        assert after == pytest.approx(before, abs=1e-12), f"AUROC moved at T={temperature}"
+        assert after == pytest.approx(before, abs=1e-12), (
+            f"AUROC moved at T={temperature}"
+        )
 
 
 def test_extreme_sharpening_saturates_and_is_not_claimed_otherwise() -> None:
@@ -137,7 +146,7 @@ def _ece(label: np.ndarray, prob: np.ndarray) -> float:
 
 
 def test_fitted_temperature_reduces_calibration_error(
-    overconfident: tuple[np.ndarray, np.ndarray]
+    overconfident: tuple[np.ndarray, np.ndarray],
 ) -> None:
     """The point of the temperature: it must actually fix ECE."""
     prob, label = overconfident
@@ -148,7 +157,7 @@ def test_fitted_temperature_reduces_calibration_error(
 
 
 def test_an_overconfident_model_is_flattened(
-    overconfident: tuple[np.ndarray, np.ndarray]
+    overconfident: tuple[np.ndarray, np.ndarray],
 ) -> None:
     """Sharpening by 3x must be undone by a temperature near 3."""
     prob, label = overconfident
@@ -158,7 +167,9 @@ def test_an_overconfident_model_is_flattened(
 def test_an_underconfident_model_is_sharpened() -> None:
     """Flattening by 4x must be undone by a temperature near 0.25."""
     prob, label = _calibrated(4000, seed=1)
-    assert fit_temperature(label, _rescaled(prob, 0.25)) == pytest.approx(0.25, rel=0.25)
+    assert fit_temperature(label, _rescaled(prob, 0.25)) == pytest.approx(
+        0.25, rel=0.25
+    )
 
 
 def test_a_well_calibrated_model_is_left_roughly_alone() -> None:
@@ -238,6 +249,23 @@ def test_mismatched_shapes_raise() -> None:
         fit_calibration(np.array([0, 1, 1]), np.array([0.1, 0.2]))
 
 
+@pytest.mark.parametrize("bad", (np.nan, np.inf, -np.inf))
+def test_calibration_rejects_non_finite_probabilities(bad: float) -> None:
+    with pytest.raises(ValueError, match="NaN or infinity"):
+        fit_calibration(np.array([0, 1]), np.array([0.2, bad]))
+
+
+@pytest.mark.parametrize("bad", (-0.01, 1.01))
+def test_calibration_rejects_out_of_range_probabilities(bad: float) -> None:
+    with pytest.raises(ValueError, match=r"\[0, 1\]"):
+        fit_calibration(np.array([0, 1]), np.array([0.2, bad]))
+
+
+def test_calibration_rejects_non_binary_labels() -> None:
+    with pytest.raises(ValueError, match="only 0 and 1"):
+        fit_calibration(np.array([0, 2]), np.array([0.2, 0.8]))
+
+
 # --- validation of the dataclass itself --------------------------------------
 
 
@@ -303,6 +331,7 @@ def test_the_margin_shrinks_as_the_split_grows() -> None:
     Pins the self-scaling property, so the guard cannot be swapped for a fixed
     minimum split size without this failing.
     """
+
     def shifted(n: int) -> tuple[np.ndarray, np.ndarray]:
         rng = new_rng(13)
         label = rng.integers(0, 2, size=n)

@@ -9,9 +9,9 @@ after the budget is exhausted.
 A deterministic ConstantPredictor is used throughout, so these assert the
 environment's behaviour and never a model's accuracy.
 """
+
 from __future__ import annotations
 
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -21,7 +21,12 @@ from activevision.crops import CropBox, CropGrid
 from activevision.data.splits import build_splits
 from activevision.data.synthetic import generate_synthetic_mvtec
 from activevision.rl.actions import ActionKind, ActionSpace, compose_crop
-from activevision.rl.env import N_SCALAR_FEATURES, EnvConfig, InspectionEnv
+from activevision.rl.env import (
+    DEFAULT_TIER_COSTS,
+    N_SCALAR_FEATURES,
+    EnvConfig,
+    InspectionEnv,
+)
 from activevision.rl.inference import ConstantPredictor
 from activevision.rl.reward import RewardConfig
 
@@ -56,7 +61,7 @@ def test_action_space_layout() -> None:
     space = ActionSpace(grid=CropGrid(), resolution_levels=(112, 224))
     assert space.n_actions == 1 + 8 + 2
     assert space.decode(0).kind is ActionKind.STOP
-    assert space.decode(1) .kind is ActionKind.CROP
+    assert space.decode(1).kind is ActionKind.CROP
     assert space.decode(1).preset_id == 0
     assert space.decode(8).preset_id == 7
     assert space.decode(9).kind is ActionKind.SET_RESOLUTION
@@ -122,6 +127,16 @@ def test_repeated_cropping_never_collapses_below_min_size() -> None:
 def test_check_env_passes(samples) -> None:
     """Run before any PPO code exists. Catches contract bugs SB3 reports cryptically."""
     check_env(make_env(samples), skip_render_check=True)
+
+
+def test_observation_space_has_finite_truthful_bounds(samples) -> None:
+    env = make_env(samples)
+    observation, _ = env.reset(seed=0)
+    assert np.all(np.isfinite(env.observation_space.low))
+    assert np.all(np.isfinite(env.observation_space.high))
+    assert np.all(env.observation_space.low[-N_SCALAR_FEATURES:] == 0.0)
+    assert np.all(env.observation_space.high[-N_SCALAR_FEATURES:] == 1.0)
+    assert env.observation_space.contains(observation)
 
 
 def test_observation_shape_matches_the_declared_space(samples) -> None:
@@ -212,7 +227,9 @@ def test_truncation_pays_the_outcome_plus_the_timeout_penalty(samples) -> None:
     """Stalling must not be a way to escape being judged."""
     config = dict(
         max_steps=1,
-        reward=RewardConfig(correct=1.0, incorrect=-1.0, cost_weight=0.0, timeout_penalty=-0.25),
+        reward=RewardConfig(
+            correct=1.0, incorrect=-1.0, cost_weight=0.0, timeout_penalty=-0.25
+        ),
     )
     env = make_env(samples, **config)
     _, info = env.reset(seed=0, options={"index": 0})
@@ -255,9 +272,9 @@ def test_correct_stop_scores_higher_than_incorrect_stop(samples) -> None:
 def test_lower_resolution_costs_less(samples) -> None:
     env = make_env(samples, reward=RewardConfig(cost_weight=1.0))
     env.reset(seed=0)
-    _, cheap_reward, _, _, _ = env.step(9)   # SET_RESOLUTION(112)
+    _, cheap_reward, _, _, _ = env.step(9)  # SET_RESOLUTION(112)
     env.reset(seed=0)
-    _, dear_reward, _, _, _ = env.step(10)   # SET_RESOLUTION(224)
+    _, dear_reward, _, _, _ = env.step(10)  # SET_RESOLUTION(224)
     assert cheap_reward > dear_reward
 
 
@@ -294,6 +311,12 @@ def test_invalid_env_config_is_rejected() -> None:
         EnvConfig(max_steps=0)
     with pytest.raises(ValueError, match="base_resolution"):
         EnvConfig(base_resolution=999, resolution_levels=(112, 224))
+    with pytest.raises(ValueError, match="unique and ascending"):
+        EnvConfig(base_resolution=224, resolution_levels=(224, 112))
+    with pytest.raises(ValueError, match="consistency_threshold"):
+        EnvConfig(consistency_threshold=1.1)
+    with pytest.raises(ValueError, match="tier cost"):
+        EnvConfig(tier_costs={**DEFAULT_TIER_COSTS, Tier.GENERATIVE: float("nan")})
 
 
 def test_empty_sample_list_is_rejected() -> None:
@@ -340,7 +363,10 @@ def test_env_without_restorers_has_no_restoration_actions(samples) -> None:
 
 
 def test_check_env_passes_with_restoration_enabled(samples) -> None:
-    check_env(_restoring_env(samples, (Tier.CLASSICAL, Tier.GENERATIVE)), skip_render_check=True)
+    check_env(
+        _restoring_env(samples, (Tier.CLASSICAL, Tier.GENERATIVE)),
+        skip_render_check=True,
+    )
 
 
 def test_restoration_changes_the_working_image(samples) -> None:
@@ -392,8 +418,8 @@ def test_consistency_signal_is_visible_in_the_observation(samples) -> None:
     """The policy must be able to see the reliability signal to act on it."""
     env = _restoring_env(samples, (Tier.GENERATIVE,))
     observation, _ = env.reset(seed=0, options={"index": 0})
-    assert observation[-2] == pytest.approx(1.0)   # agreement, nothing restored yet
-    assert observation[-1] == pytest.approx(0.0)   # not flagged
+    assert observation[-2] == pytest.approx(1.0)  # agreement, nothing restored yet
+    assert observation[-1] == pytest.approx(0.0)  # not flagged
     observation, _, _, _, info = env.step(env.action_space.n - 1)
     assert observation[-2] == pytest.approx(float(info["agreement"]))
     assert observation[-1] == pytest.approx(float(info["flagged"]))
@@ -412,7 +438,9 @@ def test_generative_restoration_costs_more_than_classical(samples) -> None:
 
 
 def test_restoration_is_more_expensive_than_looking(samples) -> None:
-    env = _restoring_env(samples, (Tier.GENERATIVE,), reward=RewardConfig(cost_weight=1.0))
+    env = _restoring_env(
+        samples, (Tier.GENERATIVE,), reward=RewardConfig(cost_weight=1.0)
+    )
     env.reset(seed=0, options={"index": 0})
     _, crop_reward, _, _, _ = env.step(1)
     env.reset(seed=0, options={"index": 0})
@@ -440,7 +468,9 @@ def test_restoration_tiers_must_be_unique_and_ordered() -> None:
     with pytest.raises(ValueError, match="unique"):
         ActionSpace(grid=CropGrid(), restoration_tiers=(Tier.CLASSICAL, Tier.CLASSICAL))
     with pytest.raises(ValueError, match="ascend"):
-        ActionSpace(grid=CropGrid(), restoration_tiers=(Tier.GENERATIVE, Tier.CLASSICAL))
+        ActionSpace(
+            grid=CropGrid(), restoration_tiers=(Tier.GENERATIVE, Tier.CLASSICAL)
+        )
     with pytest.raises(ValueError, match="NONE"):
         ActionSpace(grid=CropGrid(), restoration_tiers=(Tier.NONE,))
 

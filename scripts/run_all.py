@@ -20,6 +20,7 @@ Order matters and is not arbitrary:
 6. ``consistency`` -- does agreement predict error (spec section 7.4).
 7. ``pareto``     -- the headline accuracy-versus-compute plot.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -33,7 +34,9 @@ from activevision.config import load_config
 PYTHON = [sys.executable]
 
 
-def stage(name: str, command: list[str], marker: Path | None, force: bool) -> tuple[str, float, int]:
+def stage(
+    name: str, command: list[str], marker: Path | None, force: bool
+) -> tuple[str, float, int]:
     """Run one stage, skipping it when its output marker already exists."""
     if marker is not None and marker.exists() and not force:
         print(f"[skip] {name} (found {marker.name})")
@@ -50,13 +53,20 @@ def stage(name: str, command: list[str], marker: Path | None, force: bool) -> tu
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the full ActiveVision pipeline")
-    parser.add_argument("--config", type=Path, default=Path("configs/train_full_smallcnn.yaml"))
-    parser.add_argument("--force", action="store_true", help="re-run stages that already have outputs")
+    parser.add_argument(
+        "--config", type=Path, default=Path("configs/train_full_smallcnn.yaml")
+    )
+    parser.add_argument(
+        "--force", action="store_true", help="re-run stages that already have outputs"
+    )
     parser.add_argument("--skip", nargs="*", default=[], help="stage names to skip")
     parser.add_argument("--pareto-timesteps", type=int, default=15000)
     parser.add_argument("--tune-timesteps", type=int, default=16000)
     parser.add_argument(
-        "--seeds", nargs="+", type=int, default=None,
+        "--seeds",
+        nargs="+",
+        type=int,
+        default=None,
         help="override the config's seeds; every stage runs across all of them",
     )
     parser.add_argument("--stop-on-error", action="store_true")
@@ -86,34 +96,73 @@ def main(argv: list[str] | None = None) -> int:
         ("preflight", PYTHON + ["scripts/preflight.py", *cfg], None),
         (
             "defect_stats",
-            PYTHON + ["-m", "activevision.experiments.defect_stats",
-                      "--dataset-root", str(config.dataset_root), "--output-dir", str(out)],
+            PYTHON
+            + [
+                "-m",
+                "activevision.experiments.defect_stats",
+                "--dataset-root",
+                str(config.dataset_root),
+                "--output-dir",
+                str(out),
+            ],
             out / "defect_area_by_category.csv",
         ),
-        ("baseline", PYTHON + ["-m", "activevision.experiments.train_baseline", *cfg],
-         out / "baseline_a.csv"),
-        ("oracle", PYTHON + ["-m", "activevision.experiments.oracle_crop", *cfg],
-         out / "oracle_crop.csv"),
-        ("cascade", PYTHON + ["-m", "activevision.experiments.cascade_baseline", *cfg],
-         out / "cascade_baseline.csv"),
+        (
+            "baseline",
+            PYTHON + ["-m", "activevision.experiments.train_baseline", *cfg],
+            out / "baseline_a.csv",
+        ),
+        (
+            "oracle",
+            PYTHON + ["-m", "activevision.experiments.oracle_crop", *cfg],
+            out / "oracle_crop.csv",
+        ),
+        (
+            "cascade",
+            PYTHON + ["-m", "activevision.experiments.cascade_baseline", *cfg],
+            out / "cascade_calibration_v1.json",
+        ),
         (
             "compare_baselines",
             PYTHON + ["-m", "activevision.experiments.compare_baselines", *cfg],
-            out / "compare_baselines.csv",
+            out / "compare_baselines_calibration_v1.json",
         ),
-        ("consistency", PYTHON + ["-m", "activevision.experiments.consistency_experiment", *cfg],
-         out / "consistency_summary.json"),
         (
             "tune_ppo",
-            PYTHON + ["scripts/tune_ppo.py", *cfg, "--category", "all",
-                      "--timesteps", str(args.tune_timesteps)],
-            next(iter(out.glob("ppo_best_params_*.json")), out / "ppo_best_params_none.json"),
+            PYTHON
+            + [
+                "scripts/tune_ppo.py",
+                *cfg,
+                "--category",
+                "all",
+                "--timesteps",
+                str(args.tune_timesteps),
+            ],
+            out / f"ppo_tuning_complete_s{seeds[0]}.json",
+        ),
+        (
+            "consistency",
+            PYTHON
+            + [
+                "-m",
+                "activevision.experiments.consistency_experiment",
+                *cfg,
+                "--restorer",
+                "diffusion",
+            ],
+            out / "consistency_calibration_v1_diffusion.json",
         ),
         (
             "pareto",
-            PYTHON + ["-m", "activevision.experiments.pareto_sweep", *cfg,
-                      "--timesteps", str(args.pareto_timesteps)],
-            out / "pareto_sweep.csv",
+            PYTHON
+            + [
+                "-m",
+                "activevision.experiments.pareto_sweep",
+                *cfg,
+                "--timesteps",
+                str(args.pareto_timesteps),
+            ],
+            out / f"pareto_calibration_v1_s{seeds[0]}.json",
         ),
     ]
 

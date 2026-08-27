@@ -1,9 +1,8 @@
 """Baselines B, C, D and the new env accounting (spec sections 5 and 6)."""
+
 from __future__ import annotations
 
-from pathlib import Path
 
-import numpy as np
 import pytest
 
 from activevision.baselines.policies import (
@@ -69,7 +68,9 @@ def test_starting_cheap_costs_less_than_starting_at_base(samples) -> None:
 
 def test_initial_resolution_outside_the_levels_is_rejected() -> None:
     with pytest.raises(ValueError, match="initial_resolution"):
-        EnvConfig(base_resolution=128, resolution_levels=(64, 128), initial_resolution=96)
+        EnvConfig(
+            base_resolution=128, resolution_levels=(64, 128), initial_resolution=96
+        )
 
 
 # --- (6) pixels inspected -----------------------------------------------------
@@ -155,7 +156,9 @@ def test_fixed_resolution_policy_stops_immediately_when_already_there(samples) -
 
 def test_confidence_heuristic_stops_immediately_when_confident(samples) -> None:
     """Confidence 0.99 clears a 0.9 threshold, so it must never escalate."""
-    result = run_policy(make_env(samples, confidence=0.99), ConfidenceHeuristicPolicy(0.9))
+    result = run_policy(
+        make_env(samples, confidence=0.99), ConfidenceHeuristicPolicy(0.9)
+    )
     assert result.mean_steps == pytest.approx(0.0)
 
 
@@ -187,5 +190,14 @@ def test_every_policy_sees_identical_episodes(samples) -> None:
 
 def test_policy_result_serialises_every_headline_field(samples) -> None:
     data = run_policy(make_env(samples), RandomPolicy(seed=0)).as_dict()
-    assert {"method", "accuracy", "macro_f1", "auroc", "ece", "mean_cost",
-            "mean_steps", "mean_pixel_fraction", "n_episodes"} <= set(data)
+    assert {
+        "method",
+        "accuracy",
+        "macro_f1",
+        "auroc",
+        "ece",
+        "mean_cost",
+        "mean_steps",
+        "mean_pixel_fraction",
+        "n_episodes",
+    } <= set(data)

@@ -1,5 +1,15 @@
 # ActiveVision — Results (Phase 3)
 
+> **Reproducibility correction — 2026-08-28.** A deep audit found that the
+> cascade, PPO, and consistency entry points loaded calibrated checkpoints but
+> discarded their fitted decision rule, falling back to `probability >= 0.5`.
+> They also used legacy non-seeded artifact paths in the standalone PPO and
+> tuning commands. The code now carries calibration and split-seed provenance
+> through every prediction path. Sections 2, 3, and the incomplete PPO sweep in
+> section 8 are retained as historical measurements but **must be regenerated
+> before they are quoted as current results**. The Baseline A, oracle-headroom,
+> degradation-scaling, split-balance, and calibration findings are unaffected.
+
 **Run:** 2026-08-23/24 · **Backbone:** ResNet18, real ImageNet weights via timm
 **Data:** **MVTec AD** (Bergmann et al., CVPR 2019; CC BY-NC-SA 4.0)
 **Categories:** 5, chosen by defect area · **Seeds:** 5, each varying the split
@@ -275,7 +285,7 @@ throughput at batch 16; 8 parallel environments cost 22.4 MiB, flat.
 
 ## 9. Provenance
 
-- 434 tests pass, 1 skipped.
+- 482 tests pass, 1 skipped.
 - The §11.4 regression guard is **armed** (4 passed, 0 skipped). It had been
   silently disarmed: `_find_reference` returned the first file in directory
   order, which was a stale single-seed reference, and skipped without looking

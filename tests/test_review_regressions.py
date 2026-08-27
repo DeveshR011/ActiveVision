@@ -3,6 +3,7 @@
 Each test here failed against the code as originally written. They are kept
 separate so it stays obvious which behaviours were bugs rather than design.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -32,7 +33,9 @@ def dataset_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
 # --- oracle_crop resolved presets in the wrong coordinate space --------------
 
 
-def test_oracle_presets_are_resolved_against_the_on_disk_size(dataset_root: Path) -> None:
+def test_oracle_presets_are_resolved_against_the_on_disk_size(
+    dataset_root: Path,
+) -> None:
     """The crop is applied BEFORE the resize, so presets must use the real size.
 
     Originally the shape came from a resized probe image, confining every
@@ -67,7 +70,9 @@ def test_presets_cover_the_whole_frame_not_just_one_corner(dataset_root: Path) -
     assert covered[height - 1, width - 1], "bottom-right corner must be inspectable"
 
 
-def test_mixed_image_sizes_are_rejected_rather_than_silently_wrong(tmp_path: Path) -> None:
+def test_mixed_image_sizes_are_rejected_rather_than_silently_wrong(
+    tmp_path: Path,
+) -> None:
     from activevision.experiments.oracle_crop import original_image_shape
     from PIL import Image
 
@@ -147,7 +152,11 @@ def test_action_audit_flushes_when_n_envs_does_not_divide_log_every() -> None:
     callback = ActionAuditCallback(ActionSpace(grid=CropGrid()), log_every=256)
     flushed: list[int] = []
     callback._flush = lambda: flushed.append(callback.num_timesteps)  # type: ignore[method-assign]
-    callback.locals = {"actions": np.array([0]), "infos": [{}], "dones": np.array([False])}
+    callback.locals = {
+        "actions": np.array([0]),
+        "infos": [{}],
+        "dones": np.array([False]),
+    }
 
     for step in range(1, 400):
         callback.num_timesteps = step * 3  # n_envs = 3, never a multiple of 256
@@ -193,3 +202,16 @@ def test_a_genuine_error_is_not_swallowed_as_oom() -> None:
 
     with pytest.raises(RuntimeError, match="shape mismatch"):
         _reraise_if_not_out_of_memory(RuntimeError("shape mismatch in unet"))
+
+
+# --- the consistency ablation overwrote the actual claim ---------------------
+
+
+def test_consistency_claim_and_ablation_have_distinct_artifacts(tmp_path: Path) -> None:
+    from activevision.experiments.consistency_experiment import result_paths
+
+    diffusion = result_paths(tmp_path, "diffusion")
+    stochastic = result_paths(tmp_path, "stochastic")
+    assert set(diffusion.values()).isdisjoint(stochastic.values())
+    assert diffusion["summary"].name == "consistency_summary_diffusion.json"
+    assert stochastic["summary"].name == "consistency_summary_stochastic.json"

@@ -143,7 +143,7 @@ before the backbone choice is written up:
 
 ## Status
 
-**The six-step implementation is complete, with 434 tests passing and one
+**The six-step implementation is complete, with 482 tests passing and one
 skipped.** The full pipeline runs end to end through `scripts/run_all.py`.
 
 [RESULTS.md](RESULTS.md) reports Phase 3 on five real MVTec AD categories, using
@@ -154,13 +154,20 @@ cells clear the 2-point threshold. These results use a supervised MVTec
 re-split, so they are **not comparable to unsupervised anomaly-detection
 leaderboards**.
 
-The evidence is intentionally mixed rather than presented as a finished win:
+An audit on 2026-08-28 found that the cascade, PPO, and consistency paths were
+not applying the fitted checkpoint calibration. That provenance bug is fixed,
+but their stored measurements now require regeneration. Baseline A, oracle
+headroom, degradation scaling, split balance, and calibration results are not
+affected. [RESULTS.md](RESULTS.md) marks the boundary explicitly.
 
-- The tuned cascade matches full-image accuracy within 0.2 points while using
-  about 20% less compute.
-- The diffusion consistency signal is **not established**: at the tested
-  operating point it recalls 9.2% of errors, and a classical stochastic
-  ablation performs better.
+The historical evidence is intentionally mixed rather than presented as a
+finished win:
+
+- Before the correction, the tuned cascade matched full-image accuracy within
+  0.2 points while using about 20% less compute; this comparison must be rerun.
+- Before the correction, the diffusion consistency signal recalled 9.2% of
+  errors and a classical stochastic ablation performed better; this comparison
+  must also be rerun.
 - The Pareto F-vs-G sweep is incomplete (3 of 9 seed-0 points), and the
   policy-to-oracle gap has not yet been measured on MVTec.
 - `toothbrush` has only 12 test images, so its result is reported as

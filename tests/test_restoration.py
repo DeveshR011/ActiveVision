@@ -6,6 +6,7 @@ hand-computed numbers here. Tier 3's weights come from huggingface.co and are
 not always reachable, so its behaviour is tested through a deterministic fake
 satisfying the same protocol -- the plumbing is verified either way.
 """
+
 from __future__ import annotations
 
 import time
@@ -13,6 +14,7 @@ import time
 import numpy as np
 import pytest
 
+from activevision.calibration import Calibration
 from activevision.restoration.base import (
     RestorationResult,
     Tier,
@@ -32,9 +34,9 @@ def image() -> np.ndarray:
     base[:, :, 0] = np.linspace(20, 200, 96, dtype=np.uint8)[None, :]
     base[:, :, 1] = np.linspace(200, 20, 96, dtype=np.uint8)[:, None]
     base[30:60, 30:60] = 180
-    return np.clip(base.astype(np.int16) + rng.integers(0, 25, base.shape), 0, 255).astype(
-        np.uint8
-    )
+    return np.clip(
+        base.astype(np.int16) + rng.integers(0, 25, base.shape), 0, 255
+    ).astype(np.uint8)
 
 
 # --- Tier 1: classical --------------------------------------------------------
@@ -101,8 +103,10 @@ def test_validate_image_rejects_wrong_shape() -> None:
 def test_total_seconds_includes_the_load_swap() -> None:
     """Spec section 4: load-swap latency is part of the cost, not rounding error."""
     result = RestorationResult(
-        image=np.zeros((4, 4, 3), np.uint8), tier=Tier.GENERATIVE,
-        seconds=0.20, load_seconds=1.80,
+        image=np.zeros((4, 4, 3), np.uint8),
+        tier=Tier.GENERATIVE,
+        seconds=0.20,
+        load_seconds=1.80,
     )
     assert result.total_seconds == pytest.approx(2.0)
 
@@ -140,11 +144,10 @@ def test_threshold_boundary_is_inclusive_of_stopping() -> None:
 
 def test_max_tier_caps_escalation_for_the_inspection_only_ablation() -> None:
     """Spec section 5 baseline F must be reachable without touching other code."""
+    assert select_next_tier(0.01, Tier.CLASSICAL, max_tier=Tier.CLASSICAL) is None
     assert (
-        select_next_tier(0.01, Tier.CLASSICAL, max_tier=Tier.CLASSICAL) is None
-    )
-    assert (
-        select_next_tier(0.01, Tier.SUPER_RESOLUTION, max_tier=Tier.SUPER_RESOLUTION) is None
+        select_next_tier(0.01, Tier.SUPER_RESOLUTION, max_tier=Tier.SUPER_RESOLUTION)
+        is None
     )
 
 
@@ -246,11 +249,23 @@ def test_out_of_range_probability_is_rejected() -> None:
         score_consistency(0.8, [1.5])
 
 
+def test_consistency_votes_use_the_fitted_decision_rule() -> None:
+    calibration = Calibration(threshold=0.7)
+    result = score_consistency(0.60, [0.65, 0.75], calibration=calibration)
+    assert result.labels.tolist() == [0, 0, 1]
+    assert result.majority_label == 0
+
+
 def test_consistency_as_dict_is_flat_and_complete() -> None:
     data = score_consistency(0.61, [0.88, 0.45, 0.79]).as_dict()
     assert set(data) == {
-        "majority_label", "agreement", "prob_std", "prob_range",
-        "unreliability", "flagged", "n_votes",
+        "majority_label",
+        "agreement",
+        "prob_std",
+        "prob_range",
+        "unreliability",
+        "flagged",
+        "n_votes",
     }
 
 
@@ -377,7 +392,9 @@ def test_unreachable_diffusion_weights_raise_tier_unavailable() -> None:
     from activevision.restoration.diffusion import DiffusionConfig, DiffusionRestorer
 
     restorer = DiffusionRestorer(
-        DiffusionConfig(model_id="activevision/definitely-not-a-real-model", device="cpu")
+        DiffusionConfig(
+            model_id="activevision/definitely-not-a-real-model", device="cpu"
+        )
     )
     with pytest.raises(TierUnavailable, match="could not load"):
         restorer.load()
@@ -403,12 +420,17 @@ def test_tier3_pricings_are_ordered_and_labelled() -> None:
 
 
 def test_baseline_f_gets_no_restorers_and_g_gets_all_three() -> None:
-    from activevision.experiments.pareto_sweep import build_standin_restorers, make_restorers
+    from activevision.experiments.pareto_sweep import (
+        build_standin_restorers,
+        make_restorers,
+    )
 
     ladder = build_standin_restorers()
     assert make_restorers(False, ladder) == {}
     assert set(make_restorers(True, ladder)) == {
-        Tier.CLASSICAL, Tier.SUPER_RESOLUTION, Tier.GENERATIVE
+        Tier.CLASSICAL,
+        Tier.SUPER_RESOLUTION,
+        Tier.GENERATIVE,
     }
 
 

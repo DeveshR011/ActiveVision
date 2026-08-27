@@ -4,9 +4,9 @@ Spec section 11.2. Confirms the pieces actually connect before any GPU-hours
 are spent training on top of a broken loop. Uses randomly-initialised weights,
 so it asserts shapes and contracts, never accuracy.
 """
+
 from __future__ import annotations
 
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -68,7 +68,9 @@ def test_full_pipeline_runs_end_to_end(manifest_and_root, device: str) -> None:
 
 
 @pytest.mark.parametrize("device", DEVICES)
-def test_every_crop_preset_flows_through_the_model(manifest_and_root, device: str) -> None:
+def test_every_crop_preset_flows_through_the_model(
+    manifest_and_root, device: str
+) -> None:
     """The oracle experiment depends on every preset producing a valid batch."""
     manifest, _ = manifest_and_root
     grid = CropGrid()
@@ -87,7 +89,9 @@ def test_every_crop_preset_flows_through_the_model(manifest_and_root, device: st
 
 def test_predictions_are_reproducible_under_a_fixed_seed(manifest_and_root) -> None:
     manifest, _ = manifest_and_root
-    loader = DataLoader(MVTecDataset(manifest.test, image_size=64), batch_size=4, num_workers=0)
+    loader = DataLoader(
+        MVTecDataset(manifest.test, image_size=64), batch_size=4, num_workers=0
+    )
 
     set_seed(123)
     first = ClassifierRunner(
@@ -103,7 +107,9 @@ def test_predictions_are_reproducible_under_a_fixed_seed(manifest_and_root) -> N
 
 @pytest.mark.cuda
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
-def test_vram_returns_to_baseline_after_the_model_is_released(manifest_and_root) -> None:
+def test_vram_returns_to_baseline_after_the_model_is_released(
+    manifest_and_root,
+) -> None:
     """Spec section 11.2: silent VRAM leaks are the usual cause of a 3-hour OOM."""
     from activevision.vram import empty_cache
 

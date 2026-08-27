@@ -4,6 +4,7 @@ Every value here is asserted against a hand-computed number, and the accounting
 identity (return = outcome - cost_weight * total_cost) is asserted directly so
 double-counting cannot survive.
 """
+
 from __future__ import annotations
 
 import pytest
@@ -16,7 +17,9 @@ from activevision.rl.reward import (
     terminal_reward,
 )
 
-CONFIG = RewardConfig(correct=1.0, incorrect=-1.0, cost_weight=0.05, timeout_penalty=-0.25)
+CONFIG = RewardConfig(
+    correct=1.0, incorrect=-1.0, cost_weight=0.05, timeout_penalty=-0.25
+)
 
 
 def test_correct_stop_pays_exactly_the_correct_coefficient() -> None:
@@ -111,7 +114,9 @@ def test_higher_cost_weight_punishes_compute_harder() -> None:
 
 def test_zero_cost_weight_makes_the_agent_indifferent_to_compute() -> None:
     free = RewardConfig(cost_weight=0.0)
-    assert episode_return(True, 1.0, free) == pytest.approx(episode_return(True, 99.0, free))
+    assert episode_return(True, 1.0, free) == pytest.approx(
+        episode_return(True, 99.0, free)
+    )
 
 
 def test_inverted_outcome_coefficients_are_rejected_at_construction() -> None:
@@ -128,3 +133,16 @@ def test_positive_timeout_penalty_is_rejected() -> None:
     """A positive timeout 'penalty' would pay the agent to stall."""
     with pytest.raises(ValueError, match="timeout_penalty"):
         RewardConfig(timeout_penalty=0.5)
+
+
+@pytest.mark.parametrize(
+    "field", ("correct", "incorrect", "cost_weight", "timeout_penalty")
+)
+def test_non_finite_reward_coefficients_are_rejected(field: str) -> None:
+    with pytest.raises(ValueError, match="finite"):
+        RewardConfig(**{field: float("nan")})
+
+
+def test_non_finite_step_cost_is_rejected() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        step_reward(float("nan"), CONFIG)

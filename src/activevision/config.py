@@ -4,9 +4,11 @@ Experiment scripts carry no magic numbers: every parameter arrives from a YAML
 file and is validated here, so a typo surfaces at startup rather than three
 hours into a run.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import math
 from pathlib import Path
 from typing import Any
 
@@ -117,6 +119,8 @@ def load_config(path: Path) -> Config:
         raise ValueError(f"split_ratios must have 3 entries, got {len(ratios)}")
     if abs(sum(ratios) - 1.0) > 1e-6:
         raise ValueError(f"split_ratios must sum to 1.0, got {sum(ratios)}")
+    if any(ratio <= 0.0 for ratio in ratios):
+        raise ValueError(f"split_ratios must all be positive, got {ratios}")
 
     zoom_levels = tuple(float(z) for z in data.get("zoom_levels", (0.5, 0.25)))
     if not zoom_levels:
@@ -131,41 +135,98 @@ def load_config(path: Path) -> Config:
     if len(set(seeds)) != len(seeds):
         raise ValueError(f"seeds must be unique, got {seeds}")
 
+    categories = [str(c) for c in data.get("categories", [])]
+    if any(not category.strip() for category in categories):
+        raise ValueError("categories must not contain blank names")
+    if len(set(categories)) != len(categories):
+        raise ValueError(f"categories must be unique, got {categories}")
+
     image_size = int(data.get("image_size", 224))
     if image_size < 16:
         raise ValueError(f"image_size must be at least 16, got {image_size}")
 
+    batch_size = int(data.get("batch_size", 32))
+    epochs = int(data.get("epochs", 15))
+    learning_rate = float(data.get("learning_rate", 3e-4))
+    weight_decay = float(data.get("weight_decay", 1e-4))
+    num_workers = int(data.get("num_workers", 0))
+    n_synthetic_positives = int(data.get("n_synthetic_positives", 0))
+    min_crop_size = int(data.get("min_crop_size", 32))
+    headroom_threshold_pp = float(data.get("headroom_threshold_pp", 2.0))
+    if batch_size < 1:
+        raise ValueError(f"batch_size must be positive, got {batch_size}")
+    if epochs < 1:
+        raise ValueError(f"epochs must be positive, got {epochs}")
+    if not math.isfinite(learning_rate) or learning_rate <= 0.0:
+        raise ValueError(
+            f"learning_rate must be finite and positive, got {learning_rate}"
+        )
+    if not math.isfinite(weight_decay) or weight_decay < 0.0:
+        raise ValueError(
+            f"weight_decay must be finite and non-negative, got {weight_decay}"
+        )
+    if num_workers < 0:
+        raise ValueError(f"num_workers must be non-negative, got {num_workers}")
+    if n_synthetic_positives < 0:
+        raise ValueError(
+            f"n_synthetic_positives must be non-negative, got {n_synthetic_positives}"
+        )
+    if min_crop_size < 1:
+        raise ValueError(f"min_crop_size must be positive, got {min_crop_size}")
+    if not math.isfinite(headroom_threshold_pp) or headroom_threshold_pp < 0.0:
+        raise ValueError(
+            "headroom_threshold_pp must be finite and non-negative, "
+            f"got {headroom_threshold_pp}"
+        )
+
     return Config(
         dataset_root=Path(_require(data, "dataset_root")).expanduser(),
         output_dir=Path(data.get("output_dir", "outputs")).expanduser(),
-        categories=[str(c) for c in data.get("categories", [])],
+        categories=categories,
         backbone=backbone,
         pretrained=bool(data.get("pretrained", True)),
         allow_random_fallback=bool(data.get("allow_random_fallback", False)),
         image_size=image_size,
-        batch_size=int(data.get("batch_size", 32)),
-        epochs=int(data.get("epochs", 15)),
-        learning_rate=float(data.get("learning_rate", 3e-4)),
-        weight_decay=float(data.get("weight_decay", 1e-4)),
+        batch_size=batch_size,
+        epochs=epochs,
+        learning_rate=learning_rate,
+        weight_decay=weight_decay,
         seed=int(data.get("seed", 0)),
         seeds=[int(s) for s in data.get("seeds", [int(data.get("seed", 0))])],
         device=str(data.get("device", "cuda")),
-        num_workers=int(data.get("num_workers", 0)),
+        num_workers=num_workers,
         degrade_axis=axis,
         severities=severities,
-        n_synthetic_positives=int(data.get("n_synthetic_positives", 0)),
+        n_synthetic_positives=n_synthetic_positives,
         split_ratios=(ratios[0], ratios[1], ratios[2]),
         zoom_levels=zoom_levels,
-        min_crop_size=int(data.get("min_crop_size", 32)),
-        headroom_threshold_pp=float(data.get("headroom_threshold_pp", 2.0)),
+        min_crop_size=min_crop_size,
+        headroom_threshold_pp=headroom_threshold_pp,
         extra={k: v for k, v in data.items() if k not in _KNOWN_KEYS},
     )
 
 
 _KNOWN_KEYS = {
-    "dataset_root", "output_dir", "categories", "backbone", "pretrained",
-    "allow_random_fallback", "image_size",
-    "batch_size", "epochs", "learning_rate", "weight_decay", "seed", "device",
-    "num_workers", "degrade_axis", "severities", "n_synthetic_positives", "seeds",
-    "split_ratios", "zoom_levels", "min_crop_size", "headroom_threshold_pp",
+    "dataset_root",
+    "output_dir",
+    "categories",
+    "backbone",
+    "pretrained",
+    "allow_random_fallback",
+    "image_size",
+    "batch_size",
+    "epochs",
+    "learning_rate",
+    "weight_decay",
+    "seed",
+    "device",
+    "num_workers",
+    "degrade_axis",
+    "severities",
+    "n_synthetic_positives",
+    "seeds",
+    "split_ratios",
+    "zoom_levels",
+    "min_crop_size",
+    "headroom_threshold_pp",
 }

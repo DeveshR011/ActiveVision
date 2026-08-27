@@ -16,6 +16,7 @@ Baselines drawn for reference:
 * **F** RL without restoration actions.
 * **G** RL with gated restoration.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -26,7 +27,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from stable_baselines3 import PPO  # noqa: E402
 from stable_baselines3.common.monitor import Monitor  # noqa: E402
@@ -48,13 +48,17 @@ from activevision.seeding import set_seed  # noqa: E402
 from activevision.vram import snapshot  # noqa: E402
 
 
-def load_tuned_params(output_dir: Path, fallback, category: str | None = None) -> dict[str, float]:
+def load_tuned_params(
+    output_dir: Path, fallback, category: str | None = None
+) -> dict[str, float]:
     """Prefer hyperparameters fitted on validation over library defaults.
 
     The cascade gets its thresholds tuned; comparing it against PPO on stock
     defaults would test default hyperparameters rather than the method.
     """
-    candidates = [Path(output_dir) / f"ppo_best_params_{category}.json"] if category else []
+    candidates = (
+        [Path(output_dir) / f"ppo_best_params_{category}.json"] if category else []
+    )
     candidates.append(Path(output_dir) / "ppo_best_params.json")
     path = next((c for c in candidates if c.is_file()), candidates[-1])
     if not path.is_file():
@@ -94,9 +98,9 @@ def load_tuned_params(output_dir: Path, fallback, category: str | None = None) -
 # "does it help at all" -- and must be labelled counterfactual wherever it
 # appears.
 TIER3_PRICINGS: dict[str, float] = {
-    "resident": 326.0,        # measured, SD-Turbo kept in VRAM
-    "swapped": 16180.0,       # measured, model loaded per call (98% load swap)
-    "counterfactual": 1.0,    # FICTIONAL: what if restoration were free?
+    "resident": 326.0,  # measured, SD-Turbo kept in VRAM
+    "swapped": 16180.0,  # measured, model loaded per call (98% load swap)
+    "counterfactual": 1.0,  # FICTIONAL: what if restoration were free?
 }
 DEFAULT_PRICING = "resident"
 
@@ -150,7 +154,9 @@ def build_standin_restorers() -> dict[Tier, object]:
     }
 
 
-def make_restorers(with_restoration: bool, shared: dict[Tier, object]) -> dict[Tier, object]:
+def make_restorers(
+    with_restoration: bool, shared: dict[Tier, object]
+) -> dict[Tier, object]:
     """Baseline F gets no restorers; baseline G gets the shared ladder."""
     return dict(shared) if with_restoration else {}
 
@@ -232,7 +238,9 @@ def train_point(
     holdout = InspectionEnv(manifest.test, predictor, variant)
     metrics = evaluate_policy(model, holdout, episodes=len(manifest.test))
     return {
-        "method": "G (RL + restoration)" if with_restoration else "F (RL, inspection only)",
+        "method": "G (RL + restoration)"
+        if with_restoration
+        else "F (RL, inspection only)",
         "cost_weight": cost_weight,
         "tier3_pricing": pricing if with_restoration else "n/a",
         "tier3_cost": TIER3_PRICINGS[pricing] if with_restoration else float("nan"),
@@ -253,14 +261,19 @@ def plot(points: pd.DataFrame, cascade: pd.DataFrame | None, path: Path) -> None
     if cascade is not None and not cascade.empty:
         curve = cascade.sort_values("mean_cost")
         axis.plot(
-            curve["mean_cost"], curve["accuracy"],
-            "o-", color="#5d878f", label="E: tuned early-exit cascade",
+            curve["mean_cost"],
+            curve["accuracy"],
+            "o-",
+            color="#5d878f",
+            label="E: tuned early-exit cascade",
         )
 
     for method, group in points.groupby("method"):
         curve = group.sort_values("mean_cost")
         axis.plot(
-            curve["mean_cost"], curve["accuracy"], "s-",
+            curve["mean_cost"],
+            curve["accuracy"],
+            "s-",
             label=method,
             color="#b4413c" if method.startswith("G") else "#d2ba4c",
         )
@@ -268,7 +281,9 @@ def plot(points: pd.DataFrame, cascade: pd.DataFrame | None, path: Path) -> None
     baseline = points.attrs.get("baseline_accuracy")
     if baseline is not None:
         axis.axhline(baseline, ls="--", color="#666", lw=1)
-        axis.plot([1.0], [baseline], "k*", markersize=14, label="A: full image (cost 1.0)")
+        axis.plot(
+            [1.0], [baseline], "k*", markersize=14, label="A: full image (cost 1.0)"
+        )
 
     axis.set_xscale("log")
     axis.set_xlabel("mean compute per image (base forward passes, log scale)")
@@ -283,7 +298,9 @@ def plot(points: pd.DataFrame, cascade: pd.DataFrame | None, path: Path) -> None
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Pareto sweep (spec section 6)")
-    parser.add_argument("--config", type=Path, default=Path("configs/train_full_smallcnn.yaml"))
+    parser.add_argument(
+        "--config", type=Path, default=Path("configs/train_full_smallcnn.yaml")
+    )
     parser.add_argument("--category", default=None)
     parser.add_argument(
         "--cost-weights", nargs="+", type=float, default=[0.0, 0.02, 0.05, 0.15, 0.4]
@@ -292,16 +309,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--restoration", choices=["both", "off", "on"], default="both")
     parser.add_argument("--n-envs", type=int, default=8)
     parser.add_argument(
-        "--seed", type=int, default=None,
+        "--seed",
+        type=int,
+        default=None,
         help="which trained seed to sweep; defaults to the first in the config",
     )
     parser.add_argument(
-        "--restorers", choices=["real", "standin"], default="real",
+        "--restorers",
+        choices=["real", "standin"],
+        default="real",
         help="real = Real-ESRGAN + SD-Turbo; standin = the sharpener ablation",
     )
-    parser.add_argument("--tier2-weights", type=Path, default=Path("weights/RealESRGAN_x4.pth"))
     parser.add_argument(
-        "--pricings", nargs="+", default=[DEFAULT_PRICING],
+        "--tier2-weights", type=Path, default=Path("weights/RealESRGAN_x4.pth")
+    )
+    parser.add_argument(
+        "--pricings",
+        nargs="+",
+        default=[DEFAULT_PRICING],
         choices=list(TIER3_PRICINGS),
         help="Tier 3 prices to sweep. 'counterfactual' is FICTIONAL and labelled as such.",
     )
@@ -315,8 +340,11 @@ def main(argv: list[str] | None = None) -> int:
 
     manifest = load_manifest(base.manifest_path(category, seed))
     predictor = build_predictor(
-        base.checkpoint_path(category, seed), base.device,
-        batched=True, max_batch=max(args.n_envs, 8),
+        base.checkpoint_path(category, seed),
+        base.device,
+        batched=True,
+        max_batch=max(args.n_envs, 8),
+        severity=env_config.degrade_severity,
     )
     tuned = load_tuned_params(base.output_dir, ppo_config, category)
 
@@ -343,10 +371,19 @@ def main(argv: list[str] | None = None) -> int:
         for pricing in pricings:
             for cost_weight in args.cost_weights:
                 row = train_point(
-                    base, env_config, ppo_config, manifest, predictor,
-                    cost_weight, with_restoration, args.timesteps,
-                    tuned=tuned, n_envs=args.n_envs,
-                    shared_restorers=shared, pricing=pricing, seed=seed,
+                    base,
+                    env_config,
+                    ppo_config,
+                    manifest,
+                    predictor,
+                    cost_weight,
+                    with_restoration,
+                    args.timesteps,
+                    tuned=tuned,
+                    n_envs=args.n_envs,
+                    shared_restorers=shared,
+                    pricing=pricing,
+                    seed=seed,
                 )
                 rows.append(row)
                 tag = f" [{pricing}]" if with_restoration else ""
@@ -366,7 +403,9 @@ def main(argv: list[str] | None = None) -> int:
     baseline_path = base.output_dir / "baseline_a.csv"
     if baseline_path.is_file():
         baseline = pd.read_csv(baseline_path)
-        clean = baseline[(baseline["category"] == category) & (baseline["severity"] == 0)]
+        clean = baseline[
+            (baseline["category"] == category) & (baseline["severity"] == 0)
+        ]
         if not clean.empty:
             points.attrs["baseline_accuracy"] = float(clean.iloc[0]["accuracy"])
 
@@ -385,12 +424,27 @@ def main(argv: list[str] | None = None) -> int:
     )
     (base.output_dir / "pareto_action_mix.json").write_text(
         json.dumps(
-            {f"{r['method']}|cw={r['cost_weight']}": r["action_fractions"] for r in rows},
+            {
+                f"{r['method']}|cw={r['cost_weight']}": r["action_fractions"]
+                for r in rows
+            },
             indent=2,
         ),
         encoding="utf-8",
     )
     plot(points, cascade, base.output_dir / "pareto.png")
+    (base.output_dir / f"pareto_calibration_v1_s{seed}.json").write_text(
+        json.dumps(
+            {
+                "decision_rule": "checkpoint calibration by severity",
+                "seed": seed,
+                "category": category,
+                "n_points": len(rows),
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
 
     print(f"\nwritten to {base.output_dir / 'pareto.png'}")
     print(f"VRAM: {snapshot()}")

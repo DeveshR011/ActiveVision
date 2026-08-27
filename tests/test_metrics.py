@@ -14,7 +14,9 @@ from activevision.metrics import (
 
 
 def test_accuracy_hand_computed() -> None:
-    assert accuracy(np.array([0, 0, 1, 1, 1]), np.array([0, 1, 1, 1, 0])) == pytest.approx(3 / 5)
+    assert accuracy(
+        np.array([0, 0, 1, 1, 1]), np.array([0, 1, 1, 1, 0])
+    ) == pytest.approx(3 / 5)
 
 
 def test_accuracy_perfect_and_zero() -> None:
@@ -27,7 +29,9 @@ def test_macro_f1_hand_computed() -> None:
     # y_true 0,0,1,1,1 / y_pred 0,1,1,1,0
     # class 1: tp=2 fp=1 fn=1 -> F1 = 2/3 ; class 0: tp=1 fp=1 fn=1 -> F1 = 1/2
     # macro = (2/3 + 1/2) / 2 = 7/12
-    assert macro_f1(np.array([0, 0, 1, 1, 1]), np.array([0, 1, 1, 1, 0])) == pytest.approx(7 / 12)
+    assert macro_f1(
+        np.array([0, 0, 1, 1, 1]), np.array([0, 1, 1, 1, 0])
+    ) == pytest.approx(7 / 12)
 
 
 def test_macro_f1_handles_a_class_never_predicted() -> None:
@@ -38,16 +42,22 @@ def test_macro_f1_handles_a_class_never_predicted() -> None:
 
 
 def test_auroc_perfectly_separable() -> None:
-    assert auroc(np.array([0, 0, 1, 1]), np.array([0.1, 0.2, 0.8, 0.9])) == pytest.approx(1.0)
+    assert auroc(
+        np.array([0, 0, 1, 1]), np.array([0.1, 0.2, 0.8, 0.9])
+    ) == pytest.approx(1.0)
 
 
 def test_auroc_inverted_is_zero() -> None:
-    assert auroc(np.array([0, 0, 1, 1]), np.array([0.9, 0.8, 0.2, 0.1])) == pytest.approx(0.0)
+    assert auroc(
+        np.array([0, 0, 1, 1]), np.array([0.9, 0.8, 0.2, 0.1])
+    ) == pytest.approx(0.0)
 
 
 def test_auroc_hand_computed_partial() -> None:
     # positives 0.8, 0.3 ; negatives 0.5, 0.1 -> 3 of 4 pairs correctly ordered
-    assert auroc(np.array([1, 1, 0, 0]), np.array([0.8, 0.3, 0.5, 0.1])) == pytest.approx(0.75)
+    assert auroc(
+        np.array([1, 1, 0, 0]), np.array([0.8, 0.3, 0.5, 0.1])
+    ) == pytest.approx(0.75)
 
 
 def test_auroc_counts_ties_as_half() -> None:
@@ -65,7 +75,9 @@ def test_ece_is_zero_for_perfect_calibration() -> None:
 
 def test_ece_is_one_for_maximal_miscalibration() -> None:
     y = np.array([0, 1, 0, 1])
-    assert expected_calibration_error(y, 1 - y, np.ones(4), n_bins=10) == pytest.approx(1.0)
+    assert expected_calibration_error(y, 1 - y, np.ones(4), n_bins=10) == pytest.approx(
+        1.0
+    )
 
 
 def test_ece_hand_computed_two_bins() -> None:
@@ -76,7 +88,9 @@ def test_ece_hand_computed_two_bins() -> None:
     y_true = np.array([1, 0, 1, 0])
     y_pred = np.array([1, 1, 1, 1])
     y_conf = np.array([0.3, 0.5, 0.9, 0.7])
-    assert expected_calibration_error(y_true, y_pred, y_conf, n_bins=2) == pytest.approx(0.2)
+    assert expected_calibration_error(
+        y_true, y_pred, y_conf, n_bins=2
+    ) == pytest.approx(0.2)
 
 
 def test_ece_ignores_empty_bins() -> None:
@@ -121,3 +135,32 @@ def test_length_mismatch_raises() -> None:
 def test_empty_input_raises() -> None:
     with pytest.raises(ValueError):
         evaluate(np.array([]), np.array([]))
+
+
+@pytest.mark.parametrize("bad", (np.nan, np.inf, -np.inf))
+def test_evaluate_rejects_non_finite_probabilities(bad: float) -> None:
+    with pytest.raises(ValueError, match="NaN or infinity"):
+        evaluate(np.array([0, 1]), np.array([0.2, bad]))
+
+
+@pytest.mark.parametrize("bad", (-0.01, 1.01))
+def test_evaluate_rejects_out_of_range_probabilities(bad: float) -> None:
+    with pytest.raises(ValueError, match=r"\[0, 1\]"):
+        evaluate(np.array([0, 1]), np.array([0.2, bad]))
+
+
+def test_evaluate_rejects_non_binary_labels() -> None:
+    with pytest.raises(ValueError, match="only 0 and 1"):
+        evaluate(np.array([0, 2]), np.array([0.2, 0.8]))
+
+
+def test_auroc_rejects_non_finite_scores() -> None:
+    with pytest.raises(ValueError, match="NaN or infinity"):
+        auroc(np.array([0, 1]), np.array([0.2, np.nan]))
+
+
+def test_ece_rejects_invalid_confidence() -> None:
+    with pytest.raises(ValueError, match=r"\[0, 1\]"):
+        expected_calibration_error(
+            np.array([0, 1]), np.array([0, 1]), np.array([0.8, 1.2])
+        )

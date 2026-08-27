@@ -9,6 +9,7 @@ Thresholds are fitted on the validation split and evaluated on test. Tuning on
 test would make the cascade look better than it is and quietly hand the RL
 agent an unfair win.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,8 +21,14 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 
-from activevision.baselines.cascade import pareto_frontier, run_cascade, stage_costs, tune_thresholds
+from activevision.baselines.cascade import (
+    pareto_frontier,
+    run_cascade,
+    stage_costs,
+    tune_thresholds,
+)
 from activevision.aggregate import aggregate_seeds
+from activevision.calibration import Calibration
 from activevision.config import Config, load_config
 from activevision.data.mvtec import MVTecDataset
 from activevision.data.splits import Sample, load_manifest
@@ -84,6 +91,9 @@ def run_category(
     rows: list[dict[str, object]] = []
 
     for severity in config.severities:
+        calibration = Calibration.from_dict(
+            (checkpoint.get("calibration") or {}).get(str(severity))
+        )
         val_probs, val_labels = stage_probabilities(
             runner, manifest.val, config, resolutions, severity
         )
@@ -93,8 +103,14 @@ def run_category(
 
         # The headline operating point, tuned at the same cost_weight the RL
         # agent is trained with so the two are answering the same question.
-        thresholds = tune_thresholds(val_probs, val_labels, costs, cost_weight=0.05)
-        result = run_cascade(test_probs, thresholds, costs)
+        thresholds = tune_thresholds(
+            val_probs,
+            val_labels,
+            costs,
+            cost_weight=0.05,
+            calibration=calibration,
+        )
+        result = run_cascade(test_probs, thresholds, costs, calibration=calibration)
         report = result.report(test_labels)
         rows.append(
             {
@@ -118,9 +134,11 @@ def run_category(
         )
 
         # The whole curve, tuned on validation and reported on test.
-        for point in pareto_frontier(val_probs, val_labels, costs):
+        for point in pareto_frontier(
+            val_probs, val_labels, costs, calibration=calibration
+        ):
             tuned = tuple(point["thresholds"])
-            test_result = run_cascade(test_probs, tuned, costs)
+            test_result = run_cascade(test_probs, tuned, costs, calibration=calibration)
             test_report = test_result.report(test_labels)
             rows.append(
                 {
@@ -163,7 +181,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"no trained baselines in {config.output_dir}; run train_baseline first")
         return 1
 
-    print(f"cascade stages: {resolutions} (costs {stage_costs(resolutions, config.image_size)})")
+    print(
+        f"cascade stages: {resolutions} (costs {stage_costs(resolutions, config.image_size)})"
+    )
     with vram_report("cascade"):
         results = pd.concat(
             [
@@ -185,6 +205,17 @@ def main(argv: list[str] | None = None) -> int:
     }
     (config.output_dir / "cascade_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
+    )
+    (config.output_dir / "cascade_calibration_v1.json").write_text(
+        json.dumps(
+            {
+                "decision_rule": "checkpoint calibration by severity",
+                "seeds": config.seeds,
+                "categories": categories,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
     )
 
     if len(config.seeds) > 1:
