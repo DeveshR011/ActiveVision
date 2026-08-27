@@ -143,27 +143,29 @@ before the backbone choice is written up:
 
 ## Status
 
-**All six steps of the spec's build order are implemented. 275 tests pass, and
-the full pipeline runs end to end** (`scripts/run_all.py`, 7/7 stages green).
+**The six-step implementation is complete, with 434 tests passing and one
+skipped.** The full pipeline runs end to end through `scripts/run_all.py`.
 
-Measured results are in [RESULTS.md](RESULTS.md), now with **real ImageNet
-weights, real restoration models, and 5-seed error bars**. The headline: at the
-hard operating point the RL agent with gated restoration reaches **0.648 vs
-0.500 for full-image inference and 0.546 for the tuned cascade, at half the
-compute** — though that number is single-seed and carries a caveat recorded in
-§4.
+[RESULTS.md](RESULTS.md) reports Phase 3 on five real MVTec AD categories, using
+real ImageNet weights, real restoration models, and five split seeds. The main
+finding is that oracle crop headroom grows as defects get smaller: mean
+headroom ranges from 20.0 to 39.4 percentage points, and 74 of 75 kill-check
+cells clear the 2-point threshold. These results use a supervised MVTec
+re-split, so they are **not comparable to unsupervised anomaly-detection
+leaderboards**.
 
-All three restoration tiers now run on real weights (Real-ESRGAN via spandrel,
-SD-Turbo via diffusers) and all three costs are measured, not assumed.
+The evidence is intentionally mixed rather than presented as a finished win:
 
-Still outstanding:
+- The tuned cascade matches full-image accuracy within 0.2 points while using
+  about 20% less compute.
+- The diffusion consistency signal is **not established**: at the tested
+  operating point it recalls 9.2% of errors, and a classical stochastic
+  ablation performs better.
+- The Pareto F-vs-G sweep is incomplete (3 of 9 seed-0 points), and the
+  policy-to-oracle gap has not yet been measured on MVTec.
+- `toothbrush` has only 12 test images, so its result is reported as
+  underpowered.
 
-- **MVTec AD** is licence-gated and not included. Everything ran on synthetic
-  data with from-scratch weights, so nothing transfers without re-running.
-- `download.pytorch.org` is unreachable, so torchvision pretrained weights are
-  unavailable. `timm` reaches ImageNet weights through HuggingFace, which does
-  work — rewiring the default backbones through timm would remove the single
-  largest caveat on every number here.
-- Single seed throughout: no error bars.
-- The consistency signal fires on 2.6% of images and misses 85% of errors; it
-  needs a lower threshold or a continuous score before it is usable.
+For the exact measurements, limitations, and provenance, read
+[RESULTS.md](RESULTS.md). For the next reproducible steps and the local-artifact
+inventory, read [RESUME.md](RESUME.md).
