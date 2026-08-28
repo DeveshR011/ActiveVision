@@ -2,6 +2,7 @@ param(
     [int]$ExistingComparePid = 0,
     [int]$TuneTimesteps = 20000,
     [int]$ParetoTimesteps = 30000,
+    [switch]$StartTraining,
     [switch]$Force
 )
 
@@ -53,6 +54,28 @@ try {
             "-m", "activevision.experiments.compare_baselines",
             "--config", "configs/mvtec.yaml"
         )
+    }
+
+    Invoke-Logged "consistency_stochastic" @(
+        "-m", "activevision.experiments.consistency_experiment",
+        "--config", "configs/mvtec.yaml", "--restorer", "stochastic"
+    )
+    Invoke-Logged "consistency_diffusion" @(
+        "-m", "activevision.experiments.consistency_experiment",
+        "--config", "configs/mvtec.yaml", "--restorer", "diffusion"
+    )
+    Invoke-Logged "artifact_preflight" @(
+        "scripts/preflight.py", "--config", "configs/mvtec.yaml", "--artifacts-only"
+    )
+    Invoke-Logged "pretraining_readiness" @(
+        "scripts/pretraining_readiness.py", "--config", "configs/mvtec.yaml"
+    )
+    if (-not $StartTraining) {
+        Write-Status "pretraining" "ready_training_not_started" @{
+            readiness = (Join-Path $OutputDir "pretraining_readiness.json")
+            next_command = "powershell -ExecutionPolicy Bypass -File scripts/run_pretraining_protocol.ps1 -StartTraining"
+        }
+        exit 0
     }
 
     Invoke-Logged "ppo_pilot_pill" @(

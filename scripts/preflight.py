@@ -431,6 +431,16 @@ CHECKS: list[Callable[[Config], Result]] = [
     check_parallel_env_vram,
 ]
 
+NON_TRAINING_CHECKS: list[Callable[[Config], Result]] = [
+    check_environment,
+    check_dataset,
+    check_splits,
+    check_real_artifacts,
+    check_vram_headroom,
+    check_env_contract,
+    check_parallel_env_vram,
+]
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
@@ -442,7 +452,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--artifacts-only",
         action="store_true",
-        help="validate all persisted artefacts plus one real batched rollout; do not train",
+        help=(
+            "run every non-training check, including all persisted artifacts, "
+            "one real batched rollout, environment contracts, and VRAM"
+        ),
     )
     args = parser.parse_args(argv)
 
@@ -450,7 +463,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"preflight against {args.config}\n" + "-" * 78)
 
     results: list[Result] = []
-    checks = [check_real_artifacts] if args.artifacts_only else CHECKS
+    checks = NON_TRAINING_CHECKS if args.artifacts_only else CHECKS
     for check in checks:
         try:
             result = check(config)

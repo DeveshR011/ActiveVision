@@ -39,6 +39,12 @@ stage cascade "$OUT/cascade_calibration_v1.json" \
 stage compare_baselines "$OUT/compare_baselines_calibration_v1.json" \
   py -3.14 -m activevision.experiments.compare_baselines --config configs/mvtec.yaml
 
+if [ "${START_TRAINING:-0}" != "1" ]; then
+  say "STOP  training requires explicit START_TRAINING=1"
+  say "Use scripts/run_pretraining_protocol.ps1 for the inference-only readiness audit"
+  exit 2
+fi
+
 stage ppo_pilot_pill "$OUT/ppo_tuning_pill_pilot.csv" \
   py -3.14 scripts/tune_ppo.py --config configs/mvtec_hard.yaml \
     --stage pilot --category pill --seed 0 --timesteps 20000 --n-envs 4

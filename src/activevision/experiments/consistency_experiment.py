@@ -25,6 +25,7 @@ signal does not work, which is worth knowing before building a system on it.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -37,6 +38,12 @@ import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 
 from activevision.calibration import Calibration  # noqa: E402
+from activevision.artifacts import (  # noqa: E402
+    atomic_write_csv,
+    atomic_write_json,
+    experiment_provenance,
+    sha256_file,
+)
 from activevision.config import Config, load_config  # noqa: E402
 from activevision.data.mvtec import MVTecDataset  # noqa: E402
 from activevision.data.splits import load_manifest  # noqa: E402
@@ -92,6 +99,7 @@ def run_category(
     threshold: float,
     max_images: int | None = None,
     split_seed: int = 0,
+    restorer=None,
 ) -> pd.DataFrame:
     """Collect per-image agreement and correctness across severities.
 
@@ -111,7 +119,9 @@ def run_category(
     model = BinaryClassifier(checkpoint["backbone"], pretrained=False)
     model.load_state_dict(checkpoint["state_dict"])
     runner = ClassifierRunner(model, device=config.device)
-    restorer = build_restorer(restorer_kind, config.device)
+    owns_restorer = restorer is None
+    if restorer is None:
+        restorer = build_restorer(restorer_kind, config.device)
 
     rows: list[dict[str, object]] = []
     for severity in config.severities:
@@ -166,7 +176,7 @@ def run_category(
             f"flagged {np.mean([r['flagged'] for r in rows if r['severity'] == severity]):.3f}  "
             f"acc {np.mean([r['majority_correct'] for r in rows if r['severity'] == severity]):.3f}"
         )
-    if hasattr(restorer, "unload"):
+    if owns_restorer and hasattr(restorer, "unload"):
         restorer.unload()
     return pd.DataFrame.from_records(rows)
 
@@ -363,50 +373,98 @@ def main(argv: list[str] | None = None) -> int:
             "      which is the exact failure the signal exists to detect."
         )
 
-    with vram_report("consistency"):
-        results = pd.concat(
-            [
-                run_category(
-                    config,
-                    c,
-                    args.restorer,
-                    tuple(args.seeds),
-                    args.threshold,
-                    max_images=args.max_images,
-                    split_seed=s,
-                )
-                for s in config.seeds
-                for c in categories
-            ],
-            ignore_index=True,
-        )
-
     paths = result_paths(config.output_dir, args.restorer)
-    results.to_csv(paths["raw"], index=False)
-    summary = analyse(results)
-    summary_json = json.dumps(summary, indent=2)
-    paths["summary"].write_text(summary_json, encoding="utf-8")
-    plot(results, summary, paths["plot"])
-    (config.output_dir / f"consistency_calibration_v1_{args.restorer}.json").write_text(
+    artifact_hashes = [
+        {
+            "category": category,
+            "seed": seed,
+            "manifest": sha256_file(config.manifest_path(category, seed)),
+            "checkpoint": sha256_file(config.checkpoint_path(category, seed)),
+        }
+        for seed in config.seeds
+        for category in categories
+    ]
+    protocol_hash = hashlib.sha256(
         json.dumps(
             {
-                "decision_rule": "checkpoint calibration by severity",
+                "config": args.config.read_text(encoding="utf-8"),
                 "restorer": args.restorer,
-                "seeds": config.seeds,
+                "candidate_seeds": args.seeds,
+                "threshold": args.threshold,
+                "max_images": args.max_images,
+                "artifacts": artifact_hashes,
             },
-            indent=2,
-        ),
-        encoding="utf-8",
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()
+    if paths["raw"].is_file():
+        existing = pd.read_csv(paths["raw"], keep_default_na=False)
+        frames = (
+            [existing[existing["protocol_hash"] == protocol_hash]]
+            if "protocol_hash" in existing
+            else []
+        )
+    else:
+        frames: list[pd.DataFrame] = []
+    completed = {
+        (str(row.category), int(row.seed))
+        for frame in frames
+        for row in frame[["category", "seed"]].drop_duplicates().itertuples()
+    }
+
+    restorer = build_restorer(args.restorer, config.device)
+    try:
+        with vram_report("consistency"):
+            for split_seed in config.seeds:
+                for category in categories:
+                    key = (category, split_seed)
+                    if key in completed:
+                        print(f"  SKIP completed {category} seed {split_seed}")
+                        continue
+                    frame = run_category(
+                        config,
+                        category,
+                        args.restorer,
+                        tuple(args.seeds),
+                        args.threshold,
+                        max_images=args.max_images,
+                        split_seed=split_seed,
+                        restorer=restorer,
+                    )
+                    frame["protocol_hash"] = protocol_hash
+                    frames.append(frame)
+                    completed.add(key)
+                    atomic_write_csv(paths["raw"], pd.concat(frames, ignore_index=True))
+    finally:
+        if hasattr(restorer, "unload"):
+            restorer.unload()
+
+    results = pd.concat(frames, ignore_index=True)
+    atomic_write_csv(paths["raw"], results)
+    summary = analyse(results)
+    summary["protocol_hash"] = protocol_hash
+    summary["provenance"] = experiment_provenance(
+        args.config, experiment=f"consistency_{args.restorer}"
+    )
+    atomic_write_json(paths["summary"], summary)
+    plot(results, summary, paths["plot"])
+    atomic_write_json(
+        config.output_dir / f"consistency_calibration_v1_{args.restorer}.json",
+        {
+            "decision_rule": "checkpoint calibration by severity",
+            "restorer": args.restorer,
+            "seeds": config.seeds,
+            "protocol_hash": protocol_hash,
+            "provenance": summary["provenance"],
+        },
     )
 
     # Backward-compatible generic names always mean the actual diffusion
     # claim. The stochastic ablation must never overwrite what report_phase3
     # reads as the contribution's result.
     if args.restorer == "diffusion":
-        results.to_csv(config.output_dir / "consistency_raw.csv", index=False)
-        (config.output_dir / "consistency_summary.json").write_text(
-            summary_json, encoding="utf-8"
-        )
+        atomic_write_csv(config.output_dir / "consistency_raw.csv", results)
+        atomic_write_json(config.output_dir / "consistency_summary.json", summary)
         plot(results, summary, config.output_dir / "consistency.png")
 
     print("\n" + "=" * 70)

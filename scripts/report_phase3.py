@@ -180,7 +180,7 @@ def consistency_section(out: Path) -> None:
 def pareto_section(out: Path) -> None:
     header("PARETO F vs G -- inspection alone against gated restoration")
     frames = []
-    for path in sorted(out.glob("pareto_sweep_s*.csv")):
+    for path in sorted(out.glob("pareto_sweep_*_s*.csv")):
         frame = pd.read_csv(path)
         frames.append(frame)
         print(f"  loaded {path.name}: {len(frame)} points")

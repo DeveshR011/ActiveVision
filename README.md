@@ -26,7 +26,7 @@ bare `python` resolves to a 3.13 shim with no torch.
 | Restoration | spandrel 0.4.2 (Tier 2), diffusers 0.37.1 (Tier 3) |
 
 ```bash
-py -3.14 -m pip install -e ".[dev]"
+py -3.14 -m pip install -e ".[rl,restoration,dev]"
 ```
 
 ## Layout
@@ -77,11 +77,13 @@ py -3.14 -m pytest tests/ -q
 
 ### Pre-training evidence gate
 
-The expensive MVTec policy sweep is deliberately gated. It first completes the
-artifact-aware fixed-baseline matrix, runs a six-setting PPO pilot, evaluates
-only the two best sustained-learning settings across categories, freezes all
-input hashes and selections, and launches Pareto runs only for categories whose
-policy demonstrably improves beyond its untrained state.
+The expensive MVTec policy sweep is deliberately gated. The default command
+completes the artifact-aware fixed-baseline matrix, corrected consistency
+experiments, dependency checks, real-checkpoint inference, and VRAM checks,
+then stops. With explicit training authorization it runs a six-setting PPO
+pilot, evaluates only the two best sustained-learning settings across
+categories, freezes all input hashes and selections, and launches Pareto runs
+only for categories whose policy improves beyond its untrained state.
 
 On Windows, start or resume that sequence with:
 
@@ -93,6 +95,14 @@ Progress is written atomically to `outputs/protocol/STATUS.json`; each stage has
 its own log in the same directory. Training outputs are also incremental, so
 rerunning the command resumes completed baseline cells, tuning settings, and
 Pareto points instead of discarding them.
+
+That command performs inference-only evaluation and stops at
+`READY_FOR_TRAINING`. It never starts PPO implicitly. After reviewing
+`outputs/mvtec/pretraining_readiness.json`, training requires an explicit flag:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/run_pretraining_protocol.ps1 -StartTraining
+```
 
 ## Configs
 

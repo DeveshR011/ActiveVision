@@ -15,6 +15,7 @@ dependencies = [
     "pandas>=2.3",
     "pyyaml>=6.0",
     "tqdm>=4.67",
+    "scikit-learn>=1.8",
 ]
 
 # torch/torchvision are deliberately NOT listed: the installed build is a
@@ -22,7 +23,24 @@ dependencies = [
 # CPU wheel over the top.
 
 [project.optional-dependencies]
-dev = ["pytest>=9.0"]
+rl = [
+    "gymnasium>=0.29,<1.0",
+    "stable-baselines3>=2.9,<3.0",
+    "tensorboard>=2.20",
+]
+restoration = [
+    "accelerate>=1.12",
+    "diffusers>=0.37,<0.38",
+    "huggingface-hub>=1.4",
+    "safetensors>=0.7",
+    "spandrel>=0.4,<0.5",
+    "timm>=1.0,<2.0",
+    "transformers>=5.2,<6.0",
+]
+dev = [
+    "pytest>=9.0",
+    "ruff>=0.12",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
