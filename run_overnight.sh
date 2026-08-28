@@ -39,6 +39,23 @@ stage cascade "$OUT/cascade_calibration_v1.json" \
 stage compare_baselines "$OUT/compare_baselines_calibration_v1.json" \
   py -3.14 -m activevision.experiments.compare_baselines --config configs/mvtec.yaml
 
+stage ppo_pilot_pill "$OUT/ppo_tuning_pill_pilot.csv" \
+  py -3.14 scripts/tune_ppo.py --config configs/mvtec_hard.yaml \
+    --stage pilot --category pill --seed 0 --timesteps 20000 --n-envs 4
+
+if ! py -3.14 -c "import json; raise SystemExit(0 if json.load(open(r'$OUT/ppo_best_params_pill.json'))['learning_gate'] else 1)"; then
+  say "STOP  PPO pilot did not pass the sustained-learning gate"
+  exit 2
+fi
+
+stage ppo_shortlist_all "$OUT/ppo_tuning_complete_s0.json" \
+  py -3.14 scripts/tune_ppo.py --config configs/mvtec_hard.yaml \
+    --stage shortlist --pilot-category pill --shortlist-size 2 --category all \
+    --seed 0 --timesteps 20000 --n-envs 4
+
+stage freeze_protocol "$OUT/pretraining_protocol_v1.json" \
+  py -3.14 scripts/freeze_protocol.py --config configs/mvtec_hard.yaml
+
 # --- the actual contribution (spec section 3) ------------------------------
 # `--restorer diffusion` is explicit because it is load-bearing. The first run
 # used the old stochastic default, a classical parameter-jitter stand-in, and
@@ -61,19 +78,23 @@ stage consistency_diffusion "$OUT/consistency_calibration_v1_diffusion.json" \
 #
 # Seeds run as separate invocations, each renamed on completion, so a night that
 # finishes only two still yields two usable seeds.
-for seed in 0 1 2; do
-  stage "pareto_s${seed}" "$OUT/pareto_calibration_v1_s${seed}.json" \
-    py -3.14 -m activevision.experiments.pareto_sweep \
-      --config configs/mvtec_hard.yaml \
-      --seed "$seed" \
-      --timesteps 30000 \
-      --cost-weights 0.05 0.2 \
-      --pricings resident counterfactual \
-      --n-envs 4
-  if [ -f "$OUT/pareto_sweep.csv" ] && [ ! -f "$OUT/pareto_sweep_s${seed}.csv" ]; then
-    cp "$OUT/pareto_sweep.csv" "$OUT/pareto_sweep_s${seed}.csv"
-    say "saved pareto_sweep_s${seed}.csv"
+for category in screw pill toothbrush zipper tile; do
+  if ! py -3.14 -c "import json; p=json.load(open(r'$OUT/pretraining_protocol_v1.json')); raise SystemExit(0 if '$category' in p['eligible_categories'] else 1)"; then
+    say "SKIP  pareto_$category (failed sustained-learning gate)"
+    continue
   fi
+  for seed in 0 1 2; do
+    stage "pareto_${category}_s${seed}" \
+      "$OUT/pareto_calibration_v1_${category}_s${seed}.json" \
+      py -3.14 -m activevision.experiments.pareto_sweep \
+        --config configs/mvtec_hard.yaml \
+        --category "$category" \
+        --seed "$seed" \
+        --timesteps 30000 \
+        --cost-weights 0.05 0.2 \
+        --pricings resident counterfactual \
+        --n-envs 4
+  done
 done
 
 say "ALL DONE"

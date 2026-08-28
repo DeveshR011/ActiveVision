@@ -14,6 +14,7 @@ Tier 3's number includes the model load/unload swap, reported separately as
 well, because spec section 4 requires the swap latency to be part of the cost
 metric rather than treated as rounding error.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -27,7 +28,10 @@ import torch
 
 from activevision.models.classifier import BinaryClassifier, ClassifierRunner
 from activevision.restoration.base import Tier, TierUnavailable
-from activevision.restoration.classical import ClassicalRestorer, StochasticClassicalRestorer
+from activevision.restoration.classical import (
+    ClassicalRestorer,
+    StochasticClassicalRestorer,
+)
 from activevision.seeding import new_rng, set_seed
 from activevision.vram import empty_cache, snapshot
 
@@ -53,7 +57,9 @@ def measure_reference_pass(
     return elapsed
 
 
-def measure_restorer(restorer, image: np.ndarray, iterations: int, seeds: tuple[int, ...]):
+def measure_restorer(
+    restorer, image: np.ndarray, iterations: int, seeds: tuple[int, ...]
+):
     """Return ``(mean_seconds, mean_load_seconds, peak_vram_mb)`` for one tier."""
     empty_cache()
     baseline_mb = snapshot().allocated_mb
@@ -92,6 +98,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--tier3", choices=["diffusion", "stochastic", "skip"], default="stochastic"
     )
+    parser.add_argument(
+        "--tier3-residency",
+        choices=["resident", "swapped", "both"],
+        default="both",
+        help="measure the model kept loaded, loaded per call, or both",
+    )
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/step1"))
     args = parser.parse_args(argv)
 
@@ -103,11 +115,19 @@ def main(argv: list[str] | None = None) -> int:
     reference = measure_reference_pass(
         args.backbone, args.resolution, max(20, args.iterations), args.device
     )
-    print(f"reference forward pass: {reference * 1000:.3f} ms ({args.backbone} @ {args.resolution})\n")
+    print(
+        f"reference forward pass: {reference * 1000:.3f} ms ({args.backbone} @ {args.resolution})\n"
+    )
 
     rows: list[dict[str, object]] = []
 
-    def record(tier: Tier, label: str, restorer, n_calls: int) -> None:
+    def record(
+        tier: Tier,
+        label: str,
+        restorer,
+        n_calls: int,
+        pricing: str = "default",
+    ) -> None:
         try:
             seconds, load_seconds, vram_mb = measure_restorer(
                 restorer, image, args.iterations, seeds
@@ -122,6 +142,7 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "tier": tier.name,
                 "implementation": label,
+                "pricing": pricing,
                 "seconds": seconds,
                 "load_seconds": load_seconds,
                 "total_seconds": total_seconds,
@@ -154,16 +175,36 @@ def main(argv: list[str] | None = None) -> int:
         print("  SUPER_RESOLUTION   skipped (pass --tier2-weights to a spandrel .pth)")
 
     if args.tier3 == "diffusion":
-        from activevision.restoration.diffusion import DiffusionConfig, DiffusionRestorer
+        from activevision.restoration.diffusion import (
+            DiffusionConfig,
+            DiffusionRestorer,
+        )
 
+        residencies = (
+            ("resident", "swapped")
+            if args.tier3_residency == "both"
+            else (args.tier3_residency,)
+        )
+        for residency in residencies:
+            record(
+                Tier.GENERATIVE,
+                "sd-turbo",
+                DiffusionRestorer(
+                    DiffusionConfig(
+                        device=args.device,
+                        keep_resident=residency == "resident",
+                    )
+                ),
+                len(seeds),
+                pricing=residency,
+            )
+    elif args.tier3 == "stochastic":
         record(
             Tier.GENERATIVE,
-            "sd-turbo",
-            DiffusionRestorer(DiffusionConfig(device=args.device)),
+            "stochastic-classical",
+            StochasticClassicalRestorer(),
             len(seeds),
         )
-    elif args.tier3 == "stochastic":
-        record(Tier.GENERATIVE, "stochastic-classical", StochasticClassicalRestorer(), len(seeds))
 
     if not rows:
         print("nothing measured")
@@ -173,8 +214,15 @@ def main(argv: list[str] | None = None) -> int:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     table.to_csv(args.output_dir / "tier_costs.csv", index=False)
 
-    calibrated = {
-        row["tier"]: round(float(row["cost_units"]), 4) for _, row in table.iterrows()
+    calibrated: dict[str, float] = {}
+    for tier, group in table.groupby("tier"):
+        preferred = group[group["pricing"] == "swapped"]
+        row = preferred.iloc[0] if not preferred.empty else group.iloc[0]
+        calibrated[str(tier)] = round(float(row["cost_units"]), 4)
+    tier3_pricings = {
+        str(row["pricing"]): round(float(row["cost_units"]), 4)
+        for _, row in table[table["tier"] == Tier.GENERATIVE.name].iterrows()
+        if row["pricing"] in {"resident", "swapped"}
     }
     (args.output_dir / "tier_costs.json").write_text(
         json.dumps(
@@ -183,6 +231,7 @@ def main(argv: list[str] | None = None) -> int:
                 "backbone": args.backbone,
                 "resolution": args.resolution,
                 "tier_costs": calibrated,
+                "tier3_pricings": tier3_pricings,
             },
             indent=2,
         ),

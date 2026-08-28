@@ -1,0 +1,104 @@
+param(
+    [int]$ExistingComparePid = 0,
+    [int]$TuneTimesteps = 20000,
+    [int]$ParetoTimesteps = 30000,
+    [switch]$Force
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $RepoRoot
+$OutputDir = Join-Path $RepoRoot "outputs\mvtec"
+$RunDir = Join-Path $RepoRoot "outputs\protocol"
+New-Item -ItemType Directory -Force -Path $RunDir | Out-Null
+$StatusPath = Join-Path $RunDir "STATUS.json"
+
+function Write-Status([string]$Stage, [string]$State, [hashtable]$Extra = @{}) {
+    $body = @{
+        stage = $Stage
+        state = $State
+        updated_at = (Get-Date).ToString("o")
+        process_id = $PID
+    }
+    foreach ($key in $Extra.Keys) { $body[$key] = $Extra[$key] }
+    $temporary = "$StatusPath.tmp"
+    $body | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $temporary -Encoding utf8
+    Move-Item -Force -LiteralPath $temporary -Destination $StatusPath
+}
+
+function Invoke-Logged([string]$Name, [string[]]$Arguments) {
+    $log = Join-Path $RunDir "$Name.log"
+    Write-Status $Name "running" @{ log = $log }
+    & py -3.14 @Arguments *>&1 | Tee-Object -FilePath $log
+    if ($LASTEXITCODE -ne 0) {
+        Write-Status $Name "failed" @{ exit_code = $LASTEXITCODE; log = $log }
+        throw "$Name failed with exit code $LASTEXITCODE"
+    }
+    Write-Status $Name "complete" @{ log = $log }
+}
+
+try {
+    $comparisonMarker = Join-Path $OutputDir "compare_baselines_calibration_v1.json"
+    $waitedForComparison = $false
+    if ($ExistingComparePid -gt 0 -and (Get-Process -Id $ExistingComparePid -ErrorAction SilentlyContinue)) {
+        Write-Status "compare_baselines" "waiting" @{ child_process_id = $ExistingComparePid }
+        Wait-Process -Id $ExistingComparePid
+        $waitedForComparison = $true
+    }
+    # Always make one resumable pass after waiting. If the inherited process
+    # succeeded this is a cheap integrity pass; if it failed, missing cells are
+    # completed rather than trusting a stale marker from an older protocol.
+    if ($Force -or $waitedForComparison -or -not (Test-Path -LiteralPath $comparisonMarker)) {
+        Invoke-Logged "compare_baselines" @(
+            "-m", "activevision.experiments.compare_baselines",
+            "--config", "configs/mvtec.yaml"
+        )
+    }
+
+    Invoke-Logged "ppo_pilot_pill" @(
+        "scripts/tune_ppo.py", "--config", "configs/mvtec_hard.yaml",
+        "--stage", "pilot", "--category", "pill", "--seed", "0",
+        "--timesteps", "$TuneTimesteps", "--n-envs", "4"
+    )
+
+    $pilot = Get-Content -Raw -LiteralPath (Join-Path $OutputDir "ppo_best_params_pill.json") | ConvertFrom-Json
+    if (-not $pilot.learning_gate) {
+        Write-Status "ppo_pilot_pill" "blocked" @{
+            reason = "No pilot configuration passed the sustained-learning gate."
+        }
+        exit 2
+    }
+
+    Invoke-Logged "ppo_shortlist_all" @(
+        "scripts/tune_ppo.py", "--config", "configs/mvtec_hard.yaml",
+        "--stage", "shortlist", "--pilot-category", "pill",
+        "--shortlist-size", "2", "--category", "all", "--seed", "0",
+        "--timesteps", "$TuneTimesteps", "--n-envs", "4"
+    )
+
+    Invoke-Logged "freeze_protocol" @(
+        "scripts/freeze_protocol.py", "--config", "configs/mvtec_hard.yaml"
+    )
+    $protocol = Get-Content -Raw -LiteralPath (Join-Path $OutputDir "pretraining_protocol_v1.json") | ConvertFrom-Json
+    foreach ($category in $protocol.eligible_categories) {
+        foreach ($seed in 0, 1, 2) {
+            $name = "pareto_${category}_s${seed}"
+            $marker = Join-Path $OutputDir "pareto_calibration_v1_${category}_s${seed}.json"
+            if (-not $Force -and (Test-Path -LiteralPath $marker)) { continue }
+            Invoke-Logged $name @(
+                "-m", "activevision.experiments.pareto_sweep",
+                "--config", "configs/mvtec_hard.yaml", "--category", "$category",
+                "--seed", "$seed", "--timesteps", "$ParetoTimesteps",
+                "--cost-weights", "0.05", "0.2",
+                "--pricings", "resident", "counterfactual", "--n-envs", "4"
+            )
+        }
+    }
+    Write-Status "protocol" "complete" @{
+        eligible_categories = @($protocol.eligible_categories)
+        excluded_categories = @($protocol.excluded_categories)
+    }
+} catch {
+    Write-Status "protocol" "failed" @{ error = $_.Exception.Message }
+    throw
+}

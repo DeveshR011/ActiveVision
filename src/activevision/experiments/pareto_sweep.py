@@ -104,12 +104,29 @@ def load_tuned_params(
 # counterfactual price separates the two questions -- "is it affordable" from
 # "does it help at all" -- and must be labelled counterfactual wherever it
 # appears.
-TIER3_PRICINGS: dict[str, float] = {
+DEFAULT_TIER3_PRICINGS: dict[str, float] = {
     "resident": 326.0,  # measured, SD-Turbo kept in VRAM
     "swapped": 16180.0,  # measured, model loaded per call (98% load swap)
     "counterfactual": 1.0,  # FICTIONAL: what if restoration were free?
 }
+# Backward-compatible name for callers that need the documented fallback
+# prices. Runtime experiments use ``load_tier3_pricings`` instead.
+TIER3_PRICINGS = DEFAULT_TIER3_PRICINGS
 DEFAULT_PRICING = "resident"
+
+
+def load_tier3_pricings(output_dir: Path) -> dict[str, float]:
+    """Load measured hardware prices while retaining the labelled counterfactual."""
+    pricings = dict(DEFAULT_TIER3_PRICINGS)
+    path = Path(output_dir) / "tier_costs.json"
+    if path.is_file():
+        measured = json.loads(path.read_text(encoding="utf-8")).get(
+            "tier3_pricings", {}
+        )
+        for name in ("resident", "swapped"):
+            if name in measured:
+                pricings[name] = float(measured[name])
+    return pricings
 
 
 def build_real_restorers(
@@ -182,8 +199,10 @@ def train_point(
     shared_restorers: dict | None = None,
     pricing: str = DEFAULT_PRICING,
     seed: int = 0,
+    tier3_pricings: dict[str, float] | None = None,
 ) -> dict[str, object]:
     """Train one policy at one price of compute and score it on held-out data."""
+    tier3_pricings = tier3_pricings or DEFAULT_TIER3_PRICINGS
     set_seed(seed)
     variant = EnvConfig(
         max_steps=env_config.max_steps,
@@ -200,7 +219,7 @@ def train_point(
             timeout_penalty=env_config.reward.timeout_penalty,
         ),
         restorers=make_restorers(with_restoration, shared_restorers or {}),
-        tier_costs={**env_config.tier_costs, Tier.GENERATIVE: TIER3_PRICINGS[pricing]},
+        tier_costs={**env_config.tier_costs, Tier.GENERATIVE: tier3_pricings[pricing]},
         consistency_seeds=env_config.consistency_seeds,
         consistency_threshold=env_config.consistency_threshold,
     )
@@ -250,7 +269,7 @@ def train_point(
         else "F (RL, inspection only)",
         "cost_weight": cost_weight,
         "tier3_pricing": pricing if with_restoration else "n/a",
-        "tier3_cost": TIER3_PRICINGS[pricing] if with_restoration else float("nan"),
+        "tier3_cost": tier3_pricings[pricing] if with_restoration else float("nan"),
         "counterfactual": bool(with_restoration and pricing == "counterfactual"),
         "seed": seed,
         "category": manifest.category,
@@ -336,7 +355,7 @@ def main(argv: list[str] | None = None) -> int:
         "--pricings",
         nargs="+",
         default=[DEFAULT_PRICING],
-        choices=list(TIER3_PRICINGS),
+        choices=list(DEFAULT_TIER3_PRICINGS),
         help="Tier 3 prices to sweep. 'counterfactual' is FICTIONAL and labelled as such.",
     )
     args = parser.parse_args(argv)
@@ -356,6 +375,7 @@ def main(argv: list[str] | None = None) -> int:
         severity=env_config.degrade_severity,
     )
     tuned = load_tuned_params(base.output_dir, ppo_config, category)
+    tier3_pricings = load_tier3_pricings(base.output_dir)
 
     variants = {"both": [False, True], "off": [False], "on": [True]}[args.restoration]
 
@@ -373,8 +393,9 @@ def main(argv: list[str] | None = None) -> int:
                 "These cannot invent structure; do not report as restoration results."
             )
 
-    result_path = base.output_dir / f"pareto_sweep_s{seed}.csv"
-    action_path = base.output_dir / f"pareto_action_mix_s{seed}.json"
+    run_stem = f"{category}_s{seed}"
+    result_path = base.output_dir / f"pareto_sweep_{run_stem}.csv"
+    action_path = base.output_dir / f"pareto_action_mix_{run_stem}.json"
     protocol_hash = hashlib.sha256(
         json.dumps(
             {
@@ -384,6 +405,10 @@ def main(argv: list[str] | None = None) -> int:
                 "timesteps": args.timesteps,
                 "n_envs": args.n_envs,
                 "restorer_backend": args.restorers,
+                "tier3_pricings": tier3_pricings,
+                "tier_costs": {
+                    tier.name: cost for tier, cost in env_config.tier_costs.items()
+                },
                 "tuned": tuned,
             },
             sort_keys=True,
@@ -391,7 +416,12 @@ def main(argv: list[str] | None = None) -> int:
     ).hexdigest()
     rows: list[dict[str, object]]
     if result_path.is_file():
-        rows = pd.read_csv(result_path, keep_default_na=False).to_dict("records")
+        existing = pd.read_csv(result_path, keep_default_na=False)
+        rows = (
+            existing[existing["protocol_hash"] == protocol_hash].to_dict("records")
+            if "protocol_hash" in existing
+            else []
+        )
         print(f"  resuming with {len(rows)} completed points from {result_path}")
     else:
         rows = []
@@ -410,7 +440,7 @@ def main(argv: list[str] | None = None) -> int:
     completed = {condition_key(row) for row in rows}
     action_mixes = (
         json.loads(action_path.read_text(encoding="utf-8"))
-        if action_path.is_file()
+        if action_path.is_file() and rows
         else {}
     )
     for with_restoration in variants:
@@ -451,6 +481,7 @@ def main(argv: list[str] | None = None) -> int:
                     shared_restorers=shared,
                     pricing=pricing,
                     seed=seed,
+                    tier3_pricings=tier3_pricings,
                 )
                 row["protocol_hash"] = protocol_hash
                 rows.append(row)
@@ -501,12 +532,13 @@ def main(argv: list[str] | None = None) -> int:
         ]
 
     atomic_write_csv(
-        base.output_dir / "pareto_sweep.csv",
+        result_path,
         points.drop(columns=["action_fractions"], errors="ignore"),
     )
-    plot(points, cascade, base.output_dir / "pareto.png")
+    plot_path = base.output_dir / f"pareto_{run_stem}.png"
+    plot(points, cascade, plot_path)
     atomic_write_json(
-        base.output_dir / f"pareto_calibration_v1_s{seed}.json",
+        base.output_dir / f"pareto_calibration_v1_{run_stem}.json",
         {
             "decision_rule": "checkpoint calibration by severity",
             "seed": seed,
@@ -521,7 +553,7 @@ def main(argv: list[str] | None = None) -> int:
         },
     )
 
-    print(f"\nwritten to {base.output_dir / 'pareto.png'}")
+    print(f"\nwritten to {plot_path}")
     print(f"VRAM: {snapshot()}")
     return 0
 

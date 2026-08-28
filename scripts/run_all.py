@@ -128,11 +128,30 @@ def main(argv: list[str] | None = None) -> int:
             out / "compare_baselines_calibration_v1.json",
         ),
         (
-            "tune_ppo",
+            "tune_ppo_pilot",
             PYTHON
             + [
                 "scripts/tune_ppo.py",
                 *cfg,
+                "--stage",
+                "pilot",
+                "--category",
+                config.categories[0],
+                "--timesteps",
+                str(args.tune_timesteps),
+            ],
+            out / f"ppo_tuning_{config.categories[0]}_pilot.csv",
+        ),
+        (
+            "tune_ppo_shortlist",
+            PYTHON
+            + [
+                "scripts/tune_ppo.py",
+                *cfg,
+                "--stage",
+                "shortlist",
+                "--pilot-category",
+                config.categories[0],
                 "--category",
                 "all",
                 "--timesteps",
@@ -161,8 +180,10 @@ def main(argv: list[str] | None = None) -> int:
                 *cfg,
                 "--timesteps",
                 str(args.pareto_timesteps),
+                "--category",
+                config.categories[0],
             ],
-            out / f"pareto_calibration_v1_s{seeds[0]}.json",
+            out / f"pareto_calibration_v1_{config.categories[0]}_s{seeds[0]}.json",
         ),
     ]
 

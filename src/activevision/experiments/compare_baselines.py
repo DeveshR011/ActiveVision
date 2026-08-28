@@ -19,7 +19,7 @@ flatter either side.
 from __future__ import annotations
 
 import argparse
-import json
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -35,6 +35,12 @@ from activevision.baselines.policies import (
     run_policy,
 )
 from activevision.aggregate import aggregate_seeds
+from activevision.artifacts import (
+    atomic_write_csv,
+    atomic_write_json,
+    experiment_provenance,
+    sha256_file,
+)
 from activevision.calibration import Calibration
 from activevision.config import Config
 from activevision.data.degrade import AXES
@@ -210,7 +216,32 @@ def main(argv: list[str] | None = None) -> int:
         print(f"no trained baselines in {config.output_dir}; run train_baseline first")
         return 1
 
-    rows: list[dict[str, object]] = []
+    path = config.output_dir / "compare_baselines.csv"
+    fingerprint_paths = [
+        args.config,
+        config.output_dir / "artifact_inventory.json",
+        config.output_dir / "tier_costs.json",
+    ]
+    protocol_hash = hashlib.sha256(
+        "|".join(
+            sha256_file(path) for path in fingerprint_paths if path.is_file()
+        ).encode("utf-8")
+    ).hexdigest()
+    if path.is_file():
+        existing = pd.read_csv(path, keep_default_na=False)
+        rows = (
+            existing[existing.get("protocol_hash", "") == protocol_hash].to_dict(
+                "records"
+            )
+            if "protocol_hash" in existing
+            else []
+        )
+    else:
+        rows: list[dict[str, object]] = []
+    completed = {
+        (int(row["seed"]), row["category"], row["axis"], int(row["severity"]))
+        for row in rows
+    }
     with vram_report("compare_baselines"):
         for seed, category in [(s, c) for s in config.seeds for c in categories]:
             set_seed(seed)
@@ -227,25 +258,30 @@ def main(argv: list[str] | None = None) -> int:
 
             for axis in args.axes:
                 for severity in severities:
+                    key = (seed, category, axis, severity)
+                    if key in completed:
+                        print(f"  SKIP completed {category} {axis} severity {severity}")
+                        continue
                     calibration = Calibration.from_dict(
                         (checkpoint.get("calibration") or {}).get(str(severity))
                     )
-                    rows.extend(
-                        run_cell(
-                            config,
-                            env_config,
-                            category,
-                            axis,
-                            severity,
-                            runner,
-                            calibration,
-                            manifest,
-                            seed,
-                        )
+                    cell = run_cell(
+                        config,
+                        env_config,
+                        category,
+                        axis,
+                        severity,
+                        runner,
+                        calibration,
+                        manifest,
+                        seed,
                     )
-                    best = max(
-                        (r for r in rows[-5:]), key=lambda r: float(r["accuracy"])
-                    )
+                    for row in cell:
+                        row["protocol_hash"] = protocol_hash
+                    rows.extend(cell)
+                    completed.add(key)
+                    atomic_write_csv(path, pd.DataFrame.from_records(rows))
+                    best = max(cell, key=lambda r: float(r["accuracy"]))
                     print(
                         f"  [{category:8s} {axis:11s} sev {severity}] "
                         f"best: {best['method']:26s} acc {best['accuracy']:.4f} "
@@ -253,18 +289,18 @@ def main(argv: list[str] | None = None) -> int:
                     )
 
     table = pd.DataFrame.from_records(rows)
-    path = config.output_dir / "compare_baselines.csv"
-    table.to_csv(path, index=False)
-    (config.output_dir / "compare_baselines_calibration_v1.json").write_text(
-        json.dumps(
-            {
-                "decision_rule": "checkpoint calibration by severity",
-                "seeds": config.seeds,
-                "categories": categories,
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
+    atomic_write_csv(path, table)
+    atomic_write_json(
+        config.output_dir / "compare_baselines_calibration_v1.json",
+        {
+            "decision_rule": "checkpoint calibration by severity",
+            "seeds": config.seeds,
+            "categories": categories,
+            "protocol_hash": protocol_hash,
+            "provenance": experiment_provenance(
+                args.config, experiment="compare_baselines"
+            ),
+        },
     )
 
     print("\nmean accuracy and cost by method, averaged over all axes and severities:")
@@ -277,7 +313,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if len(config.seeds) > 1:
         spread = aggregate_seeds(table, keys=("method",))
-        spread.to_csv(config.output_dir / "compare_baselines_by_seed.csv", index=False)
+        atomic_write_csv(config.output_dir / "compare_baselines_by_seed.csv", spread)
         print("\nacross seeds (method only):")
         print(spread.to_string(index=False))
 

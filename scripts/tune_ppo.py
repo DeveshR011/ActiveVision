@@ -17,7 +17,9 @@ would pick whichever setting spends the most compute.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
+import json
 import time
 from pathlib import Path
 
@@ -28,13 +30,32 @@ from activevision.artifacts import (
     atomic_write_csv,
     atomic_write_json,
     experiment_provenance,
+    sha256_file,
 )
 from activevision.data.splits import load_manifest
+from activevision.rl.callbacks import ActionAuditCallback
 from activevision.rl.config import load_rl_config
 from activevision.rl.env import InspectionEnv
 from activevision.rl.train_ppo import build_predictor, evaluate_policy
 from activevision.rl.vec_env import BatchedInspectionVecEnv
 from activevision.seeding import set_seed
+
+
+def passes_learning_gate(
+    *,
+    pre_score: float,
+    mid_score: float,
+    final_score: float,
+    mean_steps: float,
+    stop_fraction: float,
+) -> bool:
+    """Require useful improvement that survives the second half of training."""
+    return bool(
+        final_score - pre_score > 0.01
+        and final_score >= mid_score - 0.01
+        and mean_steps > 0.25
+        and stop_fraction < 0.95
+    )
 
 
 def train_and_score(
@@ -71,20 +92,59 @@ def train_and_score(
         device=policy_device,
         verbose=0,
     )
+
+    def validation_metrics() -> tuple[dict[str, float], float]:
+        validation = InspectionEnv(manifest.val, predictor, env_config)
+        metrics = evaluate_policy(model, validation, episodes=len(manifest.val))
+        score = metrics["accuracy"] - cost_weight * metrics["mean_cost"]
+        return metrics, score
+
+    pre_metrics, pre_score = validation_metrics()
+    audit = ActionAuditCallback(
+        InspectionEnv(manifest.train, predictor, env_config).actions,
+        log_every=max(1, int(params["n_steps"])),
+    )
     started = time.perf_counter()
-    model.learn(total_timesteps=timesteps)
+    first_half = max(n_envs * int(params["n_steps"]), timesteps // 2)
+    first_half = min(first_half, timesteps)
+    model.learn(total_timesteps=first_half, callback=audit)
+    mid_metrics, mid_score = validation_metrics()
+    remaining = timesteps - first_half
+    if remaining > 0:
+        model.learn(
+            total_timesteps=remaining,
+            callback=audit,
+            reset_num_timesteps=False,
+        )
     elapsed = time.perf_counter() - started
 
     # Selection happens on validation. Test stays untouched.
-    validation = InspectionEnv(manifest.val, predictor, env_config)
-    metrics = evaluate_policy(model, validation, episodes=len(manifest.val))
-    score = metrics["accuracy"] - cost_weight * metrics["mean_cost"]
+    metrics, score = validation_metrics()
+    score_gain = score - pre_score
+    stop_fraction = float(audit.action_fractions.get("STOP", 0.0))
+    learning_gate = passes_learning_gate(
+        pre_score=pre_score,
+        mid_score=mid_score,
+        final_score=score,
+        mean_steps=metrics["mean_steps"],
+        stop_fraction=stop_fraction,
+    )
     return {
         **params,
+        "pre_val_accuracy": pre_metrics["accuracy"],
+        "pre_val_cost": pre_metrics["mean_cost"],
+        "pre_score": pre_score,
+        "mid_val_accuracy": mid_metrics["accuracy"],
+        "mid_val_cost": mid_metrics["mean_cost"],
+        "mid_score": mid_score,
         "val_accuracy": metrics["accuracy"],
         "val_cost": metrics["mean_cost"],
         "val_steps": metrics["mean_steps"],
         "score": score,
+        "score_gain": score_gain,
+        "stop_fraction": stop_fraction,
+        "action_fractions": audit.action_fractions,
+        "learning_gate": learning_gate,
         "train_seconds": elapsed,
     }
 
@@ -189,12 +249,25 @@ def tune_one(base, env_config, ppo_config, category: str, seed: int, args) -> No
         pilot_category = args.pilot_category or (
             base.categories[0] if base.categories else base.categories_on_disk()[0]
         )
-        pilot_path = base.output_dir / f"ppo_tuning_{pilot_category}.csv"
+        pilot_path = base.output_dir / f"ppo_tuning_{pilot_category}_pilot.csv"
         if not pilot_path.is_file():
             raise FileNotFoundError(
                 f"no pilot at {pilot_path}; run --stage pilot --category {pilot_category} first"
             )
         pilot = pd.read_csv(pilot_path).sort_values("score", ascending=False)
+        pilot_gate = pilot["learning_gate"].map(
+            lambda value: value
+            if isinstance(value, bool)
+            else str(value).lower() == "true"
+        )
+        eligible_pilot = pilot[pilot_gate]
+        if not eligible_pilot.empty:
+            pilot = eligible_pilot
+        else:
+            print(
+                "WARNING: no pilot setting passed the sustained-learning gate; "
+                "shortlisting the best scores for diagnosis only"
+            )
         combinations = [
             {
                 "learning_rate": float(row["learning_rate"]),
@@ -209,9 +282,46 @@ def tune_one(base, env_config, ppo_config, category: str, seed: int, args) -> No
         f"{args.timesteps} timesteps each, {args.n_envs} batched envs\n"
     )
 
-    rows: list[dict[str, object]] = []
-    output_path = base.output_dir / f"ppo_tuning_{category}.csv"
+    output_path = base.output_dir / f"ppo_tuning_{category}_{args.stage}.csv"
+    protocol_hash = hashlib.sha256(
+        json.dumps(
+            {
+                "config": args.config.read_text(encoding="utf-8"),
+                "manifest": base.manifest_path(category, seed).read_text(
+                    encoding="utf-8"
+                ),
+                "checkpoint_sha256": sha256_file(base.checkpoint_path(category, seed)),
+                "stage": args.stage,
+                "timesteps": args.timesteps,
+                "n_envs": args.n_envs,
+                "cost_weight": args.cost_weight,
+                "combinations": combinations,
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()
+    if output_path.is_file():
+        existing = pd.read_csv(output_path, keep_default_na=False)
+        rows = (
+            existing[existing["protocol_hash"] == protocol_hash].to_dict("records")
+            if "protocol_hash" in existing
+            else []
+        )
+    else:
+        rows: list[dict[str, object]] = []
+    completed = {
+        (float(row["learning_rate"]), float(row["ent_coef"]), int(row["n_steps"]))
+        for row in rows
+    }
     for params in combinations:
+        key = (
+            float(params["learning_rate"]),
+            float(params["ent_coef"]),
+            int(params["n_steps"]),
+        )
+        if key in completed:
+            print(f"  SKIP completed lr={key[0]} ent={key[1]} n_steps={key[2]}")
+            continue
         row = train_and_score(
             base,
             env_config,
@@ -224,12 +334,15 @@ def tune_one(base, env_config, ppo_config, category: str, seed: int, args) -> No
             seed,
             ppo_config.policy_device,
         )
+        row["protocol_hash"] = protocol_hash
         rows.append(row)
+        completed.add(key)
         atomic_write_csv(output_path, pd.DataFrame.from_records(rows))
         print(
             f"  lr={row['learning_rate']:<7} ent={row['ent_coef']:<5} "
             f"n_steps={row['n_steps']:<4} -> val_acc {row['val_accuracy']:.4f} "
             f"cost {row['val_cost']:5.3f}  score {row['score']:+.4f} "
+            f"gain {row['score_gain']:+.4f} gate={row['learning_gate']} "
             f"({row['train_seconds']:.0f}s)"
         )
 
@@ -237,7 +350,16 @@ def tune_one(base, env_config, ppo_config, category: str, seed: int, args) -> No
     base.output_dir.mkdir(parents=True, exist_ok=True)
     atomic_write_csv(output_path, table)
 
-    best = table.iloc[0].to_dict()
+    gate_mask = table["learning_gate"].map(
+        lambda value: value if isinstance(value, bool) else str(value).lower() == "true"
+    )
+    eligible = table[gate_mask]
+    best = (eligible.iloc[0] if not eligible.empty else table.iloc[0]).to_dict()
+    best_gate = (
+        best["learning_gate"]
+        if isinstance(best["learning_gate"], bool)
+        else str(best["learning_gate"]).lower() == "true"
+    )
     atomic_write_json(
         base.output_dir / f"ppo_best_params_{category}.json",
         {
@@ -253,6 +375,14 @@ def tune_one(base, env_config, ppo_config, category: str, seed: int, args) -> No
             "n_epochs": int(fixed["n_epochs"]),
             "val_accuracy": float(best["val_accuracy"]),
             "val_cost": float(best["val_cost"]),
+            "val_steps": float(best["val_steps"]),
+            "pre_score": float(best["pre_score"]),
+            "mid_score": float(best["mid_score"]),
+            "score": float(best["score"]),
+            "score_gain": float(best["score_gain"]),
+            "stop_fraction": float(best["stop_fraction"]),
+            "action_fractions": _normalise_action_fractions(best["action_fractions"]),
+            "learning_gate": best_gate,
             "provenance": experiment_provenance(
                 args.config,
                 manifest_path=base.manifest_path(category, seed),
@@ -273,6 +403,20 @@ def tune_one(base, env_config, ppo_config, category: str, seed: int, args) -> No
         print(f"  improvement over the library defaults: {gain:+.4f} score")
     print(f"\nwritten to {base.output_dir / f'ppo_best_params_{category}.json'}")
     return None
+
+
+def _normalise_action_fractions(value: object) -> dict[str, float]:
+    """Restore action fractions after a CSV-resumed tuning run."""
+    if isinstance(value, dict):
+        return {str(key): float(fraction) for key, fraction in value.items()}
+    if isinstance(value, str):
+        try:
+            parsed = json.loads(value.replace("'", '"'))
+        except (json.JSONDecodeError, TypeError):
+            return {"unparsed": 0.0}
+        if isinstance(parsed, dict):
+            return {str(key): float(fraction) for key, fraction in parsed.items()}
+    return {}
 
 
 if __name__ == "__main__":

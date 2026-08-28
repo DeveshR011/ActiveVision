@@ -75,6 +75,25 @@ py -3.14 scripts/benchmark_backbones.py --batch-size 1
 py -3.14 -m pytest tests/ -q
 ```
 
+### Pre-training evidence gate
+
+The expensive MVTec policy sweep is deliberately gated. It first completes the
+artifact-aware fixed-baseline matrix, runs a six-setting PPO pilot, evaluates
+only the two best sustained-learning settings across categories, freezes all
+input hashes and selections, and launches Pareto runs only for categories whose
+policy demonstrably improves beyond its untrained state.
+
+On Windows, start or resume that sequence with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/run_pretraining_protocol.ps1
+```
+
+Progress is written atomically to `outputs/protocol/STATUS.json`; each stage has
+its own log in the same directory. Training outputs are also incremental, so
+rerunning the command resumes completed baseline cells, tuning settings, and
+Pareto points instead of discarding them.
+
 ## Configs
 
 | File | Purpose |
