@@ -29,7 +29,7 @@ from activevision.rl.env import (
     InspectionEnv,
 )
 from activevision.rl.inference import ConstantPredictor
-from activevision.rl.reward import RewardConfig
+from activevision.rl.reward import RewardConfig, action_cost
 
 EMBEDDING_DIM = 8
 
@@ -436,6 +436,22 @@ def test_generative_restoration_costs_more_than_classical(samples) -> None:
     env.reset(seed=0, options={"index": 0})
     _, generative_reward, _, _, _ = env.step(env.action_space.n - 1)
     assert generative_reward < classical_reward
+
+
+def test_generative_cost_charges_one_multi_restore_plus_candidate_inference(samples) -> None:
+    env = _restoring_env(
+        samples,
+        (Tier.GENERATIVE,),
+        tier_costs={**DEFAULT_TIER_COSTS, Tier.GENERATIVE: 10.0},
+        consistency_seeds=(0, 1, 2),
+    )
+    env.reset(seed=0, options={"index": 0})
+    restoration = env.action_space.n - 1
+    expected = 10.0 + 3 * action_cost(env._resolution, env.config.base_resolution)
+    assert env.estimated_action_cost(restoration) == pytest.approx(expected)
+    before = env._total_cost
+    env.step(restoration)
+    assert env._total_cost - before == pytest.approx(expected)
 
 
 def test_restoration_is_more_expensive_than_looking(samples) -> None:

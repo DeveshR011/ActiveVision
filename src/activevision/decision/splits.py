@@ -12,7 +12,9 @@ from activevision.decision.protocol import SPLIT_NAMES
 
 def normalized_source(path: str | Path) -> str:
     """Return a platform-independent source identity."""
-    return Path(path).as_posix().casefold()
+    # A Windows path parsed on Linux retains backslashes as literal
+    # characters, so Path.as_posix() alone is not cross-platform.
+    return str(path).replace("\\", "/").casefold()
 
 
 def sample_id(category: str, path: str | Path) -> str:

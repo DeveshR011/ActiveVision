@@ -112,7 +112,9 @@ def _restoration_rows(
         frame = frame.sort_values("candidate_seed", kind="mergesort")
         chosen = frame.iloc[0]
         candidate_count = len(frame)
-        total_cost = candidate_count * (generative_cost + 1.0)
+        # Hardware calibration prices one restore_multi invocation across all
+        # candidates. Classifier inference remains one pass per candidate.
+        total_cost = generative_cost + candidate_count
         before_correct = int(chosen["original_correct"])
         expected_after = float(frame["restored_correct"].mean())
         expected_reduction = expected_after - before_correct

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from sb3_contrib.common.maskable.utils import get_action_masks, is_masking_supported
 
 torch = pytest.importorskip("torch")
 
@@ -156,6 +157,19 @@ def test_vec_env_shapes(samples, model) -> None:
     assert observations.shape == (4, *vec.observation_space.shape)
     assert rewards.shape == (4,) and dones.shape == (4,)
     assert len(infos) == 4
+
+
+def test_vec_env_exposes_maskable_ppo_action_masks(samples, model) -> None:
+    vec = make_vec(samples, model)
+    try:
+        vec.reset()
+        assert is_masking_supported(vec)
+        masks = get_action_masks(vec)
+        assert masks.shape == (vec.num_envs, vec.action_space.n)
+        assert masks.dtype == np.bool_
+        assert masks[:, 0].all()
+    finally:
+        vec.close()
 
 
 def test_vec_env_uses_one_batch_per_step(samples, model) -> None:

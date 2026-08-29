@@ -18,6 +18,7 @@ from activevision.decision.model import (
     audit_voi_table,
     build_voi_estimator,
     evaluate_predictions,
+    heldout_partitions,
 )
 
 
@@ -52,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     table = pd.read_csv(args.input)
     audit = audit_voi_table(table)
     estimator = build_voi_estimator()
-    metrics: dict[str, dict[str, float]] = {}
+    metrics: dict[str, object] = {}
     if args.fit:
         development = table[table["protocol_split"] == "development"]
         estimator.fit(
@@ -65,6 +66,26 @@ def main(argv: list[str] | None = None) -> int:
                 evaluation[list(CATEGORICAL_FEATURES + NUMERIC_FEATURES)]
             )
             metrics[split] = evaluate_predictions(evaluation, predictions)
+        for column, label in (
+            ("category", "category_heldout"),
+            ("split_seed", "seed_heldout"),
+        ):
+            fold_metrics: dict[str, dict[str, float]] = {}
+            for value, fold_training, fold_evaluation in heldout_partitions(
+                table, column
+            ):
+                fold_model = build_voi_estimator()
+                fold_model.fit(
+                    fold_training[list(CATEGORICAL_FEATURES + NUMERIC_FEATURES)],
+                    fold_training[TARGET_COLUMN],
+                )
+                fold_metrics[str(value)] = evaluate_predictions(
+                    fold_evaluation,
+                    fold_model.predict(
+                        fold_evaluation[list(CATEGORICAL_FEATURES + NUMERIC_FEATURES)]
+                    ),
+                )
+            metrics[label] = fold_metrics
         args.model_output.parent.mkdir(parents=True, exist_ok=True)
         temporary = args.model_output.with_suffix(args.model_output.suffix + ".tmp")
         joblib.dump(estimator, temporary)
@@ -88,6 +109,7 @@ def main(argv: list[str] | None = None) -> int:
             "input_sha256": sha256_file(args.input),
             "metrics": metrics,
             "model_output": str(args.model_output) if args.fit else None,
+            "model_sha256": sha256_file(args.model_output) if args.fit else None,
             "provenance": experiment_provenance(args.config, experiment="audit_voi_model"),
         },
     )

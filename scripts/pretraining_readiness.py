@@ -15,6 +15,7 @@ from activevision.artifacts import atomic_write_json, experiment_provenance, sha
 from activevision.config import load_config
 from activevision.data.degrade import AXES
 from activevision.data.splits import load_manifest
+from activevision.decision.protocol import load_voi_protocol
 
 
 @dataclass
@@ -37,8 +38,12 @@ def _expected_grid(config) -> set[tuple[str, int, int]]:
     }
 
 
-def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
+def audit(
+    config_path: Path,
+    protocol_path: Path = Path("configs/voi_protocol.yaml"),
+) -> tuple[list[Check], dict[str, object]]:
     config = load_config(config_path)
+    voi_protocol = load_voi_protocol(protocol_path)
     output = config.output_dir
     checks: list[Check] = []
     expected_pairs = {
@@ -282,6 +287,9 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
     if unified_path.is_file() and unified_summary_path.is_file() and split_path.is_file():
         unified = pd.read_csv(unified_path)
         summary = _json(unified_summary_path)
+        split_manifest = pd.read_csv(split_path)
+        unified_hashes = unified["unified_protocol_hash"].dropna().unique()
+        split_hashes = split_manifest["unified_protocol_hash"].dropna().unique()
         splits_per_source = unified.groupby("sample_id")["protocol_split"].nunique()
         passed = (
             summary.get("status") == "PRETRAINING_DATA_FROZEN"
@@ -291,6 +299,9 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
             and bool(unified["calibration_exact"].all())
             and splits_per_source.max() == 1
             and unified.groupby("category")["protocol_split"].nunique().min() == 3
+            and len(unified_hashes) == 1
+            and len(split_hashes) == 1
+            and unified_hashes[0] == split_hashes[0] == summary.get("protocol_hash")
         )
         checks.append(Check("unified_ledger", passed, f"{len(unified)} rows; {unified['sample_id'].nunique()} sources"))
     else:
@@ -317,7 +328,11 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
 
     risk_path = output / "risk_coverage_diffusion_calibrated.csv"
     risk_summary_path = output / "risk_coverage_diffusion_calibrated.json"
-    if risk_path.is_file() and risk_summary_path.is_file():
+    deployment_status = "BLOCKED_MISSING_ABSTENTION_EVIDENCE"
+    if all(
+        path.is_file()
+        for path in (risk_path, risk_summary_path, calibration_path, test_path)
+    ):
         risk = pd.read_csv(risk_path)
         summary = _json(risk_summary_path)
         passed = (
@@ -327,6 +342,31 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
             == sha256_file(test_path)
             and summary.get("calibration_sha256") == sha256_file(calibration_path)
         )
+        supported = (
+            [
+                row
+                for row in summary.get("selections", [])
+                if row.get("supported")
+                and float(row.get("target_risk", -1.0)) == voi_protocol.target_risk
+            ]
+            if passed
+            else []
+        )
+        deployment_status = "BLOCKED_NO_SUPPORTED_ABSTENTION_THRESHOLD"
+        if supported:
+            selected = supported[0]
+            selective_risk = selected.get("evaluation_selective_risk")
+            coverage = selected.get("evaluation_coverage")
+            if (
+                selective_risk is not None
+                and coverage is not None
+                and float(selective_risk)
+                <= voi_protocol.go_no_go.max_test_selective_risk
+                and float(coverage) >= voi_protocol.go_no_go.min_test_coverage
+            ):
+                deployment_status = "ABSTENTION_READY"
+            else:
+                deployment_status = "BLOCKED_ABSTENTION_TARGET_MISSED"
         checks.append(
             Check(
                 "risk_coverage",
@@ -340,9 +380,21 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
 
     voi_audit_path = output / "voi_model_audit.json"
     frozen_protocol_path = output / "voi_protocol_v1.json"
-    if voi_audit_path.is_file() and frozen_protocol_path.is_file():
+    abstention_manifest_path = output / "abstention_split_manifest.csv"
+    if all(
+        path.is_file()
+        for path in (
+            voi_audit_path,
+            frozen_protocol_path,
+            unified_path,
+            split_path,
+            abstention_manifest_path,
+            protocol_path,
+        )
+    ):
         voi_audit = _json(voi_audit_path)
         frozen = _json(frozen_protocol_path)
+        frozen_hashes = frozen.get("input_hashes") or {}
         passed = (
             voi_audit.get("status") == "VOI_CONTRACT_READY_NOT_FITTED"
             and voi_audit.get("training_performed") is False
@@ -350,6 +402,13 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
             and frozen.get("training_performed") is False
             and frozen.get("training_authorized") is False
             and bool(frozen.get("go_no_go"))
+            and voi_audit.get("input_sha256") == sha256_file(unified_path)
+            and frozen_hashes.get("protocol")
+            == sha256_file(protocol_path)
+            and frozen_hashes.get("unified_ledger") == sha256_file(unified_path)
+            and frozen_hashes.get("voi_splits") == sha256_file(split_path)
+            and frozen_hashes.get("abstention_splits")
+            == sha256_file(abstention_manifest_path)
         )
         checks.append(Check("voi_protocol", passed, f"audit rows={voi_audit.get('rows')}; go/no-go frozen"))
     else:
@@ -386,16 +445,22 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
             ),
         )
     )
-    return checks, {"artifacts": artifact_rows}
+    return checks, {
+        "artifacts": artifact_rows,
+        "deployment_status": deployment_status,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/mvtec.yaml"))
+    parser.add_argument(
+        "--protocol", type=Path, default=Path("configs/voi_protocol.yaml")
+    )
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args(argv)
 
-    checks, inventory = audit(args.config)
+    checks, inventory = audit(args.config, args.protocol)
     passed = all(check.passed for check in checks)
     destination = args.output or load_config(args.config).output_dir / "pretraining_readiness.json"
     report = {

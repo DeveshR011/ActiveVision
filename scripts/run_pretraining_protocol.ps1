@@ -115,6 +115,22 @@ try {
         exit 0
     }
 
+    Invoke-Logged "voi_model_fit" @(
+        "-m", "activevision.experiments.audit_voi_model",
+        "--config", "configs/mvtec.yaml", "--fit", "--authorize-training"
+    )
+    Invoke-Logged "voi_go_no_go" @(
+        "-m", "activevision.experiments.evaluate_voi_gate",
+        "--config", "configs/mvtec.yaml", "--report-only"
+    )
+    $voiGate = Get-Content -Raw -LiteralPath (Join-Path $OutputDir "voi_go_no_go.json") | ConvertFrom-Json
+    if (-not $voiGate.ppo_authorized) {
+        Write-Status "voi_go_no_go" "blocked" @{
+            reason = "Frozen VOI/PPO criteria did not all pass. See outputs/mvtec/voi_go_no_go.json."
+        }
+        exit 2
+    }
+
     Invoke-Logged "ppo_pilot_pill" @(
         "scripts/tune_ppo.py", "--config", "configs/mvtec_hard.yaml",
         "--stage", "pilot", "--category", "pill", "--seed", "0",

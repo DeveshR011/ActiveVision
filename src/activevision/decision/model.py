@@ -54,6 +54,13 @@ TARGET_ONLY_COLUMNS = frozenset(
         TARGET_COLUMN,
     }
 )
+STATE_COLUMNS = (
+    "category",
+    "split_seed",
+    "severity",
+    "sample_index",
+    "hardware_profile",
+)
 
 
 def validate_feature_contract(table: pd.DataFrame) -> None:
@@ -101,25 +108,102 @@ def evaluate_predictions(
         raise ValueError(f"prediction shape {predicted.shape} != target shape {actual.shape}")
     scored = table.copy()
     scored["predicted_utility"] = predicted
-    group_columns = [
-        "category",
-        "split_seed",
-        "severity",
-        "sample_index",
-        "hardware_profile",
-    ]
+    required = {
+        *STATE_COLUMNS,
+        "action_kind",
+        "affordable",
+        "expected_after_correct",
+        "incremental_cost",
+        "harmful_probability",
+    }
+    missing = required - set(scored.columns)
+    if missing:
+        raise ValueError(f"VOI evaluation is missing columns {sorted(missing)}")
     regrets: list[float] = []
-    for _, frame in scored.groupby(group_columns, sort=False):
-        best_actual = float(frame[TARGET_COLUMN].max())
-        chosen = frame.loc[frame["predicted_utility"].idxmax()]
+    chosen_rows: list[pd.Series] = []
+    stop_rows: list[pd.Series] = []
+    stop_utilities: list[float] = []
+    for _, frame in scored.groupby(list(STATE_COLUMNS), sort=False):
+        affordable = frame[frame["affordable"].astype(bool)]
+        if affordable.empty:
+            raise ValueError("a VOI state has no affordable action")
+        stop = affordable[affordable["action_kind"] == "STOP"]
+        if len(stop) != 1:
+            raise ValueError(f"each VOI state needs one STOP row, got {len(stop)}")
+        best_actual = float(affordable[TARGET_COLUMN].max())
+        chosen = affordable.loc[affordable["predicted_utility"].idxmax()]
         regrets.append(best_actual - float(chosen[TARGET_COLUMN]))
+        chosen_rows.append(chosen)
+        stop_rows.append(stop.iloc[0])
+        stop_utilities.append(float(stop.iloc[0][TARGET_COLUMN]))
     error = predicted - actual
+    chosen_table = pd.DataFrame(chosen_rows)
+    stop_table = pd.DataFrame(stop_rows)
+    restoration = chosen_table[chosen_table["action_kind"] == "RESTORE"]
+    observed_restoration = scored[scored["action_kind"] == "RESTORE"]
+    restoration_states = observed_restoration[list(STATE_COLUMNS)].drop_duplicates()
+    baseline_restoration_harm = (
+        float(observed_restoration["harmful_probability"].mean())
+        if not observed_restoration.empty
+        else 0.0
+    )
+    selected_restoration_harm = (
+        float(restoration["harmful_probability"].mean())
+        if not restoration.empty
+        else 0.0
+    )
+    harm_reduction = (
+        1.0 - selected_restoration_harm / baseline_restoration_harm
+        if baseline_restoration_harm > 0.0
+        else 0.0
+    )
     return {
         "rmse": float(np.sqrt(np.mean(np.square(error)))),
         "mae": float(np.mean(np.abs(error))),
         "mean_action_ranking_regret": float(np.mean(regrets)),
         "states": float(len(regrets)),
+        "mean_expected_utility": float(chosen_table[TARGET_COLUMN].mean()),
+        "gain_over_stop": float(
+            chosen_table[TARGET_COLUMN].mean() - np.mean(stop_utilities)
+        ),
+        "mean_expected_after_correct": float(
+            chosen_table["expected_after_correct"].mean()
+        ),
+        "mean_stop_correct": float(stop_table["expected_after_correct"].mean()),
+        "mean_incremental_cost": float(chosen_table["incremental_cost"].mean()),
+        "harmful_action_rate": float(chosen_table["harmful_probability"].mean()),
+        "restoration_call_rate": float(
+            (chosen_table["action_kind"] == "RESTORE").mean()
+        ),
+        "restoration_state_coverage": float(
+            len(restoration_states) / len(chosen_table)
+        ),
+        "baseline_restoration_harmful_rate": baseline_restoration_harm,
+        "selected_restoration_harmful_rate": selected_restoration_harm,
+        "restoration_harm_reduction": float(harm_reduction),
     }
+
+
+def heldout_partitions(
+    table: pd.DataFrame, column: str
+) -> list[tuple[object, pd.DataFrame, pd.DataFrame]]:
+    """Return development/test folds that exclude each held-out value from fit."""
+    if column not in table:
+        raise ValueError(f"cannot create held-out folds without {column!r}")
+    folds: list[tuple[object, pd.DataFrame, pd.DataFrame]] = []
+    for value in sorted(table[column].dropna().unique().tolist()):
+        training = table[
+            (table["protocol_split"] == "development") & (table[column] != value)
+        ]
+        evaluation = table[
+            (table["protocol_split"] == "test") & (table[column] == value)
+        ]
+        if training.empty or evaluation.empty:
+            raise ValueError(f"empty held-out fold {column}={value!r}")
+        if value in set(training[column]):
+            raise AssertionError(f"held-out value leaked into training: {value!r}")
+        folds.append((value, training, evaluation))
+    return folds
 
 
 def audit_voi_table(table: pd.DataFrame) -> VOIAudit:

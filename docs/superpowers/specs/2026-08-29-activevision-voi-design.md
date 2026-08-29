@@ -95,6 +95,13 @@ active hardware price profile. MaskablePPO rejects actions that exceed the
 budget, revisit one view-resolution pair, repeat a resolution, or invoke a
 restoration tier that the episode has reached.
 
+The protocol runner fits and evaluates the VOI estimator before it can launch
+PPO. The gate checks held-out gain over STOP and the tuned cascade, harmful
+restoration reduction, all category-held-out folds, the calibrated abstention
+target, and measured sequential-oracle headroom. It verifies the frozen ledger,
+protocol, and fitted-model hashes before applying those checks. Missing evidence
+produces a `NO_GO` artifact.
+
 The value estimator supplies an imitation target for policy initialisation. PPO
 then learns effects that one-step ranking cannot represent, such as taking a
 wide crop before a tighter crop or using restoration before changing scale.
@@ -116,6 +123,6 @@ The current diffusion disagreement threshold remains a negative result. Future
 work may use its continuous score as a policy feature or review ranker, but
 must evaluate those uses on held-out data.
 
-The training gate remains unchanged. The default protocol may generate
-inference artifacts and stop at `READY_FOR_TRAINING`; only `-StartTraining`
-authorises PPO.
+The default protocol generates inference artifacts and stops at
+`READY_FOR_TRAINING`. `-StartTraining` authorises the VOI fit. PPO starts only
+after the separate frozen VOI gate passes.

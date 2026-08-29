@@ -112,6 +112,8 @@ def check_splits(config: Config) -> Result:
 
 def check_real_artifacts(config: Config) -> Result:
     """Validate every manifest/checkpoint pair and exercise real batched inference."""
+    from sb3_contrib.common.maskable.utils import get_action_masks, is_masking_supported
+
     from activevision.rl.config import load_rl_config
     from activevision.rl.env import InspectionEnv
     from activevision.rl.train_ppo import build_predictor
@@ -199,9 +201,23 @@ def check_real_artifacts(config: Config) -> Result:
         [lambda: InspectionEnv(manifest.val, predictor, env_config) for _ in range(2)],
         predictor,
     )
-    vec.reset()
-    next_observations, rewards, _, _ = vec.step(np.zeros(2, dtype=np.int64))
-    vec.close()
+    try:
+        vec.reset()
+        if not is_masking_supported(vec):
+            return Result(
+                "real_artifacts", FAIL, "real batched environment lost action masks"
+            )
+        masks = np.asarray(get_action_masks(vec), dtype=bool)
+        expected_shape = (vec.num_envs, vec.action_space.n)
+        if masks.shape != expected_shape or not masks[:, 0].all():
+            return Result(
+                "real_artifacts",
+                FAIL,
+                f"invalid action masks {masks.shape}; expected {expected_shape} with STOP enabled",
+            )
+        next_observations, rewards, _, _ = vec.step(np.zeros(2, dtype=np.int64))
+    finally:
+        vec.close()
     if not np.all(np.isfinite(next_observations)) or not np.all(np.isfinite(rewards)):
         return Result(
             "real_artifacts", FAIL, "real batched rollout produced non-finite values"

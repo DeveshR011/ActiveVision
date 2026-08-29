@@ -11,6 +11,7 @@ from activevision.decision.model import (
     TARGET_ONLY_COLUMNS,
     build_voi_estimator,
     evaluate_predictions,
+    heldout_partitions,
 )
 from activevision.decision.splits import attach_splits, build_split_manifest
 from activevision.decision.unified import unify_action_evidence
@@ -135,7 +136,7 @@ def test_unified_ledger_aggregates_restoration_candidates_by_profile() -> None:
     assert restoration["candidate_count"] == 3
     assert restoration["expected_after_correct"] == pytest.approx(2 / 3)
     assert restoration["helpful_probability"] == pytest.approx(2 / 3)
-    assert restoration["incremental_cost"] == pytest.approx(33.0)
+    assert restoration["incremental_cost"] == pytest.approx(13.0)
     assert restoration["affordable"]
 
 
@@ -154,8 +155,39 @@ def test_voi_prediction_metrics_measure_action_regret() -> None:
             "sample_index": [0, 0],
             "hardware_profile": ["resident", "resident"],
             "expected_utility": [0.0, 0.5],
+            "action_kind": ["STOP", "CROP"],
+            "affordable": [True, True],
+            "expected_after_correct": [0.0, 1.0],
+            "incremental_cost": [0.0, 0.25],
+            "harmful_probability": [0.0, 0.0],
         }
     )
     metrics = evaluate_predictions(table, pd.Series([0.6, 0.1]).to_numpy())
     assert metrics["mean_action_ranking_regret"] == pytest.approx(0.5)
     assert metrics["states"] == 1
+    assert metrics["gain_over_stop"] == pytest.approx(0.0)
+    assert metrics["restoration_state_coverage"] == pytest.approx(0.0)
+
+
+def test_category_heldout_partitions_exclude_the_fold_from_training() -> None:
+    table = pd.DataFrame(
+        [
+            {"category": category, "protocol_split": split, "value": index}
+            for category in ("a", "b", "c")
+            for split in ("development", "test")
+            for index in range(2)
+        ]
+    )
+    folds = heldout_partitions(table, "category")
+    assert {value for value, _, _ in folds} == {"a", "b", "c"}
+    for value, training, evaluation in folds:
+        assert value not in set(training["category"])
+        assert set(evaluation["category"]) == {value}
+
+
+def test_source_identity_normalizes_windows_and_posix_separators() -> None:
+    from activevision.decision.splits import sample_id
+
+    assert sample_id("Pill", r"data\pill\001.png") == sample_id(
+        "pill", "data/pill/001.png"
+    )

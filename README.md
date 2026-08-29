@@ -82,10 +82,13 @@ the artifact-aware fixed-baseline matrix, corrected consistency experiments,
 unified action ledger, source-grouped calibration splits, calibrated
 risk-coverage evaluation, VOI feature audit, dependency checks,
 real-checkpoint inference, and VRAM checks. It also freezes budgets and
-go/no-go rules. With explicit training authorization it runs a six-setting PPO
-pilot, evaluates only the two best sustained-learning settings across
-categories, freezes all input hashes and selections, and launches Pareto runs
-only for categories whose policy improves beyond its untrained state.
+go/no-go rules. With explicit training authorization it fits the small VOI
+estimator first and evaluates the frozen held-out, category-held-out, and
+seed-held-out gates. PPO remains blocked until the VOI policy beats STOP and
+the tuned cascade, reduces harmful restoration calls, meets the abstention
+risk target, and shows measured sequential-oracle headroom. A passing gate
+starts the six-setting PPO pilot and evaluates the two best settings across
+categories before any Pareto run.
 
 On Windows, start or resume that sequence with:
 
@@ -190,9 +193,16 @@ py -3.14 -m activevision.experiments.audit_voi_model --config configs/mvtec.yaml
 py -3.14 -m activevision.experiments.freeze_voi_protocol --config configs/mvtec.yaml
 ```
 
-The VOI command fits no model by default. A future fit requires both `--fit`
-and `--authorize-training`; it uses development rows for fitting and reports
-calibration/test metrics separately.
+The VOI command fits no model by default. Fitting requires both `--fit` and
+`--authorize-training`; it uses development rows and reports calibration,
+test, category-held-out, and seed-held-out metrics. The evaluator ranks only
+affordable actions and records action mix, harmful-action rate, restoration
+coverage, utility gain over STOP, and action-ranking regret.
+
+After fitting, `activevision.experiments.evaluate_voi_gate` binds the model,
+ledger, and rules to the hashes in `voi_protocol_v1.json`. A missing sequential
+oracle result or unsupported abstention threshold produces `NO_GO`, so the
+PowerShell protocol exits before PPO.
 
 The evaluator labels its result `oracle_ceiling_not_implementable`. A deployable
 greedy policy requires a predicted utility fitted and evaluated on disjoint
@@ -216,9 +226,12 @@ for the leakage boundary, decision target, and PPO gate.
 
 ## Status
 
-**The implementation and every non-training prerequisite are complete, with
-522 tests passing and one intentional skip.** Ruff, wheel, and source-package
-builds also pass. PPO remains behind an explicit training flag.
+**The implementation and non-training execution path are complete, with 529
+tests passing and one intentional skip.** Ruff, wheel, and source-package
+builds also pass. `READY_FOR_TRAINING` describes infrastructure readiness;
+`deployment_status` records whether the frozen abstention target has evidence.
+PPO remains behind the explicit training flag and the separate VOI go/no-go
+artifact.
 
 [RESULTS.md](RESULTS.md) reports Phase 3 on five real MVTec AD categories, using
 real ImageNet weights, real restoration models, and five split seeds. The main

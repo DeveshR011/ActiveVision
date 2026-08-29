@@ -277,7 +277,8 @@ class InspectionEnv(gym.Env):
         )
         worst_restoration = max(
             (
-                (self.config.tier_costs[tier] + pass_cost)
+                self.config.tier_costs[tier]
+                + pass_cost
                 * (len(self.config.consistency_seeds) if tier is Tier.GENERATIVE else 1)
                 for tier in self.config.restoration_tiers
             ),
@@ -436,8 +437,9 @@ class InspectionEnv(gym.Env):
             self._flagged = consistency.flagged
             chosen_image = candidates[0].image
             self._last = predictions[0]
-            # One restoration call plus one classifier pass per candidate.
-            cost = (tier_cost + classify_cost) * len(seeds)
+            # The calibrated tier price measures this whole restore_multi call.
+            # Only classifier inference is billed once per candidate here.
+            cost = tier_cost + classify_cost * len(seeds)
         else:
             result = restorer.restore(view_pixels, seed=self._steps)
             chosen_image = result.image
@@ -481,7 +483,7 @@ class InspectionEnv(gym.Env):
             return classify_cost
         assert decoded.tier is not None
         count = len(self.config.consistency_seeds) if decoded.tier is Tier.GENERATIVE else 1
-        return count * (self.config.tier_costs[decoded.tier] + classify_cost)
+        return self.config.tier_costs[decoded.tier] + count * classify_cost
 
     def action_masks(self) -> np.ndarray:
         """Return actions that add information and fit the remaining budget.
