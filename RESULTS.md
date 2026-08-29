@@ -257,7 +257,27 @@ These are 15-iteration measurements on the RTX 4050 at 128 px, normalized by a
 6.59 ms ResNet18 pass. Resident and swapped prices are both retained so policy
 conclusions cannot hide model residency overhead.
 
-## 8. What is not done
+## 8. Counterfactual action value before training
+
+The validation action ledger contains 29,700 rows: 2,970 initial states with
+STOP, resolution, and crop alternatives measured from the same cheap starting
+view. Candidate actions produced 4,878 helpful transitions and 5,291 harmful
+ones. This balance supports a benefit gate; unconditional escalation would
+damage more candidate decisions than it repairs.
+
+The label-aware utility oracle reaches 0.962 accuracy from a 0.578 cheap-view
+baseline at 0.129 mean incremental cost. It acts on 38.5% of samples and never
+chooses a harmful action because it uses ground-truth utility. This is an
+offline ceiling, not an implementable policy result. A held-out estimator must
+predict utility from pre-action features before the project can claim a greedy
+VOI policy.
+
+The descriptive diffusion risk-coverage curve lowers accepted-sample error from
+0.340 at full coverage to 0.305 at 25% coverage. The relationship is weak and
+non-monotonic. No review threshold has been fitted because the current artifact
+has no separate calibration split.
+
+## 9. What is not done
 
 - **No corrected PPO or Pareto result is claimed.** Training is behind an
   explicit authorization flag. A six-setting pilot must demonstrate sustained
@@ -269,10 +289,13 @@ conclusions cannot hide model residency overhead.
 - **`toothbrush` is underpowered** at 12 test images and is reported as such
   rather than dropped.
 - **The 24 pp policy-to-oracle gap** from Phase 2 is untested here.
+- **No deployable VOI policy is claimed.** The current action selection result
+  uses label-derived utility and is marked as an oracle ceiling. Fitting a
+  value estimator requires separate authorization for model training.
 
-## 9. Provenance
+## 10. Provenance
 
-- 488 tests pass, 1 skipped. Ruff and package builds pass locally.
+- 509 tests pass, 1 skipped. Ruff and package builds pass locally.
 - The §11.4 regression guard is **armed** (4 passed, 0 skipped). It had been
   was disarmed: `_find_reference` returned the first file in directory
   order, which was a stale single-seed reference, and skipped without looking

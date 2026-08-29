@@ -79,8 +79,9 @@ py -3.14 -m pytest tests/ -q
 
 The expensive MVTec policy sweep uses a gate. The default command
 completes the artifact-aware fixed-baseline matrix, corrected consistency
-experiments, dependency checks, real-checkpoint inference, and VRAM checks,
-then stops. With explicit training authorization it runs a six-setting PPO
+experiments, counterfactual action ledger, descriptive risk-coverage analysis,
+dependency checks, real-checkpoint inference, and VRAM checks, then stops. With
+explicit training authorization it runs a six-setting PPO
 pilot, evaluates only the two best sustained-learning settings across
 categories, freezes all input hashes and selections, and launches Pareto runs
 only for categories whose policy improves beyond its untrained state.
@@ -123,9 +124,9 @@ be fetched through this project. `scripts/make_synthetic_data.py` produces a
 layout-compatible stand-in. Point `dataset_root` at the real data when you have
 it; the code does not need changes.
 
-**MVTec ships no positive training images.** `train/` is normal-only. The
-The code constructs a supervised split from a stratified re-split of `test/` plus
-CutPaste positives) and written to a manifest. Numbers under this protocol are
+**MVTec ships no positive training images.** `train/` is normal-only. The code
+constructs a supervised split from a stratified re-split of `test/` plus
+CutPaste positives and writes it to a manifest. Numbers under this protocol are
 **not** comparable to unsupervised MVTec AUROC leaderboards. Say so in the writeup.
 
 **MVTec images are clean.** There is nothing to restore, which is why the
@@ -171,10 +172,40 @@ before the backbone choice is written up:
    the strongest argument for the batched `ViewPredictor` in §10.1.
    `activevision.rl.inference` isolates that interface.
 
+## ActiveVision-VOI decision layer
+
+The next phase treats each crop, resolution change, and restoration call as a
+counterfactual action with measured utility. It preserves the existing detector,
+action space, cascade, oracle, restoration stack, and PPO environment.
+
+Build the resumable validation ledger without training:
+
+```powershell
+py -3.14 -m activevision.experiments.action_ledger --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.evaluate_action_ledger --config configs/mvtec.yaml
+```
+
+The evaluator labels its result `oracle_ceiling_not_implementable`. A deployable
+greedy policy requires a predicted utility fitted and evaluated on disjoint
+groups. `activevision.decision.voi` rejects label-derived utility as a policy
+score unless the caller requests an oracle.
+
+Generate a descriptive risk-coverage curve from the completed consistency run:
+
+```powershell
+py -3.14 -m activevision.experiments.risk_coverage `
+  --input outputs/mvtec/consistency_raw_diffusion.csv `
+  --output-prefix outputs/mvtec/risk_coverage_diffusion
+```
+
+The command fits no threshold without a separate `--calibration-input`. See
+[the ActiveVision-VOI design](docs/superpowers/specs/2026-08-29-activevision-voi-design.md)
+for the leakage boundary, decision target, and PPO gate.
+
 ## Status
 
 **The implementation and every non-training prerequisite are complete, with
-488 tests passing and one intentional skip.** Ruff, wheel, and source-package
+509 tests passing and one intentional skip.** Ruff, wheel, and source-package
 builds also pass. PPO remains behind an explicit training flag.
 
 [RESULTS.md](RESULTS.md) reports Phase 3 on five real MVTec AD categories, using

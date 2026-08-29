@@ -16,6 +16,11 @@ authorized as reportable experiments.
   2,940 observations with matching protocol hashes and clean provenance.
 - Diffusion consistency is **not established**. The restorer changes
   predictions, so this is not explained by a no-op restoration path.
+- The ActiveVision-VOI validation ledger contains 29,700 initial-state action
+  rows across 2,970 category/seed/severity samples. Its label-aware oracle is a
+  ceiling, not a deployable policy.
+- The diffusion risk-coverage artifact is descriptive. It fits no threshold
+  without a separate calibration input.
 
 The repository excludes local `data/` and `outputs/`. Historical synthetic
 checkpoints under `checkpoints/` remain tracked only for provenance and must not
@@ -26,6 +31,8 @@ be quoted as MVTec results.
 ```powershell
 py -3.14 scripts/preflight.py --config configs/mvtec.yaml --artifacts-only
 py -3.14 scripts/pretraining_readiness.py --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.action_ledger --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.evaluate_action_ledger --config configs/mvtec.yaml
 py -3.14 -m pytest -q
 py -3.14 -m ruff check .
 ```

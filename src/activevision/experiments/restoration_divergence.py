@@ -20,6 +20,7 @@ from activevision.calibration import Calibration
 from activevision.config import load_config
 from activevision.data.mvtec import MVTecDataset
 from activevision.data.splits import load_manifest
+from activevision.decision.counterfactual import classify_outcome, outcome_counts
 from activevision.experiments.consistency_experiment import build_restorer
 from activevision.models.classifier import BinaryClassifier, ClassifierRunner
 from activevision.rl.inference import LocalPredictor
@@ -68,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     config = load_config(args.config)
     categories = config.categories_on_disk()
     rows: list[dict[str, object]] = []
+    outcome_rows: list[dict[str, object]] = []
     artifact_hashes: list[dict[str, object]] = []
     restorer = build_restorer(args.restorer, config.device)
     for category in categories:
@@ -105,20 +107,52 @@ def main(argv: list[str] | None = None) -> int:
             candidates = restorer.restore_multi(
                 original_image, seeds=tuple(args.candidate_seeds)
             )
+            if len(candidates) != len(args.candidate_seeds):
+                raise RuntimeError(
+                    f"restorer returned {len(candidates)} candidates for "
+                    f"{len(args.candidate_seeds)} requested seeds"
+                )
             probabilities: list[float] = []
             labels: list[int] = []
             candidate_rows: list[dict[str, float]] = []
-            for candidate in candidates:
+            for candidate_seed, candidate in zip(args.candidate_seeds, candidates):
                 prediction = predictor.predict_view(candidate.image, config.image_size)
                 probabilities.append(prediction.prob)
                 labels.append(prediction.label)
-                candidate_rows.append(
-                    divergence_metrics(
-                        original_image,
-                        candidate.image,
-                        original.embedding,
-                        prediction.embedding,
-                    )
+                metrics = divergence_metrics(
+                    original_image,
+                    candidate.image,
+                    original.embedding,
+                    prediction.embedding,
+                )
+                candidate_rows.append(metrics)
+                before_correct = int(original.label == manifest.val[index].label)
+                after_correct = int(prediction.label == manifest.val[index].label)
+                outcome_rows.append(
+                    {
+                        "category": category,
+                        "split_seed": args.split_seed,
+                        "severity": args.severity,
+                        "index": index,
+                        "label": manifest.val[index].label,
+                        "restorer": args.restorer,
+                        "candidate_seed": candidate_seed,
+                        "original_prob": original.prob,
+                        "original_prediction": original.label,
+                        "original_correct": before_correct,
+                        "restored_prob": prediction.prob,
+                        "restored_prediction": prediction.label,
+                        "restored_correct": after_correct,
+                        "risk_reduction": after_correct - before_correct,
+                        "outcome": classify_outcome(
+                            manifest.val[index].label,
+                            original.label,
+                            prediction.label,
+                        ).value,
+                        "restoration_seconds": candidate.seconds,
+                        "load_seconds": candidate.load_seconds,
+                        **metrics,
+                    }
                 )
             rows.append(
                 {
@@ -148,8 +182,13 @@ def main(argv: list[str] | None = None) -> int:
         restorer.unload()
 
     table = pd.DataFrame.from_records(rows)
+    outcomes = pd.DataFrame.from_records(outcome_rows)
     output = config.output_dir / f"restoration_divergence_{args.restorer}.csv"
+    outcome_output = (
+        config.output_dir / f"restoration_outcomes_{args.restorer}.csv"
+    )
     atomic_write_csv(output, table)
+    atomic_write_csv(outcome_output, outcomes)
     metrics = [
         "pixel_mae",
         "pixel_rmse",
@@ -168,6 +207,8 @@ def main(argv: list[str] | None = None) -> int:
             "severity": args.severity,
             "restorer": args.restorer,
             "means": {name: float(table[name].mean()) for name in metrics},
+            "candidate_outcomes": outcome_counts(outcomes["outcome"].tolist()),
+            "candidate_rows": len(outcomes),
             "artifact_hashes": artifact_hashes,
             "provenance": experiment_provenance(
                 args.config, experiment="restoration_divergence"
@@ -175,6 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         },
     )
     print(f"wrote {output}")
+    print(f"wrote {outcome_output}")
     return 0
 
 

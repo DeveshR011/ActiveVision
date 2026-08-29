@@ -191,6 +191,42 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
     else:
         checks.append(Check("restoration_divergence", False, f"missing {divergence_path}"))
 
+    restoration_outcomes_path = output / "restoration_outcomes_diffusion.csv"
+    if divergence_path.is_file() and restoration_outcomes_path.is_file():
+        divergence = _json(divergence_path)
+        outcomes = pd.read_csv(restoration_outcomes_path)
+        required = {
+            "category",
+            "split_seed",
+            "severity",
+            "index",
+            "candidate_seed",
+            "outcome",
+            "risk_reduction",
+        }
+        allowed = {"helpful", "harmful", "stable_correct", "stable_wrong"}
+        passed = (
+            required.issubset(outcomes.columns)
+            and len(outcomes) == int(divergence.get("candidate_rows", -1))
+            and len(outcomes) >= 3 * int(divergence.get("n", 0))
+            and set(outcomes["outcome"]) <= allowed
+        )
+        checks.append(
+            Check(
+                "restoration_outcomes",
+                passed,
+                f"{len(outcomes)} candidate rows; outcomes={sorted(set(outcomes.get('outcome', [])))}",
+            )
+        )
+    else:
+        checks.append(
+            Check(
+                "restoration_outcomes",
+                False,
+                f"missing {restoration_outcomes_path} or updated divergence summary",
+            )
+        )
+
     for restorer in ("diffusion", "stochastic"):
         marker = output / f"consistency_calibration_v1_{restorer}.json"
         summary = output / f"consistency_summary_{restorer}.json"
@@ -206,6 +242,57 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
             )
             detail = f"n={summary_data.get('n', 0)}, protocol={str(marker_data.get('protocol_hash', 'missing'))[:12]}"
         checks.append(Check(f"consistency_{restorer}", passed, detail))
+
+    ledger_path = output / "action_ledger.csv"
+    ledger_summary_path = output / "action_ledger.json"
+    if ledger_path.is_file() and ledger_summary_path.is_file():
+        ledger = pd.read_csv(ledger_path)
+        summary = _json(ledger_summary_path)
+        actual = set(
+            ledger[["category", "split_seed", "severity"]]
+            .drop_duplicates()
+            .itertuples(index=False, name=None)
+        )
+        hashes = ledger.get("protocol_hash", pd.Series(dtype=str)).dropna().unique()
+        passed = (
+            actual == expected_grid
+            and len(hashes) == 1
+            and summary.get("protocol_hash") == hashes[0]
+            and summary.get("status") == "complete_for_requested_scope"
+            and summary.get("max_images_per_block") is None
+            and summary.get("provenance", {}).get("git_dirty") is False
+        )
+        checks.append(
+            Check(
+                "action_ledger",
+                passed,
+                f"{len(actual)}/{len(expected_grid)} cells; {len(ledger)} action rows",
+            )
+        )
+    else:
+        checks.append(Check("action_ledger", False, "missing action ledger outputs"))
+
+    risk_path = output / "risk_coverage_diffusion.csv"
+    risk_summary_path = output / "risk_coverage_diffusion.json"
+    if risk_path.is_file() and risk_summary_path.is_file():
+        risk = pd.read_csv(risk_path)
+        summary = _json(risk_summary_path)
+        passed = (
+            not risk.empty
+            and summary.get("status") == "descriptive_only_no_threshold_fitted"
+            and summary.get("provenance", {}).get("git_dirty") is False
+            and summary.get("input_sha256")
+            == sha256_file(output / "consistency_raw_diffusion.csv")
+        )
+        checks.append(
+            Check(
+                "risk_coverage",
+                passed,
+                f"{len(risk)} curve points; status={summary.get('status')}",
+            )
+        )
+    else:
+        checks.append(Check("risk_coverage", False, "missing risk-coverage outputs"))
 
     required_packages = (
         "numpy",

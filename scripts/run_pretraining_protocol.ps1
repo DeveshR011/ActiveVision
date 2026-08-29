@@ -64,6 +64,20 @@ try {
         "-m", "activevision.experiments.consistency_experiment",
         "--config", "configs/mvtec.yaml", "--restorer", "diffusion"
     )
+    Invoke-Logged "action_ledger" @(
+        "-m", "activevision.experiments.action_ledger",
+        "--config", "configs/mvtec.yaml"
+    )
+    Invoke-Logged "action_ledger_oracle" @(
+        "-m", "activevision.experiments.evaluate_action_ledger",
+        "--config", "configs/mvtec.yaml"
+    )
+    Invoke-Logged "risk_coverage_diffusion" @(
+        "-m", "activevision.experiments.risk_coverage",
+        "--config", "configs/mvtec.yaml",
+        "--input", "outputs/mvtec/consistency_raw_diffusion.csv",
+        "--output-prefix", "outputs/mvtec/risk_coverage_diffusion"
+    )
     Invoke-Logged "artifact_preflight" @(
         "scripts/preflight.py", "--config", "configs/mvtec.yaml", "--artifacts-only"
     )
