@@ -30,10 +30,21 @@ function Write-Status([string]$Stage, [string]$State, [hashtable]$Extra = @{}) {
 function Invoke-Logged([string]$Name, [string[]]$Arguments) {
     $log = Join-Path $RunDir "$Name.log"
     Write-Status $Name "running" @{ log = $log }
-    & py -3.14 @Arguments *>&1 | Tee-Object -FilePath $log
-    if ($LASTEXITCODE -ne 0) {
-        Write-Status $Name "failed" @{ exit_code = $LASTEXITCODE; log = $log }
-        throw "$Name failed with exit code $LASTEXITCODE"
+    # Windows PowerShell 5 wraps any native stderr line in NativeCommandError.
+    # Stream both channels to the log, but decide success from the process exit
+    # code so library warnings cannot abort a healthy stage.
+    $previousErrorAction = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = "Continue"
+        & py -3.14 @Arguments *>&1 | Tee-Object -FilePath $log
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousErrorAction
+    }
+    if ($exitCode -ne 0) {
+        Write-Status $Name "failed" @{ exit_code = $exitCode; log = $log }
+        throw "$Name failed with exit code $exitCode"
     }
     Write-Status $Name "complete" @{ log = $log }
 }
