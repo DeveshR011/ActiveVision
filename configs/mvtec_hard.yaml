@@ -32,6 +32,10 @@ env:
   resolution_levels: [64, 128]
   degrade_axis: blur
   degrade_severity: 4
+  hardware_profile: resident
+  compute_budget: 650.0
+  target_risk: 0.10
+  human_review_cost: 0.50
 
 reward:
   correct: 1.0

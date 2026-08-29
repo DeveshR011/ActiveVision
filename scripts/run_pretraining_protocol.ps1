@@ -72,11 +72,34 @@ try {
         "-m", "activevision.experiments.evaluate_action_ledger",
         "--config", "configs/mvtec.yaml"
     )
+    Invoke-Logged "restoration_divergence" @(
+        "-m", "activevision.experiments.restoration_divergence",
+        "--config", "configs/mvtec.yaml",
+        "--max-images", "24"
+    )
+    Invoke-Logged "unified_action_ledger" @(
+        "-m", "activevision.experiments.unify_action_ledger",
+        "--config", "configs/mvtec.yaml"
+    )
+    Invoke-Logged "abstention_splits" @(
+        "-m", "activevision.experiments.split_consistency",
+        "--config", "configs/mvtec.yaml"
+    )
     Invoke-Logged "risk_coverage_diffusion" @(
         "-m", "activevision.experiments.risk_coverage",
         "--config", "configs/mvtec.yaml",
-        "--input", "outputs/mvtec/consistency_raw_diffusion.csv",
-        "--output-prefix", "outputs/mvtec/risk_coverage_diffusion"
+        "--input", "outputs/mvtec/consistency_test_diffusion.csv",
+        "--calibration-input", "outputs/mvtec/consistency_calibration_diffusion.csv",
+        "--target-risks", "0.10",
+        "--output-prefix", "outputs/mvtec/risk_coverage_diffusion_calibrated"
+    )
+    Invoke-Logged "voi_model_audit" @(
+        "-m", "activevision.experiments.audit_voi_model",
+        "--config", "configs/mvtec.yaml"
+    )
+    Invoke-Logged "freeze_voi_protocol" @(
+        "-m", "activevision.experiments.freeze_voi_protocol",
+        "--config", "configs/mvtec.yaml"
     )
     Invoke-Logged "artifact_preflight" @(
         "scripts/preflight.py", "--config", "configs/mvtec.yaml", "--artifacts-only"
@@ -95,7 +118,7 @@ try {
     Invoke-Logged "ppo_pilot_pill" @(
         "scripts/tune_ppo.py", "--config", "configs/mvtec_hard.yaml",
         "--stage", "pilot", "--category", "pill", "--seed", "0",
-        "--timesteps", "$TuneTimesteps", "--n-envs", "4"
+        "--timesteps", "$TuneTimesteps", "--n-envs", "4", "--authorize-training"
     )
 
     $pilot = Get-Content -Raw -LiteralPath (Join-Path $OutputDir "ppo_best_params_pill.json") | ConvertFrom-Json
@@ -110,7 +133,7 @@ try {
         "scripts/tune_ppo.py", "--config", "configs/mvtec_hard.yaml",
         "--stage", "shortlist", "--pilot-category", "pill",
         "--shortlist-size", "2", "--category", "all", "--seed", "0",
-        "--timesteps", "$TuneTimesteps", "--n-envs", "4"
+        "--timesteps", "$TuneTimesteps", "--n-envs", "4", "--authorize-training"
     )
 
     Invoke-Logged "freeze_protocol" @(
@@ -127,7 +150,8 @@ try {
                 "--config", "configs/mvtec_hard.yaml", "--category", "$category",
                 "--seed", "$seed", "--timesteps", "$ParetoTimesteps",
                 "--cost-weights", "0.05", "0.2",
-                "--pricings", "resident", "counterfactual", "--n-envs", "4"
+                "--pricings", "resident", "counterfactual", "--n-envs", "4",
+                "--authorize-training"
             )
         }
     }

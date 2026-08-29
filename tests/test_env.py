@@ -24,6 +24,7 @@ from activevision.rl.actions import ActionKind, ActionSpace, compose_crop
 from activevision.rl.env import (
     DEFAULT_TIER_COSTS,
     N_SCALAR_FEATURES,
+    SCALAR_FEATURE_NAMES,
     EnvConfig,
     InspectionEnv,
 )
@@ -453,7 +454,64 @@ def test_cost_feature_does_not_saturate_when_tier3_is_enabled(samples) -> None:
     stop telling the policy anything."""
     env = _restoring_env(samples, (Tier.GENERATIVE,))
     observation, _ = env.reset(seed=0, options={"index": 0})
-    assert observation[-6] < 0.5
+    cost_index = EMBEDDING_DIM + SCALAR_FEATURE_NAMES.index("cost_fraction")
+    assert observation[cost_index] < 0.5
+
+
+def test_budget_conditioning_is_visible_and_actions_are_masked(samples) -> None:
+    env = make_env(
+        samples,
+        compute_budget=0.30,
+        target_risk=0.07,
+        human_review_cost=0.40,
+        hardware_profile="swapped",
+    )
+    observation, info = env.reset(seed=0, options={"index": 0})
+    offset = EMBEDDING_DIM
+    feature = {name: observation[offset + index] for index, name in enumerate(SCALAR_FEATURE_NAMES)}
+    assert feature["target_risk"] == pytest.approx(0.07)
+    assert feature["human_review_cost"] == pytest.approx(0.40)
+    assert feature["hardware_profile_fraction"] == pytest.approx(1.0)
+    assert info["compute_budget"] == pytest.approx(0.30)
+    mask = env.action_masks()
+    assert mask[0]
+    # The mandatory 64 px observation costs 0.25, so only STOP fits.
+    assert not mask[1:].any()
+
+
+def test_action_masks_block_current_and_previously_seen_resolutions(samples) -> None:
+    env = make_env(samples, compute_budget=10.0)
+    env.reset(seed=0, options={"index": 0})
+    first_resolution = 1 + env.actions.n_crop_actions
+    second_resolution = first_resolution + 1
+    assert not env.action_masks()[first_resolution]
+    assert env.action_masks()[second_resolution]
+    env.step(second_resolution)
+    assert not env.action_masks()[first_resolution]
+    assert not env.action_masks()[second_resolution]
+
+
+def test_action_masks_block_repeated_restoration_tier(samples) -> None:
+    env = _restoring_env(samples, (Tier.CLASSICAL,), compute_budget=10.0)
+    env.reset(seed=0, options={"index": 0})
+    restoration = env.action_space.n - 1
+    assert env.action_masks()[restoration]
+    env.step(restoration)
+    assert not env.action_masks()[restoration]
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("compute_budget", 0.01, "initial observation"),
+        ("target_risk", 1.1, "target_risk"),
+        ("human_review_cost", -0.1, "human_review_cost"),
+        ("hardware_profile", "fictional", "hardware_profile"),
+    ],
+)
+def test_invalid_deployment_conditioning_is_rejected(field, value, message) -> None:
+    with pytest.raises(ValueError, match=message):
+        EnvConfig(**{field: value})
 
 
 def test_missing_tier_cost_is_rejected() -> None:

@@ -89,9 +89,14 @@ def verify(target: Path) -> tuple[int, list[str]]:
 
     for policy_path in sorted(target.rglob("ppo_*.zip")):
         try:
-            from stable_baselines3 import PPO
+            from sb3_contrib import MaskablePPO
 
-            policy = PPO.load(policy_path, device="cpu")
+            try:
+                policy = MaskablePPO.load(policy_path, device="cpu")
+            except Exception:  # legacy checkpoints predate action masking
+                from stable_baselines3 import PPO
+
+                policy = PPO.load(policy_path, device="cpu")
             print(
                 f"  ok       {policy_path.name:28s} obs={policy.observation_space.shape} "
                 f"actions={policy.action_space.n}"

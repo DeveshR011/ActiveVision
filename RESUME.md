@@ -18,11 +18,20 @@ authorized as reportable experiments.
   2,940 observations with matching protocol hashes and clean provenance.
 - Diffusion consistency is **not established**. The restorer changes
   predictions, so this is not explained by a no-op restoration path.
-- The ActiveVision-VOI validation ledger contains 29,700 initial-state action
-  rows across 2,970 category/seed/severity samples. Its label-aware oracle is a
-  ceiling, not a deployable policy.
-- The diffusion risk-coverage artifact is descriptive. It fits no threshold
-  without a separate calibration input.
+- The unified VOI ledger contains 59,616 rows. It combines inspection and
+  restoration outcomes under resident and swapped hardware budgets.
+- A source-grouped manifest assigns 737 images to development, calibration, or
+  test. Candidate actions and split-seed copies of one source stay together.
+- The abstention protocol contains 738 calibration observations and 741 test
+  observations. The sets share no source images.
+- The frozen 10% selective-risk target supports no threshold under the current
+  Hoeffding bound. Keep human review enabled and make no autonomous-coverage
+  claim unless a future frozen protocol passes this gate.
+- The VOI estimator code accepts a frozen set of pre-action features. Its audit
+  fits no parameters and rejects label, correctness, post-action result, and
+  utility as inputs.
+- `configs/voi_protocol.yaml` records deployment budgets and the go/no-go rules.
+  `outputs/mvtec/voi_protocol_v1.json` binds them to input hashes.
 
 The repository excludes local `data/` and `outputs/`. Historical synthetic
 checkpoints under `checkpoints/` remain tracked only for provenance and must not
@@ -35,6 +44,10 @@ py -3.14 scripts/preflight.py --config configs/mvtec.yaml --artifacts-only
 py -3.14 scripts/pretraining_readiness.py --config configs/mvtec.yaml
 py -3.14 -m activevision.experiments.action_ledger --config configs/mvtec.yaml
 py -3.14 -m activevision.experiments.evaluate_action_ledger --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.unify_action_ledger --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.split_consistency --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.audit_voi_model --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.freeze_voi_protocol --config configs/mvtec.yaml
 py -3.14 -m pytest -q
 py -3.14 -m ruff check .
 ```
@@ -60,6 +73,12 @@ That runs the six-setting pill pilot, stops if sustained learning is absent,
 evaluates the top two passing settings across categories, freezes the protocol,
 and launches seeded Pareto sweeps only for eligible categories. Each stage
 resumes its completed units after interruption.
+
+The environment exposes remaining compute, target risk, hardware residency,
+remaining steps, and review cost. MaskablePPO consumes action masks that reject
+unaffordable actions, repeated view-resolution pairs, and redundant restoration
+tiers. Existing PPO checkpoints remain audit-readable, but new runs use the
+expanded 15-scalar observation contract.
 
 ## Environment
 

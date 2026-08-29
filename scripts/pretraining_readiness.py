@@ -203,6 +203,10 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
             "candidate_seed",
             "outcome",
             "risk_reduction",
+            "original_confidence",
+            "original_entropy",
+            "restored_confidence",
+            "restored_entropy",
         }
         allowed = {"helpful", "harmful", "stable_correct", "stable_wrong"}
         passed = (
@@ -272,27 +276,84 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
     else:
         checks.append(Check("action_ledger", False, "missing action ledger outputs"))
 
-    risk_path = output / "risk_coverage_diffusion.csv"
-    risk_summary_path = output / "risk_coverage_diffusion.json"
+    unified_path = output / "unified_action_ledger.csv"
+    unified_summary_path = output / "unified_action_ledger.json"
+    split_path = output / "voi_split_manifest.csv"
+    if unified_path.is_file() and unified_summary_path.is_file() and split_path.is_file():
+        unified = pd.read_csv(unified_path)
+        summary = _json(unified_summary_path)
+        splits_per_source = unified.groupby("sample_id")["protocol_split"].nunique()
+        passed = (
+            summary.get("status") == "PRETRAINING_DATA_FROZEN"
+            and summary.get("training_performed") is False
+            and set(unified["evidence_source"]) == {"inspection", "restoration"}
+            and set(unified["hardware_profile"]) == {"resident", "swapped"}
+            and bool(unified["calibration_exact"].all())
+            and splits_per_source.max() == 1
+            and unified.groupby("category")["protocol_split"].nunique().min() == 3
+        )
+        checks.append(Check("unified_ledger", passed, f"{len(unified)} rows; {unified['sample_id'].nunique()} sources"))
+    else:
+        checks.append(Check("unified_ledger", False, "missing unified ledger or VOI splits"))
+
+    abstention_marker = output / "abstention_split_manifest.json"
+    calibration_path = output / "consistency_calibration_diffusion.csv"
+    test_path = output / "consistency_test_diffusion.csv"
+    if abstention_marker.is_file() and calibration_path.is_file() and test_path.is_file():
+        abstention = _json(abstention_marker)
+        calibration = pd.read_csv(calibration_path)
+        test = pd.read_csv(test_path)
+        overlap = set(calibration["sample_id"]) & set(test["sample_id"])
+        passed = (
+            abstention.get("status") == "ABSTENTION_SPLITS_FROZEN"
+            and abstention.get("training_performed") is False
+            and not overlap
+            and not calibration.empty
+            and not test.empty
+        )
+        checks.append(Check("abstention_splits", passed, f"calibration={len(calibration)}, test={len(test)}, overlap={len(overlap)}"))
+    else:
+        checks.append(Check("abstention_splits", False, "missing calibration/test split artifacts"))
+
+    risk_path = output / "risk_coverage_diffusion_calibrated.csv"
+    risk_summary_path = output / "risk_coverage_diffusion_calibrated.json"
     if risk_path.is_file() and risk_summary_path.is_file():
         risk = pd.read_csv(risk_path)
         summary = _json(risk_summary_path)
         passed = (
             not risk.empty
-            and summary.get("status") == "descriptive_only_no_threshold_fitted"
-            and summary.get("provenance", {}).get("git_dirty") is False
+            and summary.get("status") == "validation_fitted_evaluation"
             and summary.get("input_sha256")
-            == sha256_file(output / "consistency_raw_diffusion.csv")
+            == sha256_file(test_path)
+            and summary.get("calibration_sha256") == sha256_file(calibration_path)
         )
         checks.append(
             Check(
                 "risk_coverage",
                 passed,
-                f"{len(risk)} curve points; status={summary.get('status')}",
+                f"{len(risk)} curve points; status={summary.get('status')}; "
+                f"supported_thresholds={sum(bool(row.get('supported')) for row in summary.get('selections', []))}",
             )
         )
     else:
-        checks.append(Check("risk_coverage", False, "missing risk-coverage outputs"))
+        checks.append(Check("risk_coverage", False, "missing calibrated risk-coverage outputs"))
+
+    voi_audit_path = output / "voi_model_audit.json"
+    frozen_protocol_path = output / "voi_protocol_v1.json"
+    if voi_audit_path.is_file() and frozen_protocol_path.is_file():
+        voi_audit = _json(voi_audit_path)
+        frozen = _json(frozen_protocol_path)
+        passed = (
+            voi_audit.get("status") == "VOI_CONTRACT_READY_NOT_FITTED"
+            and voi_audit.get("training_performed") is False
+            and frozen.get("status") == "VOI_PROTOCOL_FROZEN_TRAINING_NOT_STARTED"
+            and frozen.get("training_performed") is False
+            and frozen.get("training_authorized") is False
+            and bool(frozen.get("go_no_go"))
+        )
+        checks.append(Check("voi_protocol", passed, f"audit rows={voi_audit.get('rows')}; go/no-go frozen"))
+    else:
+        checks.append(Check("voi_protocol", False, "missing VOI audit or frozen protocol"))
 
     required_packages = (
         "numpy",
@@ -300,6 +361,7 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
         "torch",
         "torchvision",
         "stable-baselines3",
+        "sb3-contrib",
         "gymnasium",
         "timm",
         "diffusers",
@@ -339,7 +401,9 @@ def main(argv: list[str] | None = None) -> int:
     report = {
         "status": "READY_FOR_TRAINING" if passed else "BLOCKED",
         "training_performed": False,
-        "checks": [asdict(check) for check in checks],
+            "checks": [
+                {**asdict(check), "passed": bool(check.passed)} for check in checks
+            ],
         **inventory,
         "provenance": experiment_provenance(args.config, experiment="pretraining_readiness"),
     }

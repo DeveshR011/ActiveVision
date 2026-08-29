@@ -29,7 +29,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
-from stable_baselines3 import PPO  # noqa: E402
+from sb3_contrib import MaskablePPO  # noqa: E402
 from stable_baselines3.common.monitor import Monitor  # noqa: E402
 from stable_baselines3.common.vec_env import DummyVecEnv  # noqa: E402
 
@@ -222,6 +222,11 @@ def train_point(
         tier_costs={**env_config.tier_costs, Tier.GENERATIVE: tier3_pricings[pricing]},
         consistency_seeds=env_config.consistency_seeds,
         consistency_threshold=env_config.consistency_threshold,
+        initial_resolution=env_config.initial_resolution,
+        compute_budget=env_config.compute_budget,
+        target_risk=env_config.target_risk,
+        human_review_cost=env_config.human_review_cost,
+        hardware_profile=pricing if pricing in {"resident", "swapped"} else "resident",
     )
 
     params = tuned or {
@@ -245,7 +250,7 @@ def train_point(
         if hasattr(predictor, "predict_views")
         else DummyVecEnv([lambda: Monitor(_factory(0))])
     )
-    model = PPO(
+    model = MaskablePPO(
         "MlpPolicy",
         vec,
         learning_rate=params["learning_rate"],
@@ -327,6 +332,11 @@ def plot(points: pd.DataFrame, cascade: pd.DataFrame | None, path: Path) -> None
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Pareto sweep (spec section 6)")
     parser.add_argument(
+        "--authorize-training",
+        action="store_true",
+        help="required acknowledgement that this command fits PPO policies",
+    )
+    parser.add_argument(
         "--config", type=Path, default=Path("configs/train_full_smallcnn.yaml")
     )
     parser.add_argument("--category", default=None)
@@ -359,6 +369,8 @@ def main(argv: list[str] | None = None) -> int:
         help="Tier 3 prices to sweep. 'counterfactual' is FICTIONAL and labelled as such.",
     )
     args = parser.parse_args(argv)
+    if not args.authorize_training:
+        parser.error("training is disabled; pass --authorize-training for the sweep")
 
     base, env_config, ppo_config = load_rl_config(args.config)
     category = args.category or (

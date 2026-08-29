@@ -88,7 +88,8 @@ class RandomPolicy:
 
     def act(self, observation: np.ndarray, info: dict, env: InspectionEnv) -> int:
         assert self._rng is not None
-        return int(self._rng.integers(env.actions.n_actions))
+        valid = np.flatnonzero(env.action_masks())
+        return int(self._rng.choice(valid))
 
 
 @dataclass

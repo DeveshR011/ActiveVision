@@ -40,8 +40,27 @@ from activevision.rl.reward import (
     terminal_reward,
 )
 
-# Scalar observation features appended after the embedding.
-N_SCALAR_FEATURES = 10
+# Scalar observation features appended after the embedding. Keep the names in
+# order so tests, exported feature schemas, and policy checkpoints can identify
+# a field without relying on a magic negative index.
+SCALAR_FEATURE_NAMES = (
+    "probability",
+    "confidence",
+    "entropy",
+    "steps_fraction",
+    "cost_fraction",
+    "view_area_fraction",
+    "resolution_fraction",
+    "tier_fraction",
+    "remaining_budget_fraction",
+    "remaining_steps_fraction",
+    "target_risk",
+    "hardware_profile_fraction",
+    "human_review_cost",
+    "agreement",
+    "flagged",
+)
+N_SCALAR_FEATURES = len(SCALAR_FEATURE_NAMES)
 
 
 @dataclass(frozen=True)
@@ -83,6 +102,10 @@ class EnvConfig:
     consistency_seeds: tuple[int, ...] = (0, 1, 2)
     consistency_threshold: float = 0.75
     initial_resolution: int | None = None
+    compute_budget: float | None = None
+    target_risk: float = 0.10
+    human_review_cost: float = 0.50
+    hardware_profile: str = "resident"
 
     def __post_init__(self) -> None:
         if self.max_steps < 1:
@@ -128,6 +151,30 @@ class EnvConfig:
                 f"initial_resolution {self.initial_resolution} must appear in "
                 f"resolution_levels {self.resolution_levels}"
             )
+        if self.compute_budget is not None:
+            if not np.isfinite(self.compute_budget) or self.compute_budget <= 0.0:
+                raise ValueError(
+                    "compute_budget must be finite and positive, "
+                    f"got {self.compute_budget}"
+                )
+            initial_cost = action_cost(self.start_resolution, self.base_resolution)
+            if self.compute_budget < initial_cost:
+                raise ValueError(
+                    f"compute_budget {self.compute_budget} cannot pay the initial "
+                    f"observation cost {initial_cost}"
+                )
+        if not 0.0 <= self.target_risk <= 1.0:
+            raise ValueError(f"target_risk must lie in [0, 1], got {self.target_risk}")
+        if not 0.0 <= self.human_review_cost <= 1.0:
+            raise ValueError(
+                "human_review_cost must lie in [0, 1], "
+                f"got {self.human_review_cost}"
+            )
+        if self.hardware_profile not in {"resident", "swapped"}:
+            raise ValueError(
+                "hardware_profile must be 'resident' or 'swapped', "
+                f"got {self.hardware_profile!r}"
+            )
 
     @property
     def start_resolution(self) -> int:
@@ -160,10 +207,12 @@ class InspectionEnv(gym.Env):
         config: Episode dynamics, costs, and reward coefficients.
 
     Observation:
-        ``Box(embedding_dim + 10,)`` of float32 --
+        ``Box(embedding_dim + 15,)`` of float32 --
         ``[embedding, prob, confidence, entropy, steps_fraction,
         cost_fraction, view_area_fraction, resolution_fraction,
-        tier_fraction, agreement, flagged]``. The last two are the spec
+        tier_fraction, remaining_budget_fraction, remaining_steps_fraction,
+        target_risk, hardware_profile_fraction, human_review_cost, agreement,
+        flagged]``. The last two are the spec
         section 3 reliability signal, exposed so the policy can learn to stop
         rather than trust detail the generative tier invented.
 
@@ -228,8 +277,7 @@ class InspectionEnv(gym.Env):
         )
         worst_restoration = max(
             (
-                self.config.tier_costs[tier]
-                + pass_cost
+                (self.config.tier_costs[tier] + pass_cost)
                 * (len(self.config.consistency_seeds) if tier is Tier.GENERATIVE else 1)
                 for tier in self.config.restoration_tiers
             ),
@@ -237,6 +285,11 @@ class InspectionEnv(gym.Env):
         )
         self._max_cost = pass_cost + self.config.max_steps * max(
             pass_cost, worst_restoration
+        )
+        self._budget_limit = float(
+            self.config.compute_budget
+            if self.config.compute_budget is not None
+            else self._max_cost
         )
 
         self._image: np.ndarray = np.zeros((1, 1, 3), dtype=np.uint8)
@@ -255,6 +308,7 @@ class InspectionEnv(gym.Env):
         self._viewed: np.ndarray | None = None
         self._pending: DecodedAction | None = None
         self._pending_cost: float | None = None
+        self._visited_views: set[tuple[tuple[int, int, int, int], int]] = set()
 
     # -- internals ------------------------------------------------------------
 
@@ -272,12 +326,17 @@ class InspectionEnv(gym.Env):
                 self._last.confidence,
                 self._last.entropy,
                 self._steps / self.config.max_steps,
-                min(1.0, self._total_cost / max(1e-9, self._max_cost)),
+                min(1.0, self._total_cost / max(1e-9, self._budget_limit)),
                 (self._view.width * self._view.height) / float(width * height),
                 self._resolution / float(max(self.config.resolution_levels)),
                 # The agent must know how far up the restoration ladder it has
                 # already climbed, or it cannot learn when escalating is futile.
                 float(self._tier) / float(Tier.GENERATIVE),
+                self.remaining_budget / max(1e-9, self._budget_limit),
+                max(0.0, (self.config.max_steps - self._steps) / self.config.max_steps),
+                self.config.target_risk,
+                0.0 if self.config.hardware_profile == "resident" else 1.0,
+                self.config.human_review_cost,
                 # The reliability signal (spec section 3), exposed to the policy
                 # so it can learn to stop rather than trust an invented detail.
                 self._agreement,
@@ -320,6 +379,11 @@ class InspectionEnv(gym.Env):
             "index": self._index,
             "steps": self._steps,
             "total_cost": self._total_cost,
+            "compute_budget": self._budget_limit,
+            "remaining_budget": self.remaining_budget,
+            "target_risk": self.config.target_risk,
+            "human_review_cost": self.config.human_review_cost,
+            "hardware_profile": self.config.hardware_profile,
             "prediction": self._last.label,
             "label": self._label,
             "correct": bool(self._last.label == self._label),
@@ -332,6 +396,7 @@ class InspectionEnv(gym.Env):
             "tier_counts": dict(self._tier_counts),
             "pixels_processed": self._pixels_processed,
             "pixel_fraction_inspected": self.pixel_fraction_inspected,
+            "action_mask": self.action_masks().tolist(),
             "terminated": terminated,
             "truncated": truncated,
         }
@@ -372,7 +437,7 @@ class InspectionEnv(gym.Env):
             chosen_image = candidates[0].image
             self._last = predictions[0]
             # One restoration call plus one classifier pass per candidate.
-            cost = tier_cost + classify_cost * len(seeds)
+            cost = (tier_cost + classify_cost) * len(seeds)
         else:
             result = restorer.restore(view_pixels, seed=self._steps)
             chosen_image = result.image
@@ -396,6 +461,59 @@ class InspectionEnv(gym.Env):
         if self._viewed is None or self._viewed.size == 0:
             return 0.0
         return float(self._viewed.mean())
+
+    @property
+    def remaining_budget(self) -> float:
+        """Compute budget still available in base-forward-pass units."""
+        return max(0.0, self._budget_limit - self._total_cost)
+
+    def estimated_action_cost(self, action: int) -> float:
+        """Cost that an action would charge from the current state."""
+        decoded = self.actions.decode(action)
+        if decoded.kind is ActionKind.STOP:
+            return 0.0
+        if decoded.kind is ActionKind.SET_RESOLUTION:
+            assert decoded.resolution_index is not None
+            resolution = self.actions.resolution_levels[decoded.resolution_index]
+            return action_cost(resolution, self.config.base_resolution)
+        classify_cost = action_cost(self._resolution, self.config.base_resolution)
+        if decoded.kind is ActionKind.CROP:
+            return classify_cost
+        assert decoded.tier is not None
+        count = len(self.config.consistency_seeds) if decoded.tier is Tier.GENERATIVE else 1
+        return count * (self.config.tier_costs[decoded.tier] + classify_cost)
+
+    def action_masks(self) -> np.ndarray:
+        """Return actions that add information and fit the remaining budget.
+
+        The method name follows ``sb3-contrib``'s MaskablePPO contract. STOP is
+        always available. The mask blocks repeated view/resolution pairs,
+        restoration tiers that have already been reached, and actions whose
+        measured cost exceeds the remaining budget.
+        """
+        mask = np.ones(self.actions.n_actions, dtype=bool)
+        for action in range(1, self.actions.n_actions):
+            decoded = self.actions.decode(action)
+            if self.estimated_action_cost(action) > self.remaining_budget + 1e-12:
+                mask[action] = False
+                continue
+            if decoded.kind is ActionKind.CROP:
+                assert decoded.preset_id is not None
+                candidate = compose_crop(self._view, self.grid, decoded.preset_id)
+                key = (candidate.as_tuple(), self._resolution)
+                mask[action] = candidate != self._view and key not in self._visited_views
+            elif decoded.kind is ActionKind.SET_RESOLUTION:
+                assert decoded.resolution_index is not None
+                resolution = self.actions.resolution_levels[decoded.resolution_index]
+                key = (self._view.as_tuple(), resolution)
+                mask[action] = resolution != self._resolution and key not in self._visited_views
+            elif decoded.kind is ActionKind.RESTORE:
+                assert decoded.tier is not None
+                mask[action] = (
+                    decoded.tier > self._tier
+                    and self._tier_counts.get(decoded.tier.name, 0) == 0
+                )
+        return mask
 
     # -- gymnasium API --------------------------------------------------------
 
@@ -465,6 +583,7 @@ class InspectionEnv(gym.Env):
         self._viewed = np.zeros((height, width), dtype=bool)
         self._pending = None
         self._pending_cost = None
+        self._visited_views = set()
 
     def reset_begin(
         self, *, seed: int | None = None, options: dict[str, object] | None = None
@@ -499,6 +618,7 @@ class InspectionEnv(gym.Env):
         self._total_cost += action_cost(self._resolution, self.config.base_resolution)
         self._pixels_processed += self._resolution * self._resolution
         self._mark_viewed()
+        self._visited_views.add((self._view.as_tuple(), self._resolution))
 
     def begin_step(self, action: int) -> ViewRequest | None:
         """Apply an action's state change and return the view needing classification.
@@ -563,6 +683,7 @@ class InspectionEnv(gym.Env):
             self._total_cost += cost
             self._pixels_processed += self._resolution * self._resolution
             self._mark_viewed()
+            self._visited_views.add((self._view.as_tuple(), self._resolution))
         else:
             assert self._pending_cost is not None, "restoration recorded no cost"
             cost = self._pending_cost

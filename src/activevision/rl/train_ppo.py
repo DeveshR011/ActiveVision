@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from gymnasium.utils.env_checker import check_env
-from stable_baselines3 import PPO
+from sb3_contrib import MaskablePPO
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv
 
@@ -98,7 +98,9 @@ def _bare_env(
     return env
 
 
-def evaluate_policy(model: PPO, env: InspectionEnv, episodes: int) -> dict[str, float]:
+def evaluate_policy(
+    model: MaskablePPO, env: InspectionEnv, episodes: int
+) -> dict[str, float]:
     """Run the learned policy over held-out samples, deterministically."""
     correct: list[float] = []
     costs: list[float] = []
@@ -108,7 +110,11 @@ def evaluate_policy(model: PPO, env: InspectionEnv, episodes: int) -> dict[str, 
         observation, _ = env.reset(seed=index, options={"index": index})
         info: dict[str, object] = {}
         for _ in range(env.config.max_steps + 1):
-            action, _ = model.predict(observation, deterministic=True)
+            action, _ = model.predict(
+                observation,
+                action_masks=env.action_masks(),
+                deterministic=True,
+            )
             observation, _, terminated, truncated, info = env.step(int(action))
             if terminated or truncated:
                 break
@@ -145,7 +151,14 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="optional output tag such as 'smoke'; prevents overwriting a full policy",
     )
+    parser.add_argument(
+        "--authorize-training",
+        action="store_true",
+        help="required acknowledgement that this command fits a PPO policy",
+    )
     args = parser.parse_args(argv)
+    if not args.authorize_training:
+        parser.error("training is disabled; pass --authorize-training to fit PPO")
 
     base, env_config, ppo_config = load_rl_config(args.config)
     if args.timesteps is not None:
@@ -220,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
         vec_env = DummyVecEnv(factories)
 
     tensorboard_dir = base.output_dir / "tb"
-    model = PPO(
+    model = MaskablePPO(
         "MlpPolicy",
         vec_env,
         learning_rate=ppo_config.learning_rate,

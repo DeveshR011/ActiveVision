@@ -1,0 +1,28 @@
+schema_version: 1
+split_seed: 20260829
+split_ratios:
+  development: 0.50
+  calibration: 0.25
+  test: 0.25
+
+hardware_profiles:
+  resident:
+    compute_budget: 650.0
+  swapped:
+    compute_budget: 1900.0
+
+target_risk: 0.10
+human_review_cost: 0.50
+cost_weight: 0.05
+
+go_no_go:
+  min_gain_over_stop: 0.01
+  min_gain_over_cascade: 0.005
+  max_harmful_action_rate: 0.10
+  min_restoration_harm_reduction: 0.25
+  min_sequential_oracle_gain: 0.02
+  max_test_selective_risk: 0.10
+  min_test_coverage: 0.50
+  require_all_category_folds: true
+
+training_authorized: false

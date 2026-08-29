@@ -79,7 +79,9 @@ class PPOConfig:
 
 
 def load_tier_costs(
-    inline: dict[str, float] | None, output_dir: Path
+    inline: dict[str, float] | None,
+    output_dir: Path,
+    hardware_profile: str = "resident",
 ) -> dict[Tier, float]:
     """Resolve restoration tier costs, preferring measurements over guesses.
 
@@ -99,6 +101,13 @@ def load_tier_costs(
             if name in Tier.__members__:
                 costs[Tier[name]] = float(value)
                 calibrated.add(Tier[name])
+        tier3_profiles = data.get("tier3_pricings") or {}
+        if hardware_profile in tier3_profiles:
+            profile_value = tier3_profiles[hardware_profile]
+            if isinstance(profile_value, dict):
+                profile_value = profile_value["cost_units_per_candidate"]
+            costs[Tier.GENERATIVE] = float(profile_value)
+            calibrated.add(Tier.GENERATIVE)
 
     for name, value in (inline or {}).items():
         if name not in Tier.__members__:
@@ -155,7 +164,10 @@ def load_rl_config(path: Path) -> tuple[Config, EnvConfig, PPOConfig]:
     # rather than discovering it as a mid-episode crash.
     validate_resolutions(base.backbone, resolution_levels)
 
-    tier_costs = load_tier_costs(env_data.get("tier_costs"), base.output_dir)
+    hardware_profile = str(env_data.get("hardware_profile", "resident"))
+    tier_costs = load_tier_costs(
+        env_data.get("tier_costs"), base.output_dir, hardware_profile
+    )
 
     env_config = EnvConfig(
         max_steps=int(env_data.get("max_steps", 8)),
@@ -171,6 +183,14 @@ def load_rl_config(path: Path) -> tuple[Config, EnvConfig, PPOConfig]:
             if "initial_resolution" in env_data
             else None
         ),
+        compute_budget=(
+            float(env_data["compute_budget"])
+            if "compute_budget" in env_data
+            else None
+        ),
+        target_risk=float(env_data.get("target_risk", 0.10)),
+        human_review_cost=float(env_data.get("human_review_cost", 0.50)),
+        hardware_profile=hardware_profile,
         reward=RewardConfig(
             correct=float(reward_data.get("correct", 1.0)),
             incorrect=float(reward_data.get("incorrect", -1.0)),

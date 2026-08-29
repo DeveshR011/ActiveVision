@@ -21,7 +21,7 @@ bare `python` resolves to a 3.13 shim with no torch.
 | GPU | RTX 4050 Laptop, 6141 MiB |
 | Python | 3.14.2 |
 | torch | 2.10.0+cu128 / torchvision 0.25.0 |
-| RL | stable-baselines3 2.9.0, gymnasium 0.29.1 |
+| RL | stable-baselines3 2.9.0, sb3-contrib 2.9.0, gymnasium 0.29.1 |
 | Backbones | torchvision + timm 1.0.24 |
 | Restoration | spandrel 0.4.2 (Tier 2), diffusers 0.37.1 (Tier 3) |
 
@@ -77,11 +77,12 @@ py -3.14 -m pytest tests/ -q
 
 ### Pre-training evidence gate
 
-The expensive MVTec policy sweep uses a gate. The default command
-completes the artifact-aware fixed-baseline matrix, corrected consistency
-experiments, counterfactual action ledger, descriptive risk-coverage analysis,
-dependency checks, real-checkpoint inference, and VRAM checks, then stops. With
-explicit training authorization it runs a six-setting PPO
+The expensive MVTec policy sweep uses a gate. The default command completes
+the artifact-aware fixed-baseline matrix, corrected consistency experiments,
+unified action ledger, source-grouped calibration splits, calibrated
+risk-coverage evaluation, VOI feature audit, dependency checks,
+real-checkpoint inference, and VRAM checks. It also freezes budgets and
+go/no-go rules. With explicit training authorization it runs a six-setting PPO
 pilot, evaluates only the two best sustained-learning settings across
 categories, freezes all input hashes and selections, and launches Pareto runs
 only for categories whose policy improves beyond its untrained state.
@@ -183,29 +184,40 @@ Build the resumable validation ledger without training:
 ```powershell
 py -3.14 -m activevision.experiments.action_ledger --config configs/mvtec.yaml
 py -3.14 -m activevision.experiments.evaluate_action_ledger --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.unify_action_ledger --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.split_consistency --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.audit_voi_model --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.freeze_voi_protocol --config configs/mvtec.yaml
 ```
+
+The VOI command fits no model by default. A future fit requires both `--fit`
+and `--authorize-training`; it uses development rows for fitting and reports
+calibration/test metrics separately.
 
 The evaluator labels its result `oracle_ceiling_not_implementable`. A deployable
 greedy policy requires a predicted utility fitted and evaluated on disjoint
 groups. `activevision.decision.voi` rejects label-derived utility as a policy
 score unless the caller requests an oracle.
 
-Generate a descriptive risk-coverage curve from the completed consistency run:
+Fit an abstention threshold on the frozen calibration partition and score it on
+the separate test partition:
 
 ```powershell
 py -3.14 -m activevision.experiments.risk_coverage `
-  --input outputs/mvtec/consistency_raw_diffusion.csv `
-  --output-prefix outputs/mvtec/risk_coverage_diffusion
+  --input outputs/mvtec/consistency_test_diffusion.csv `
+  --calibration-input outputs/mvtec/consistency_calibration_diffusion.csv `
+  --target-risks 0.10 `
+  --output-prefix outputs/mvtec/risk_coverage_diffusion_calibrated
 ```
 
-The command fits no threshold without a separate `--calibration-input`. See
+The command rejects one file serving both roles. See
 [the ActiveVision-VOI design](docs/superpowers/specs/2026-08-29-activevision-voi-design.md)
 for the leakage boundary, decision target, and PPO gate.
 
 ## Status
 
 **The implementation and every non-training prerequisite are complete, with
-509 tests passing and one intentional skip.** Ruff, wheel, and source-package
+522 tests passing and one intentional skip.** Ruff, wheel, and source-package
 builds also pass. PPO remains behind an explicit training flag.
 
 [RESULTS.md](RESULTS.md) reports Phase 3 on five real MVTec AD categories, using

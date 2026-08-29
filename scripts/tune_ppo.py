@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 
 import pandas as pd
-from stable_baselines3 import PPO
+from sb3_contrib import MaskablePPO
 
 from activevision.artifacts import (
     atomic_write_csv,
@@ -79,7 +79,7 @@ def train_and_score(
         ],
         predictor,
     )
-    model = PPO(
+    model = MaskablePPO(
         "MlpPolicy",
         vec,
         learning_rate=params["learning_rate"],
@@ -182,7 +182,14 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="trained split seed to tune on; defaults to the config's first seed",
     )
+    parser.add_argument(
+        "--authorize-training",
+        action="store_true",
+        help="required acknowledgement that this command fits PPO policies",
+    )
     args = parser.parse_args(argv)
+    if not args.authorize_training:
+        parser.error("training is disabled; pass --authorize-training to tune PPO")
     if args.shortlist_size < 1:
         parser.error("--shortlist-size must be positive")
 

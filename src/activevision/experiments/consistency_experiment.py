@@ -162,6 +162,8 @@ def run_category(
                     "category": category,
                     "seed": split_seed,
                     "severity": severity,
+                    "sample_index": index,
+                    "sample_path": sample.path,
                     "label": int(sample.label),
                     "original_prob": original.prob,
                     "original_correct": int(original.label == sample.label),

@@ -1,0 +1,161 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from activevision.decision.protocol import load_voi_protocol
+from activevision.decision.model import (
+    PERMITTED_FEATURES,
+    TARGET_ONLY_COLUMNS,
+    build_voi_estimator,
+    evaluate_predictions,
+)
+from activevision.decision.splits import attach_splits, build_split_manifest
+from activevision.decision.unified import unify_action_evidence
+
+
+def test_repository_voi_protocol_is_valid_and_training_stays_disabled() -> None:
+    protocol = load_voi_protocol(Path("configs/voi_protocol.yaml"))
+    assert not protocol.training_authorized
+    assert set(protocol.hardware_profiles) == {"resident", "swapped"}
+    assert sum(protocol.split_ratios.values()) == pytest.approx(1.0)
+
+
+def split_ledger() -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {"category": category, "sample_path": f"{category}/{index}.png"}
+            for category in ("a", "b")
+            for index in range(12)
+            for _ in range(3)
+        ]
+    )
+
+
+def test_split_manifest_keeps_source_candidates_together() -> None:
+    ledger = split_ledger()
+    ratios = {"development": 0.5, "calibration": 0.25, "test": 0.25}
+    manifest = build_split_manifest(ledger, ratios=ratios, seed=7)
+    attached = attach_splits(ledger, manifest)
+    assert len(manifest) == 24
+    assert attached.groupby(["category", "sample_path"])["protocol_split"].nunique().max() == 1
+    assert set(manifest["protocol_split"]) == set(ratios)
+    assert set(manifest.groupby("category")["protocol_split"].nunique()) == {3}
+
+
+def test_split_manifest_is_reproducible() -> None:
+    ratios = {"development": 0.5, "calibration": 0.25, "test": 0.25}
+    first = build_split_manifest(split_ledger(), ratios=ratios, seed=11)
+    second = build_split_manifest(split_ledger(), ratios=ratios, seed=11)
+    pd.testing.assert_frame_equal(first, second)
+
+
+def action_rows() -> pd.DataFrame:
+    common = {
+        "category": "a",
+        "split_seed": 0,
+        "severity": 4,
+        "sample_index": 0,
+        "sample_path": "a/image.png",
+        "resolution": 64,
+        "preset_id": None,
+        "view_left": 0,
+        "view_top": 0,
+        "view_width": 128,
+        "view_height": 128,
+        "view_fraction": 1.0,
+        "label": 1,
+        "before_prob": 0.2,
+        "before_confidence": 0.8,
+        "before_entropy": 0.5,
+        "before_prediction": 0,
+        "before_correct": 0,
+        "after_prob": 0.2,
+        "after_confidence": 0.8,
+        "after_entropy": 0.5,
+        "after_prediction": 0,
+        "after_correct": 0,
+        "prob_shift": 0.0,
+        "embedding_l2": 0.0,
+        "embedding_cosine_distance": 0.0,
+        "outcome": "stable_wrong",
+        "risk_reduction": 0,
+        "incremental_cost": 0.0,
+        "utility": 0.0,
+        "protocol_hash": "action",
+    }
+    return pd.DataFrame([{**common, "action_key": "stop", "action_kind": "STOP"}])
+
+
+def restoration_rows() -> pd.DataFrame:
+    rows = []
+    for seed, correct, outcome in (
+        (0, 1, "helpful"),
+        (1, 1, "helpful"),
+        (2, 0, "stable_wrong"),
+    ):
+        rows.append(
+            {
+                "category": "a",
+                "split_seed": 0,
+                "severity": 4,
+                "index": 0,
+                "candidate_seed": seed,
+                "label": 1,
+                "original_prob": 0.2,
+                "original_prediction": 0,
+                "original_correct": 0,
+                "restored_prob": 0.8 if correct else 0.2,
+                "restored_prediction": correct,
+                "restored_correct": correct,
+                "risk_reduction": correct,
+                "outcome": outcome,
+                "embedding_l2": 1.0,
+                "embedding_cosine_distance": 0.1,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def test_unified_ledger_aggregates_restoration_candidates_by_profile() -> None:
+    protocol = load_voi_protocol(Path("configs/voi_protocol.yaml"))
+    table = unify_action_evidence(
+        action_rows(),
+        restoration_rows(),
+        tier3_pricings={"resident": 10.0, "swapped": 20.0},
+        protocol=protocol,
+    )
+    assert len(table) == 4
+    restoration = table[
+        (table["evidence_source"] == "restoration")
+        & (table["hardware_profile"] == "resident")
+    ].iloc[0]
+    assert restoration["candidate_count"] == 3
+    assert restoration["expected_after_correct"] == pytest.approx(2 / 3)
+    assert restoration["helpful_probability"] == pytest.approx(2 / 3)
+    assert restoration["incremental_cost"] == pytest.approx(33.0)
+    assert restoration["affordable"]
+
+
+def test_voi_features_exclude_every_target_only_field() -> None:
+    assert not (set(PERMITTED_FEATURES) & TARGET_ONLY_COLUMNS)
+    estimator = build_voi_estimator()
+    assert not hasattr(estimator, "n_features_in_")
+
+
+def test_voi_prediction_metrics_measure_action_regret() -> None:
+    table = pd.DataFrame(
+        {
+            "category": ["a", "a"],
+            "split_seed": [0, 0],
+            "severity": [4, 4],
+            "sample_index": [0, 0],
+            "hardware_profile": ["resident", "resident"],
+            "expected_utility": [0.0, 0.5],
+        }
+    )
+    metrics = evaluate_predictions(table, pd.Series([0.6, 0.1]).to_numpy())
+    assert metrics["mean_action_ranking_regret"] == pytest.approx(0.5)
+    assert metrics["states"] == 1

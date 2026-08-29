@@ -60,12 +60,22 @@ descriptive and fits no threshold. A thresholded run requires distinct
 calibration and evaluation files. The current bound uses Hoeffding's inequality
 and does not claim exact conformal coverage.
 
+The non-training pipeline now merges the inspection ledger and candidate-level
+restoration outcomes into one schema. It prices each row under resident and
+swapped hardware profiles. A deterministic source hash assigns the image and
+all of its candidate actions to one split.
+
+`activevision.experiments.split_consistency` creates separate calibration and
+test files for abstention. It groups copies of a source image across seeds and
+severities before partitioning them.
+
 ## Phase B: held-out action value
 
-A future value estimator will predict the ledger's utility target from
-pre-action features. The protocol must split by category or source image before
-fitting. Rows from one image cannot appear on both sides of the split because
-their action candidates share the same detector state and label.
+The estimator contract in `activevision.decision.model` predicts the ledger's
+utility target from named pre-action features. It excludes label, correctness,
+post-action probability, outcome, risk reduction, and utility from the feature
+matrix. The audit CLI validates all columns and splits without fitting the
+estimator.
 
 The first fitted baseline should use a small tabular model. It must report:
 
@@ -80,8 +90,10 @@ the tuned cascade or if the oracle action value leaves no useful margin.
 ## Phase C: sequential policy
 
 PPO receives training authorization only after Phase B passes. Its observation
-adds remaining budget and the active hardware price profile. A policy can then
-condition its decisions on resident or load-swapped restoration cost.
+includes remaining budget, remaining steps, target risk, review cost, and the
+active hardware price profile. MaskablePPO rejects actions that exceed the
+budget, revisit one view-resolution pair, repeat a resolution, or invoke a
+restoration tier that the episode has reached.
 
 The value estimator supplies an imitation target for policy initialisation. PPO
 then learns effects that one-step ranking cannot represent, such as taking a
