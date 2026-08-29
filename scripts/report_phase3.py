@@ -224,10 +224,14 @@ def main(argv: list[str] | None = None) -> int:
     print(f"categories: {config.categories}")
     print(f"seeds:      {config.seeds}")
 
-    status = Path("outputs/overnight/STATUS.txt")
-    if status.is_file():
-        header("OVERNIGHT STAGE STATUS")
-        print(status.read_text(encoding="utf-8").strip())
+    protocol_status = Path("outputs/protocol/STATUS.json")
+    historical_status = Path("outputs/overnight/STATUS.txt")
+    if protocol_status.is_file():
+        header("CURRENT PROTOCOL STATUS")
+        print(protocol_status.read_text(encoding="utf-8").strip())
+    elif historical_status.is_file():
+        header("HISTORICAL OVERNIGHT STATUS (NOT CURRENT)")
+        print(historical_status.read_text(encoding="utf-8").strip())
 
     baseline_section(out)
     oracle_section(out, config.headroom_threshold_pp)

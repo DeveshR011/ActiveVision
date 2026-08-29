@@ -2,11 +2,11 @@
 
 Cost-aware visual inspection with gated generative restoration. An RL agent
 decides where to look, whether to invoke restoration (classical, GAN, or
-diffusion), and when to stop — trading accuracy against compute — and flags its
+diffusion), and when to stop. It trades accuracy against compute and flags its
 own predictions as unreliable when restoration changes the answer.
 
-**Resuming work?** Start with [RESUME.md](RESUME.md) — it restores the committed
-checkpoint in three commands and lists what to do next.
+**Resuming work?** Start with [RESUME.md](RESUME.md). It records the verified
+training-ready boundary, the non-training checks, and the explicit launch gate.
 
 Implements `ActiveVision_MVP_Plus_Spec.md`. Design and risk analysis:
 [docs/superpowers/specs/2026-08-19-activevision-step1-design.md](docs/superpowers/specs/2026-08-19-activevision-step1-design.md).
@@ -33,7 +33,7 @@ py -3.14 -m pip install -e ".[rl,restoration,dev]"
 
 | Path | What it is |
 |---|---|
-| `src/activevision/crops.py` | Discrete crop/zoom grid. **Shared** by the oracle experiment and the RL action space, so Step 1's measured ceiling is the ceiling the agent actually gets. |
+| `src/activevision/crops.py` | Crop/zoom grid shared by the oracle and RL action space, so both use the same measured ceiling. |
 | `src/activevision/data/` | MVTec reader, supervised re-split, CutPaste positives, five-axis degradation |
 | `src/activevision/models/` | Backbone factory (MobileNetV3-Small default; ResNet18 / ViT-S / DeiT-S ablations) and the binary classifier |
 | `src/activevision/rl/` | Action space, reward, Gymnasium env, PPO, batched-inference seam |
@@ -77,7 +77,7 @@ py -3.14 -m pytest tests/ -q
 
 ### Pre-training evidence gate
 
-The expensive MVTec policy sweep is deliberately gated. The default command
+The expensive MVTec policy sweep uses a gate. The default command
 completes the artifact-aware fixed-baseline matrix, corrected consistency
 experiments, dependency checks, real-checkpoint inference, and VRAM checks,
 then stops. With explicit training authorization it runs a six-setting PPO
@@ -109,25 +109,27 @@ powershell -ExecutionPolicy Bypass -File scripts/run_pretraining_protocol.ps1 -S
 | File | Purpose |
 |---|---|
 | `configs/step1_oracle.yaml` | Real Step 1 run. Requires pretrained weights; fails loudly without them. |
-| `configs/step1_plumbing.yaml` | Plumbing verification only — random weights, every result row tagged `weights_source=random`. |
+| `configs/step1_plumbing.yaml` | Plumbing verification with random weights; result rows use `weights_source=random`. |
 | `configs/step1_vit_s.yaml` | ViT-S backbone ablation. |
 | `configs/step2_ppo.yaml` | PPO policy. |
 | `configs/step2_ppo_vit_s.yaml` | PPO with the ViT-S backbone. |
+| `configs/mvtec.yaml` | Frozen five-category MVTec evaluation protocol. |
+| `configs/mvtec_hard.yaml` | Severity-4 PPO protocol used only after the learning gate. |
 
 ## Things that will bite you
 
 **MVTec AD is not included.** It is registration- and licence-gated and cannot
-be fetched automatically. `scripts/make_synthetic_data.py` produces a
-layout-compatible stand-in so everything runs today; point `dataset_root` at the
-real data when you have it — no code changes.
+be fetched through this project. `scripts/make_synthetic_data.py` produces a
+layout-compatible stand-in. Point `dataset_root` at the real data when you have
+it; the code does not need changes.
 
 **MVTec ships no positive training images.** `train/` is normal-only. The
-supervised split is constructed explicitly (stratified re-split of `test/` plus
+The code constructs a supervised split from a stratified re-split of `test/` plus
 CutPaste positives) and written to a manifest. Numbers under this protocol are
 **not** comparable to unsupervised MVTec AUROC leaderboards. Say so in the writeup.
 
 **MVTec images are clean.** There is nothing to restore, which is why the
-degradation protocol exists — without it the whole Tier 2/3 branch has no input
+degradation protocol exists; without it the Tier 2/3 branch has no input
 distribution to act on. See §2.1 of the design doc.
 
 **Do not install `realesrgan` or `basicsr`.** `basicsr` fails its wheel build on
@@ -139,9 +141,8 @@ would collapse the price gradient, leave the escalation ladder with one rung,
 and make the RL problem degenerate. Tier 3 is the only LDM rung.
 
 **Pretrained weights fail loudly.** A silent fall back to random init would
-produce accuracy numbers that look real and invalidate every comparison. Set
-`pretrained: false` if you want random weights deliberately; every results row
-records `weights_source`.
+produce plausible accuracy numbers and invalidate the comparison. Set
+`pretrained: false` for a random-weights run; result rows record `weights_source`.
 
 ## Measured on this card
 
@@ -160,20 +161,21 @@ before the backbone choice is written up:
 1. **ResNet18 is ~2.4x faster than MobileNetV3-Small at batch 1**, not slower.
    MobileNetV3's depthwise convolutions are kernel-launch-bound rather than
    FLOP-bound on a modern GPU, so its parameter count does not predict its
-   latency. The spec's "cheap default" argument still holds — it just picks the
+   latency. The spec's "cheap default" argument still holds, but it picks the
    wrong model on this hardware.
 2. **ViT-S is only ~1.15x slower than MobileNetV3-Small at batch 1**, not "far
    slower". The projected training-hours gap over 1M RL steps is 1.70 h versus
-   1.96 h — small enough that the ViT-S ablation is far cheaper to run than §4
+   1.96 h. The ViT-S ablation costs less to run than §4
    assumes. VRAM is not the constraint either.
 3. **Batching is worth ~9x** on MobileNetV3-Small (6.13 → 0.68 ms/img). This is
-   the strongest argument for the batched `ViewPredictor` in §10.1, which is why
-   `activevision.rl.inference` isolates that seam already.
+   the strongest argument for the batched `ViewPredictor` in §10.1.
+   `activevision.rl.inference` isolates that interface.
 
 ## Status
 
-**The six-step implementation is complete, with 482 tests passing and one
-skipped.** The full pipeline runs end to end through `scripts/run_all.py`.
+**The implementation and every non-training prerequisite are complete, with
+488 tests passing and one intentional skip.** Ruff, wheel, and source-package
+builds also pass. PPO remains behind an explicit training flag.
 
 [RESULTS.md](RESULTS.md) reports Phase 3 on five real MVTec AD categories, using
 real ImageNet weights, real restoration models, and five split seeds. The main
@@ -184,21 +186,21 @@ re-split, so they are **not comparable to unsupervised anomaly-detection
 leaderboards**.
 
 An audit on 2026-08-28 found that the cascade, PPO, and consistency paths were
-not applying the fitted checkpoint calibration. That provenance bug is fixed,
-but their stored measurements now require regeneration. Baseline A, oracle
-headroom, degradation scaling, split balance, and calibration results are not
-affected. [RESULTS.md](RESULTS.md) marks the boundary explicitly.
+not applying the fitted checkpoint calibration. The bug is fixed, and the
+cascade, full A–E matrix, diffusion consistency experiment, and stochastic
+ablation have all been regenerated with protocol hashes and clean provenance.
+Baseline A, oracle headroom, degradation scaling, split balance, and calibration
+results were unaffected.
 
-The historical evidence is intentionally mixed rather than presented as a
-finished win:
+The evidence includes positive and negative results:
 
-- Before the correction, the tuned cascade matched full-image accuracy within
-  0.2 points while using about 20% less compute; this comparison must be rerun.
-- Before the correction, the diffusion consistency signal recalled 9.2% of
-  errors and a classical stochastic ablation performed better; this comparison
-  must also be rerun.
-- The Pareto F-vs-G sweep is incomplete (3 of 9 seed-0 points), and the
-  policy-to-oracle gap has not yet been measured on MVTec.
+- The corrected tuned cascade matches full-image accuracy within 0.2 points
+  while reducing mean cost from 1.0 to 0.891.
+- Corrected diffusion consistency recalls 13.5% of errors at its binary
+  threshold and is **not established**; the stochastic ablation is stronger but
+  also misses its recall gate.
+- The corrected Pareto F-vs-G sweep and policy-to-oracle gap require PPO
+  training, so this report makes no claim about them.
 - `toothbrush` has only 12 test images, so its result is reported as
   underpowered.
 

@@ -13,6 +13,7 @@ agent an unfair win.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -28,6 +29,12 @@ from activevision.baselines.cascade import (
     tune_thresholds,
 )
 from activevision.aggregate import aggregate_seeds
+from activevision.artifacts import (
+    atomic_write_csv,
+    atomic_write_json,
+    experiment_provenance,
+    sha256_file,
+)
 from activevision.calibration import Calibration
 from activevision.config import Config, load_config
 from activevision.data.mvtec import MVTecDataset
@@ -184,18 +191,55 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"cascade stages: {resolutions} (costs {stage_costs(resolutions, config.image_size)})"
     )
-    with vram_report("cascade"):
-        results = pd.concat(
-            [
-                run_category(config, c, resolutions, s)
-                for s in config.seeds
-                for c in categories
-            ],
-            ignore_index=True,
-        )
-
     path = config.output_dir / "cascade_baseline.csv"
-    results.to_csv(path, index=False)
+    artifact_hashes = [
+        {
+            "category": category,
+            "seed": seed,
+            "manifest": sha256_file(config.manifest_path(category, seed)),
+            "checkpoint": sha256_file(config.checkpoint_path(category, seed)),
+        }
+        for seed in config.seeds
+        for category in categories
+    ]
+    protocol_hash = hashlib.sha256(
+        json.dumps(
+            {
+                "config": args.config.read_text(encoding="utf-8"),
+                "resolutions": resolutions,
+                "artifacts": artifact_hashes,
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()
+    if path.is_file():
+        existing = pd.read_csv(path, keep_default_na=False)
+        frames = (
+            [existing[existing["protocol_hash"] == protocol_hash]]
+            if "protocol_hash" in existing
+            else []
+        )
+    else:
+        frames: list[pd.DataFrame] = []
+    completed = {
+        (str(row.category), int(row.seed))
+        for frame in frames
+        for row in frame[["category", "seed"]].drop_duplicates().itertuples()
+    }
+    with vram_report("cascade"):
+        for seed in config.seeds:
+            for category in categories:
+                if (category, seed) in completed:
+                    print(f"  SKIP completed {category} seed {seed}")
+                    continue
+                frame = run_category(config, category, resolutions, seed)
+                frame["protocol_hash"] = protocol_hash
+                frames.append(frame)
+                completed.add((category, seed))
+                atomic_write_csv(path, pd.concat(frames, ignore_index=True))
+
+    results = pd.concat(frames, ignore_index=True)
+    atomic_write_csv(path, results)
 
     operating = results[results["kind"] == "operating_point"]
     summary = {
@@ -203,19 +247,19 @@ def main(argv: list[str] | None = None) -> int:
         "mean_accuracy": float(operating["accuracy"].mean()),
         "mean_cost": float(operating["mean_cost"].mean()),
     }
-    (config.output_dir / "cascade_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
-    )
-    (config.output_dir / "cascade_calibration_v1.json").write_text(
-        json.dumps(
-            {
-                "decision_rule": "checkpoint calibration by severity",
-                "seeds": config.seeds,
-                "categories": categories,
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
+    summary["protocol_hash"] = protocol_hash
+    atomic_write_json(config.output_dir / "cascade_summary.json", summary)
+    atomic_write_json(
+        config.output_dir / "cascade_calibration_v1.json",
+        {
+            "decision_rule": "checkpoint calibration by severity",
+            "seeds": config.seeds,
+            "categories": categories,
+            "protocol_hash": protocol_hash,
+            "provenance": experiment_provenance(
+                args.config, experiment="cascade_baseline"
+            ),
+        },
     )
 
     if len(config.seeds) > 1:

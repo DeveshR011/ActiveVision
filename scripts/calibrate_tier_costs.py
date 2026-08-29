@@ -18,7 +18,6 @@ metric rather than treated as rounding error.
 from __future__ import annotations
 
 import argparse
-import json
 import time
 from pathlib import Path
 
@@ -27,6 +26,12 @@ import pandas as pd
 import torch
 
 from activevision.models.classifier import BinaryClassifier, ClassifierRunner
+from activevision.artifacts import (
+    atomic_write_csv,
+    atomic_write_json,
+    experiment_provenance,
+    sha256_file,
+)
 from activevision.restoration.base import Tier, TierUnavailable
 from activevision.restoration.classical import (
     ClassicalRestorer,
@@ -105,6 +110,12 @@ def main(argv: list[str] | None = None) -> int:
         help="measure the model kept loaded, loaded per call, or both",
     )
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/step1"))
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/mvtec.yaml"),
+        help="config captured in provenance (measurement parameters remain CLI-controlled)",
+    )
     args = parser.parse_args(argv)
 
     set_seed(0)
@@ -212,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
 
     table = pd.DataFrame.from_records(rows)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    table.to_csv(args.output_dir / "tier_costs.csv", index=False)
+    atomic_write_csv(args.output_dir / "tier_costs.csv", table)
 
     calibrated: dict[str, float] = {}
     for tier, group in table.groupby("tier"):
@@ -224,18 +235,30 @@ def main(argv: list[str] | None = None) -> int:
         for _, row in table[table["tier"] == Tier.GENERATIVE.name].iterrows()
         if row["pricing"] in {"resident", "swapped"}
     }
-    (args.output_dir / "tier_costs.json").write_text(
-        json.dumps(
-            {
-                "reference_seconds": reference,
-                "backbone": args.backbone,
-                "resolution": args.resolution,
-                "tier_costs": calibrated,
-                "tier3_pricings": tier3_pricings,
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
+    provenance = experiment_provenance(args.config, experiment="calibrate_tier_costs")
+    provenance["measurement"] = {
+        "iterations": args.iterations,
+        "seeds": list(seeds),
+        "tier2_weights": str(args.tier2_weights.resolve())
+        if args.tier2_weights
+        else None,
+        "tier2_weights_sha256": sha256_file(args.tier2_weights)
+        if args.tier2_weights and args.tier2_weights.is_file()
+        else None,
+        "tier3": args.tier3,
+        "tier3_residency": args.tier3_residency,
+        "device": args.device,
+    }
+    atomic_write_json(
+        args.output_dir / "tier_costs.json",
+        {
+            "reference_seconds": reference,
+            "backbone": args.backbone,
+            "resolution": args.resolution,
+            "tier_costs": calibrated,
+            "tier3_pricings": tier3_pricings,
+            "provenance": provenance,
+        },
     )
 
     print("\ncalibrated tier_costs (base-forward-pass units):")

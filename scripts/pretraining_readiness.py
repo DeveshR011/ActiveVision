@@ -97,6 +97,33 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
             Check(name, actual == expected_grid, f"{len(actual)}/{len(expected_grid)} cells")
         )
 
+    cascade_path = output / "cascade_baseline.csv"
+    cascade_marker = output / "cascade_calibration_v1.json"
+    if cascade_path.is_file() and cascade_marker.is_file():
+        cascade = pd.read_csv(cascade_path)
+        operating = cascade[cascade["kind"] == "operating_point"]
+        actual = set(
+            operating[["category", "seed", "severity"]].itertuples(
+                index=False, name=None
+            )
+        )
+        hashes = cascade.get("protocol_hash", pd.Series(dtype=str)).dropna().unique()
+        marker = _json(cascade_marker)
+        passed = (
+            actual == expected_grid
+            and len(hashes) == 1
+            and marker.get("protocol_hash") == hashes[0]
+        )
+        checks.append(
+            Check(
+                "cascade",
+                passed,
+                f"{len(actual)}/{len(expected_grid)} operating cells; {len(hashes)} protocol hash",
+            )
+        )
+    else:
+        checks.append(Check("cascade", False, "missing corrected cascade outputs"))
+
     compare_path = output / "compare_baselines.csv"
     if compare_path.is_file():
         compare = pd.read_csv(compare_path)
@@ -138,6 +165,7 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
         passed = (
             all(float(costs.get(name, 0)) > 0 for name in ("CLASSICAL", "SUPER_RESOLUTION"))
             and 1.0 < float(pricing.get("resident", 0)) < float(pricing.get("swapped", 0))
+            and bool(tier.get("provenance"))
         )
         checks.append(Check("measured_costs", passed, json.dumps({"tier_costs": costs, "tier3_pricings": pricing})))
     else:
@@ -151,6 +179,7 @@ def audit(config_path: Path) -> tuple[list[Check], dict[str, object]]:
             divergence.get("restorer") == "diffusion"
             and int(divergence.get("n", 0)) >= 100
             and categories == set(config.categories)
+            and divergence.get("provenance", {}).get("git_dirty") is False
         )
         checks.append(
             Check(
