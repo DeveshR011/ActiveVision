@@ -12,6 +12,8 @@ authorized as reportable experiments.
   comparison are complete.
 - Real Tier 1/2/3 costs are calibrated on the RTX 4050.
 - The powered restoration-divergence check is complete.
+- Its 324 candidate-level outcomes contain 47 helpful and 78 harmful flips,
+  which makes restoration-benefit gating a required comparison.
 - Corrected diffusion and stochastic consistency experiments each contain
   2,940 observations with matching protocol hashes and clean provenance.
 - Diffusion consistency is **not established**. The restorer changes

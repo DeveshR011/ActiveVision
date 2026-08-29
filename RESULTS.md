@@ -272,6 +272,12 @@ offline ceiling, not an implementable policy result. A held-out estimator must
 predict utility from pre-action features before the project can claim a greedy
 VOI policy.
 
+The powered SD-Turbo subset now records each candidate outcome. Among 324
+restorations, 47 repair a wrong prediction and 78 break a correct prediction;
+138 remain correct and 61 remain wrong. An unconditional diffusion action has
+negative decision value on this subset. The proposed restoration-benefit gate
+must predict the helpful-versus-harmful difference before paying Tier 3 cost.
+
 The descriptive diffusion risk-coverage curve lowers accepted-sample error from
 0.340 at full coverage to 0.305 at 25% coverage. The relationship is weak and
 non-monotonic. No review threshold has been fitted because the current artifact
