@@ -248,13 +248,13 @@ RTX 4050 Laptop, 6141 MiB, fp16.
 
 | tier | implementation | latency | cost (fwd passes) |
 |---|---|---|---|
-| 1 | CLAHE + unsharp + bilateral | 0.90 ms | 0.146 |
-| 2 | Real-ESRGAN x4 via spandrel | 82.1 ms | 13.27 |
-| 3 | SD-Turbo, resident | 1.16 s | 187.82 |
-| 3 | SD-Turbo, load-swapped | 3.74 s total | 604.74 |
+| 1 | CLAHE + unsharp + bilateral | 0.93 ms | 0.1405 |
+| 2 | Real-ESRGAN x4 via spandrel | 86.0 ms | 13.05 |
+| 3 | SD-Turbo, resident | 1.324 s | 200.81 |
+| 3 | SD-Turbo, load-swapped | 4.099 s total | 621.87 |
 
 These are 15-iteration measurements on the RTX 4050 at 128 px, normalized by a
-6.19 ms ResNet18 pass. Resident and swapped prices are both retained so policy
+6.59 ms ResNet18 pass. Resident and swapped prices are both retained so policy
 conclusions cannot hide model residency overhead.
 
 ## 8. What is not done
