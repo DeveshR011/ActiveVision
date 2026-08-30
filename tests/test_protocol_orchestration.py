@@ -13,10 +13,20 @@ def test_protocol_runner_keeps_training_behind_ordered_fail_closed_gates() -> No
     guard = script.index("if (-not $voiGate.ppo_authorized)")
     ppo = script.index('Invoke-Logged "ppo_pilot_pill"')
     assert boundary < fit < gate < guard < ppo
-    assert script.index('Invoke-Logged "paired_cascade"') < boundary
-    assert script.index('Invoke-Logged "sequential_oracle"') < boundary
+    assert script.index('Invoke-UnlessComplete "paired_cascade"') < boundary
+    assert script.index('Invoke-UnlessComplete "sequential_oracle"') < boundary
     assert script.index('Invoke-Logged "freeze_voi_protocol"') < boundary
     assert script.count('"--authorize-training"') >= 3
+    assert "function Invoke-UnlessComplete" in script
+    for stage in (
+        "consistency_stochastic",
+        "consistency_diffusion",
+        "action_ledger",
+        "restoration_divergence",
+        "paired_cascade",
+        "sequential_oracle",
+    ):
+        assert f'Invoke-UnlessComplete "{stage}"' in script
 
 
 def test_legacy_runner_refuses_accidental_execution() -> None:

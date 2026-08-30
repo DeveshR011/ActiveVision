@@ -49,6 +49,18 @@ function Invoke-Logged([string]$Name, [string[]]$Arguments) {
     Write-Status $Name "complete" @{ log = $log }
 }
 
+function Invoke-UnlessComplete(
+    [string]$Name,
+    [string]$Marker,
+    [string[]]$Arguments
+) {
+    if (-not $Force -and (Test-Path -LiteralPath $Marker)) {
+        Write-Status $Name "skipped_complete" @{ marker = $Marker }
+        return
+    }
+    Invoke-Logged $Name $Arguments
+}
+
 try {
     $comparisonMarker = Join-Path $OutputDir "compare_baselines_calibration_v1.json"
     $waitedForComparison = $false
@@ -67,44 +79,44 @@ try {
         )
     }
 
-    Invoke-Logged "consistency_stochastic" @(
+    Invoke-UnlessComplete "consistency_stochastic" (Join-Path $OutputDir "consistency_calibration_v1_stochastic.json") @(
         "-m", "activevision.experiments.consistency_experiment",
         "--config", "configs/mvtec.yaml", "--restorer", "stochastic"
     )
-    Invoke-Logged "consistency_diffusion" @(
+    Invoke-UnlessComplete "consistency_diffusion" (Join-Path $OutputDir "consistency_calibration_v1_diffusion.json") @(
         "-m", "activevision.experiments.consistency_experiment",
         "--config", "configs/mvtec.yaml", "--restorer", "diffusion"
     )
-    Invoke-Logged "action_ledger" @(
+    Invoke-UnlessComplete "action_ledger" (Join-Path $OutputDir "action_ledger.json") @(
         "-m", "activevision.experiments.action_ledger",
         "--config", "configs/mvtec.yaml"
     )
-    Invoke-Logged "action_ledger_oracle" @(
+    Invoke-UnlessComplete "action_ledger_oracle" (Join-Path $OutputDir "action_ledger_summary.json") @(
         "-m", "activevision.experiments.evaluate_action_ledger",
         "--config", "configs/mvtec.yaml"
     )
-    Invoke-Logged "restoration_divergence" @(
+    Invoke-UnlessComplete "restoration_divergence" (Join-Path $OutputDir "restoration_divergence_diffusion.json") @(
         "-m", "activevision.experiments.restoration_divergence",
         "--config", "configs/mvtec.yaml",
         "--max-images", "24"
     )
-    Invoke-Logged "unified_action_ledger" @(
+    Invoke-UnlessComplete "unified_action_ledger" (Join-Path $OutputDir "unified_action_ledger.json") @(
         "-m", "activevision.experiments.unify_action_ledger",
         "--config", "configs/mvtec.yaml"
     )
-    Invoke-Logged "paired_cascade" @(
+    Invoke-UnlessComplete "paired_cascade" (Join-Path $OutputDir "paired_cascade.json") @(
         "-m", "activevision.experiments.paired_cascade",
         "--config", "configs/mvtec.yaml"
     )
-    Invoke-Logged "sequential_oracle" @(
+    Invoke-UnlessComplete "sequential_oracle" (Join-Path $OutputDir "sequential_oracle.json") @(
         "-m", "activevision.experiments.sequential_oracle",
         "--config", "configs/mvtec.yaml"
     )
-    Invoke-Logged "abstention_splits" @(
+    Invoke-UnlessComplete "abstention_splits" (Join-Path $OutputDir "abstention_split_manifest.json") @(
         "-m", "activevision.experiments.split_consistency",
         "--config", "configs/mvtec.yaml"
     )
-    Invoke-Logged "risk_coverage_diffusion" @(
+    Invoke-UnlessComplete "risk_coverage_diffusion" (Join-Path $OutputDir "risk_coverage_diffusion_calibrated.json") @(
         "-m", "activevision.experiments.risk_coverage",
         "--config", "configs/mvtec.yaml",
         "--input", "outputs/mvtec/consistency_test_diffusion.csv",
@@ -112,7 +124,7 @@ try {
         "--target-risks", "0.10",
         "--output-prefix", "outputs/mvtec/risk_coverage_diffusion_calibrated"
     )
-    Invoke-Logged "voi_model_audit" @(
+    Invoke-UnlessComplete "voi_model_audit" (Join-Path $OutputDir "voi_model_audit.json") @(
         "-m", "activevision.experiments.audit_voi_model",
         "--config", "configs/mvtec.yaml"
     )
