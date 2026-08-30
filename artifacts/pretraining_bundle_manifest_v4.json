@@ -1,0 +1,385 @@
+{
+  "bundle": "activevision-pretraining-mvp-v4",
+  "files": [
+    {
+      "path": "outputs/mvtec/abstention_split_manifest.csv",
+      "sha256": "7d2d0b70f81de9a94917204480377a60ad4c7a01b1546f3707fdb8162901933f",
+      "size": 95123
+    },
+    {
+      "path": "outputs/mvtec/action_ledger.csv",
+      "sha256": "f9e651ebd51ba410e56fbae519490de75e66d66bdf1395368b7516b6f7408a0f",
+      "size": 10893312
+    },
+    {
+      "path": "outputs/mvtec/action_ledger.json",
+      "sha256": "dd475198b11ebcc8682099544ca4d031bb971221ba3b1ad1e6529ee32a194ac9",
+      "size": 9371
+    },
+    {
+      "path": "outputs/mvtec/baseline_a.csv",
+      "sha256": "f3e2072c9ac54339b949f469eaf611c8925d9d5764a655fe582b7cfc52197c08",
+      "size": 16526
+    },
+    {
+      "path": "outputs/mvtec/baseline_pill_s0.pt",
+      "sha256": "5a20e7416d2526481ca4aae4b23e126e97e6e20f0f9060652209b1ec01a3ab3f",
+      "size": 44792203
+    },
+    {
+      "path": "outputs/mvtec/baseline_pill_s1.pt",
+      "sha256": "31b5fd835192fc46d2806d2d92b7b9e93f9f479901929764176a09f08e74459b",
+      "size": 44792203
+    },
+    {
+      "path": "outputs/mvtec/baseline_pill_s2.pt",
+      "sha256": "1dc251279a0d0296d3df6b2e47977ddd8c31d4ff1c75fb90c79c2ff684443432",
+      "size": 44792203
+    },
+    {
+      "path": "outputs/mvtec/baseline_pill_s3.pt",
+      "sha256": "eba0ed432f6d7d47e5a21921007b5cc4756e17456a951c583c02c37c5f2822dd",
+      "size": 44792203
+    },
+    {
+      "path": "outputs/mvtec/baseline_pill_s4.pt",
+      "sha256": "204851bded3c3c1c3359b70a81658eb63957d5f271b426f5c120ec0041ee9e22",
+      "size": 44792203
+    },
+    {
+      "path": "outputs/mvtec/baseline_screw_s0.pt",
+      "sha256": "7fd114e6b8e1bcac70809d0f013f77e5696ed3eabfd60fd340ad7e287cf7f872",
+      "size": 44792331
+    },
+    {
+      "path": "outputs/mvtec/baseline_screw_s1.pt",
+      "sha256": "7ca03a144fb69dd1b34dbc1e57bf88f316d808d0bc53d49567964f0ef515e945",
+      "size": 44792331
+    },
+    {
+      "path": "outputs/mvtec/baseline_screw_s2.pt",
+      "sha256": "77541063cc8ab37d9cce0f91be1f762192844305b8fa4632f15dfe01160a082b",
+      "size": 44792331
+    },
+    {
+      "path": "outputs/mvtec/baseline_screw_s3.pt",
+      "sha256": "1ed20b295109040ecf5c527d76f2f876b3b531ca3f177d3197840ac23020a65c",
+      "size": 44792331
+    },
+    {
+      "path": "outputs/mvtec/baseline_screw_s4.pt",
+      "sha256": "5a78ec54b33ede6979d90c2c89aa5cd35abb7dfc3c061d89f66920f17f625bda",
+      "size": 44792331
+    },
+    {
+      "path": "outputs/mvtec/baseline_tile_s0.pt",
+      "sha256": "9f52bf6fcddf9de6f777ed7686d994d458db3d8e70a7479b1bd863b70676ff8c",
+      "size": 44792203
+    },
+    {
+      "path": "outputs/mvtec/baseline_tile_s1.pt",
+      "sha256": "f5932c964e7a997749000ceaeec1e99845d6630b9b8e635883aeefaa64d1f7eb",
+      "size": 44792203
+    },
+    {
+      "path": "outputs/mvtec/baseline_tile_s2.pt",
+      "sha256": "752e1d1bd68290e893766797e95a245d437a79681ee018872a700f131d051d86",
+      "size": 44792203
+    },
+    {
+      "path": "outputs/mvtec/baseline_tile_s3.pt",
+      "sha256": "3e8973d5b341a481d55f56c3e0eb2e492231cfade106431d58981222a3d0955c",
+      "size": 44792203
+    },
+    {
+      "path": "outputs/mvtec/baseline_tile_s4.pt",
+      "sha256": "7748cec409aad1ef12319bb175b740e76c87a32d1d68b44dfdc60a8e33fcbbc8",
+      "size": 44792203
+    },
+    {
+      "path": "outputs/mvtec/baseline_toothbrush_s0.pt",
+      "sha256": "786c6a56f2f229419d580b33cdc41b61ca61e3cd592174fbf5a9896cf2fd2884",
+      "size": 44793035
+    },
+    {
+      "path": "outputs/mvtec/baseline_toothbrush_s1.pt",
+      "sha256": "f500318c584003442d895d780a4596ba90e0889805f03615f28ac7ee4a8cbfb6",
+      "size": 44793035
+    },
+    {
+      "path": "outputs/mvtec/baseline_toothbrush_s2.pt",
+      "sha256": "12973332a9ea3d593cd66b93cda0740f6e313756e836e4170142d608617891ea",
+      "size": 44793035
+    },
+    {
+      "path": "outputs/mvtec/baseline_toothbrush_s3.pt",
+      "sha256": "1a2a7f55ae4cd5fd19d0711731e6fb228dea5c28793b2cb32f4675a2c0879ff8",
+      "size": 44793035
+    },
+    {
+      "path": "outputs/mvtec/baseline_toothbrush_s4.pt",
+      "sha256": "314984f0a63d64fdea4214fec0a1dbb583ebdc52724516f65863a5b0fff70464",
+      "size": 44793035
+    },
+    {
+      "path": "outputs/mvtec/baseline_zipper_s0.pt",
+      "sha256": "7c8b3714f65a42b94d6ee5897eec048497cea3a3759c3492d7b74da9eca28d03",
+      "size": 44792459
+    },
+    {
+      "path": "outputs/mvtec/baseline_zipper_s1.pt",
+      "sha256": "ef33a174473a3164f4da511a5b3e6a979ddceb6c700cd3d04cc51544b0c41694",
+      "size": 44792459
+    },
+    {
+      "path": "outputs/mvtec/baseline_zipper_s2.pt",
+      "sha256": "c4bb5b1f241ed73b583db1d370e8c9911f01524b7390d32ca33bdd2213cec658",
+      "size": 44792459
+    },
+    {
+      "path": "outputs/mvtec/baseline_zipper_s3.pt",
+      "sha256": "eb7f7ebfbbda040b98a880e6865e074768268ecbb9df56415c7c3cfce238deb8",
+      "size": 44792459
+    },
+    {
+      "path": "outputs/mvtec/baseline_zipper_s4.pt",
+      "sha256": "caf3158c8de557d70f41c19203de20f8facdf074c423aa9c9a7b039609770909",
+      "size": 44792459
+    },
+    {
+      "path": "outputs/mvtec/cascade_baseline.csv",
+      "sha256": "b157af674b4fa0352459a6566f1d7469e2656aafaadcb76b2e912f78b51ae705",
+      "size": 170750
+    },
+    {
+      "path": "outputs/mvtec/cascade_calibration_v1.json",
+      "sha256": "df0a12f508a211c9725311d51e40f99f042deddec4d3dd60e6e268bdff68e5a5",
+      "size": 2777
+    },
+    {
+      "path": "outputs/mvtec/compare_baselines.csv",
+      "sha256": "5a00d29a19ea6b0096769925bc08ef9fd763e2ffe7282d71bba5ff9dd4c760c1",
+      "size": 363272
+    },
+    {
+      "path": "outputs/mvtec/consistency_calibration_diffusion.csv",
+      "sha256": "4a76e417b70d6984ca45a5d2123f43b8153aaebf6df7e95f6db33e1942028149",
+      "size": 238597
+    },
+    {
+      "path": "outputs/mvtec/consistency_test_diffusion.csv",
+      "sha256": "7598f1e9ed361a6991d09b955977db7cbdc4839c4dfdafe99673e562c264f15e",
+      "size": 234736
+    },
+    {
+      "path": "outputs/mvtec/manifest_pill_s0.json",
+      "sha256": "c6a33ff957136f195a21fceeb9bdc45d35032f320c95693058d86de5b2969dcf",
+      "size": 138915
+    },
+    {
+      "path": "outputs/mvtec/manifest_pill_s1.json",
+      "sha256": "69ab15949e6616a009e0633a41f82ad0137ca2910801cef1c9fe6d755be7b0ad",
+      "size": 138915
+    },
+    {
+      "path": "outputs/mvtec/manifest_pill_s2.json",
+      "sha256": "7ac2c4d48f39b90e255b59bb7bacfcf0cf7f4d479144fba9f8aabed39abf0395",
+      "size": 138915
+    },
+    {
+      "path": "outputs/mvtec/manifest_pill_s3.json",
+      "sha256": "b617d96ebc29366d16a49005432691ed31db1183a715bcaf65694d6cb0d10e2e",
+      "size": 138915
+    },
+    {
+      "path": "outputs/mvtec/manifest_pill_s4.json",
+      "sha256": "12b834526468fec3038c069e6f34d44653b0e9fbe6d74a78b4d2927f71868721",
+      "size": 138915
+    },
+    {
+      "path": "outputs/mvtec/manifest_screw_s0.json",
+      "sha256": "e588ec336016af50b47b8b5edcecb8610d5cce493178c394b7ef7bdf2e3aa5ec",
+      "size": 142378
+    },
+    {
+      "path": "outputs/mvtec/manifest_screw_s1.json",
+      "sha256": "f873cb2d7d3b76b78ed0ceaab05041c0660c56accdb0bc9328117b0088c43af9",
+      "size": 142378
+    },
+    {
+      "path": "outputs/mvtec/manifest_screw_s2.json",
+      "sha256": "d5d883600a3d7a44849de33574662ccf76dd162daa0718f2848962ac66e85290",
+      "size": 142378
+    },
+    {
+      "path": "outputs/mvtec/manifest_screw_s3.json",
+      "sha256": "39c3685be3d3ad7f953791f0500ab2f8076f25034fad9eb73987d5a385cb99d4",
+      "size": 142378
+    },
+    {
+      "path": "outputs/mvtec/manifest_screw_s4.json",
+      "sha256": "82431eda1203f4b0c3f48fb98afa3fa75b3d586e520579c348a513bc29a607a3",
+      "size": 142378
+    },
+    {
+      "path": "outputs/mvtec/manifest_tile_s0.json",
+      "sha256": "3d443e31a4943c46d1a5516cd29be784b0a304afa4ab3c96a4747391f868036e",
+      "size": 115298
+    },
+    {
+      "path": "outputs/mvtec/manifest_tile_s1.json",
+      "sha256": "5b6f16eacc3d3ba9c52d7bae004b0104f0fa20871840191017c85d26ad0b6a27",
+      "size": 115298
+    },
+    {
+      "path": "outputs/mvtec/manifest_tile_s2.json",
+      "sha256": "a44a06f7c4742c1563339814e255d8ce22203e4cd132f5f34b1b8efeb5fbef07",
+      "size": 115298
+    },
+    {
+      "path": "outputs/mvtec/manifest_tile_s3.json",
+      "sha256": "1ba3d8f084ce943ccc2d80e8fe7adc338dd783cdcf2f9a6700daeebd7721ce39",
+      "size": 115298
+    },
+    {
+      "path": "outputs/mvtec/manifest_tile_s4.json",
+      "sha256": "2445f790524e06646ae60d4b128cfd2348c1cabfc0c757fff58ee3df32d18e92",
+      "size": 115298
+    },
+    {
+      "path": "outputs/mvtec/manifest_toothbrush_s0.json",
+      "sha256": "e81156d12797a0f4a884ffc72e93544456bec6de8e26c4b2650d3cec4a6f2214",
+      "size": 79635
+    },
+    {
+      "path": "outputs/mvtec/manifest_toothbrush_s1.json",
+      "sha256": "2f53ad7275f32c4233dfa03a240d802fc43f078e8e116c407554b5bcdbeb8a9a",
+      "size": 79635
+    },
+    {
+      "path": "outputs/mvtec/manifest_toothbrush_s2.json",
+      "sha256": "6a702814630a6f43e4fb71d9f80f9c01af77d9c9689f26c998c64b6f8a9f4a14",
+      "size": 79635
+    },
+    {
+      "path": "outputs/mvtec/manifest_toothbrush_s3.json",
+      "sha256": "60affdd007f33d000c4e574ac9819e3ab2925bacf5a0ff20a9e6176a23c34add",
+      "size": 79635
+    },
+    {
+      "path": "outputs/mvtec/manifest_toothbrush_s4.json",
+      "sha256": "77a43dfed0d48a2f7d84393fbd701e3615b8f83202b77667eb40fa047b4d8ea9",
+      "size": 79635
+    },
+    {
+      "path": "outputs/mvtec/manifest_zipper_s0.json",
+      "sha256": "b121a2d83ea62b65e9639a48638a0e3b7ce8b5a21e5459fcfa2c47e6e8b7360d",
+      "size": 132355
+    },
+    {
+      "path": "outputs/mvtec/manifest_zipper_s1.json",
+      "sha256": "c2829c0b3eebd75f995cb655ad9de32ae40d0d9ac1805785be87600a427fc0da",
+      "size": 132355
+    },
+    {
+      "path": "outputs/mvtec/manifest_zipper_s2.json",
+      "sha256": "db000438300eaeec086aa0615fd0f1e4354e68743394916ffa9f3507f98fa1b3",
+      "size": 132355
+    },
+    {
+      "path": "outputs/mvtec/manifest_zipper_s3.json",
+      "sha256": "0ded5015ac67ff9e10557ca7b07b2d5c5423c4d3d6e808f564b79acd77e5286b",
+      "size": 132355
+    },
+    {
+      "path": "outputs/mvtec/manifest_zipper_s4.json",
+      "sha256": "9322295f387752be7714edaa5675075105d2a56b434d34c746f37325cd959227",
+      "size": 132355
+    },
+    {
+      "path": "outputs/mvtec/oracle_crop.csv",
+      "sha256": "4479ed7fc4c9fa1e5eb89bbaf9ef5a89f8e58014d4e511033bbd4cec0e125be1",
+      "size": 16480
+    },
+    {
+      "path": "outputs/mvtec/paired_cascade.csv",
+      "sha256": "74e7b0bb55860247bbdc5c9ee001f41c08f39dd5e60d3274d4410a85bae97499",
+      "size": 79465
+    },
+    {
+      "path": "outputs/mvtec/paired_cascade.json",
+      "sha256": "59a4aad8401484b72efa086e48b45d17d36bfa3c5b0f12aca7447fcea6b5de16",
+      "size": 3217
+    },
+    {
+      "path": "outputs/mvtec/pretraining_readiness.json",
+      "sha256": "959fead657b2f230e8c0e5f009665847714e6b3755005cfcb4f5fe1230341d43",
+      "size": 11403
+    },
+    {
+      "path": "outputs/mvtec/restoration_divergence_diffusion.json",
+      "sha256": "cb513de07a678d674e0a3c7d5a57d6c2b98603df2d6cb87d3dd1c32911903762",
+      "size": 4464
+    },
+    {
+      "path": "outputs/mvtec/restoration_evaluation_manifest.csv",
+      "sha256": "07c0a9264eaf541703ea88a8ed067a12b2de22a56e53cc862052dab149ce69b0",
+      "size": 21328
+    },
+    {
+      "path": "outputs/mvtec/restoration_outcomes_diffusion.csv",
+      "sha256": "d4ca62aaec6abcd41696427b0c2fbf0d0cd14fb801eeae9316e6ce3502ca0e3d",
+      "size": 86943
+    },
+    {
+      "path": "outputs/mvtec/risk_coverage_diffusion_calibrated.json",
+      "sha256": "bcbbd7d80d6b165ca7b956921ac2a82a488eacca79c3fccbb04ae7cdf865bd7f",
+      "size": 3178
+    },
+    {
+      "path": "outputs/mvtec/sequential_oracle.csv",
+      "sha256": "0752c23d622212eb9343a524c0c386e6e5c33716ee0f1506c52b6a314290af65",
+      "size": 83811
+    },
+    {
+      "path": "outputs/mvtec/sequential_oracle.json",
+      "sha256": "71f2df913ae706da24938da2cac727e98f44f3476ca3320b8f5202826e9ce99e",
+      "size": 3481
+    },
+    {
+      "path": "outputs/mvtec/tier_costs.json",
+      "sha256": "33fc68b4274c1b2b6de9599fc4499220bb6a45f3c356322837f6b85e658f3f40",
+      "size": 3388
+    },
+    {
+      "path": "outputs/mvtec/unified_action_ledger.csv",
+      "sha256": "430151532a39e399a8a3a1f5133482fcdcaf1db8960fbe53b9fe302e8db6b2b6",
+      "size": 36604380
+    },
+    {
+      "path": "outputs/mvtec/unified_action_ledger.json",
+      "sha256": "6942d85155cd5a86834cf12aeebfcdef847cb008b4fba7e18717dcbfebeae762",
+      "size": 4280
+    },
+    {
+      "path": "outputs/mvtec/voi_model_audit.json",
+      "sha256": "def59ac36c3bc2813f7f6d6ce3d73ca999a25d726a61d09c72f428c139a26191",
+      "size": 3949
+    },
+    {
+      "path": "outputs/mvtec/voi_protocol_v4.json",
+      "sha256": "17997fbd67736a3dd904da908e04ca125e46dbe26a33131594a343a3b88b8123",
+      "size": 4851
+    },
+    {
+      "path": "outputs/mvtec/voi_split_manifest.csv",
+      "sha256": "f034ff89ec9169882fa851858448dc10e67d98b9b98ff7a282b5ae662e3b9b49",
+      "size": 144036
+    }
+  ],
+  "license_review_required_before_publication": true,
+  "schema_version": 1,
+  "source_dataset_included": false,
+  "total_bytes": 1171957178,
+  "training_performed_by_bundle_tool": false
+}
