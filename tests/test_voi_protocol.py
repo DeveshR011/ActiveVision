@@ -21,6 +21,7 @@ def test_repository_voi_protocol_is_valid_and_training_stays_disabled() -> None:
     protocol = load_voi_protocol(Path("configs/voi_protocol.yaml"))
     assert not protocol.training_authorized
     assert set(protocol.hardware_profiles) == {"resident", "swapped"}
+    assert protocol.gate_hardware_profile == "resident"
     assert sum(protocol.split_ratios.values()) == pytest.approx(1.0)
 
 
@@ -167,6 +168,7 @@ def test_voi_prediction_metrics_measure_action_regret() -> None:
     assert metrics["states"] == 1
     assert metrics["gain_over_stop"] == pytest.approx(0.0)
     assert metrics["restoration_state_coverage"] == pytest.approx(0.0)
+    assert metrics["min_restoration_states_per_category_profile"] == pytest.approx(0.0)
 
 
 def test_category_heldout_partitions_exclude_the_fold_from_training() -> None:

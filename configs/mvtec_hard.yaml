@@ -36,6 +36,7 @@ env:
   compute_budget: 650.0
   target_risk: 0.10
   human_review_cost: 0.50
+  restoration_initial_state_only: true
 
 reward:
   correct: 1.0

@@ -7,6 +7,9 @@ from dataclasses import asdict, dataclass
 from activevision.decision.protocol import GoNoGoRules
 
 
+DEPLOYMENT_CHECKS = frozenset({"test_selective_risk", "test_coverage"})
+
+
 @dataclass(frozen=True)
 class GateCheck:
     name: str
@@ -80,6 +83,22 @@ def evaluate_go_no_go(
             "reduction versus ungated restoration candidates",
         ),
         GateCheck(
+            "restoration_state_coverage",
+            test_metrics["restoration_state_coverage"]
+            >= rules.min_restoration_state_coverage,
+            test_metrics["restoration_state_coverage"],
+            rules.min_restoration_state_coverage,
+            "frozen test states carrying measured restoration candidates",
+        ),
+        GateCheck(
+            "restoration_states_per_category_profile",
+            test_metrics["min_restoration_states_per_category_profile"]
+            >= rules.min_restoration_states_per_category_profile,
+            test_metrics["min_restoration_states_per_category_profile"],
+            rules.min_restoration_states_per_category_profile,
+            "minimum measured restoration states in each category/profile cell",
+        ),
+        GateCheck(
             "category_heldout_folds",
             category_passed if rules.require_all_category_folds else True,
             category_passed,
@@ -110,3 +129,32 @@ def evaluate_go_no_go(
         ),
     ]
     return all(check.passed for check in checks), [asdict(check) for check in checks]
+
+
+def authorization_verdicts(
+    checks: list[dict[str, object]],
+) -> tuple[bool, bool]:
+    """Separate research-training readiness from deployment safety.
+
+    Selective-risk calibration governs whether an already trained controller
+    may make autonomous decisions.  It must not silently prevent the research
+    fit needed to evaluate that controller.  Deployment remains the stricter
+    verdict and requires both groups of checks to pass.
+    """
+    names = {str(check.get("name")) for check in checks}
+    missing = DEPLOYMENT_CHECKS - names
+    if missing:
+        raise ValueError(f"gate checks are missing deployment checks {sorted(missing)}")
+    research_checks = [
+        check for check in checks if str(check.get("name")) not in DEPLOYMENT_CHECKS
+    ]
+    deployment_checks = [
+        check for check in checks if str(check.get("name")) in DEPLOYMENT_CHECKS
+    ]
+    research_authorized = bool(research_checks) and all(
+        bool(check.get("passed")) for check in research_checks
+    )
+    deployment_authorized = research_authorized and all(
+        bool(check.get("passed")) for check in deployment_checks
+    )
+    return research_authorized, deployment_authorized

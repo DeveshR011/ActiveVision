@@ -53,6 +53,10 @@ KNOWN_MODELS: dict[str, dict[str, Any]] = {
     "SimianLuo/LCM_Dreamshaper_v7": {"steps": 4, "guidance": 1.0, "vram_mb": 2400},
 }
 DEFAULT_MODEL = "stabilityai/sd-turbo"
+# Exact snapshot verified by the pre-training MVP.  Keeping this separate from
+# the model id preserves the broader research path while preventing a mutable
+# Hub branch from changing the measured intervention underneath an experiment.
+DEFAULT_REVISION = "b261bac6fd2cf515557d5d0707481eafa0485ec2"
 
 
 @dataclass
@@ -74,6 +78,7 @@ class DiffusionConfig:
     """
 
     model_id: str = DEFAULT_MODEL
+    revision: str | None = None
     num_inference_steps: int = 4
     strength: float = 0.35
     guidance_scale: float = 0.0
@@ -150,6 +155,13 @@ class DiffusionRestorer:
         return Tier.GENERATIVE
 
     @property
+    def model_revision(self) -> str | None:
+        """Resolve the pinned default without applying it to other models."""
+        if self.config.revision is not None:
+            return self.config.revision
+        return DEFAULT_REVISION if self.config.model_id == DEFAULT_MODEL else None
+
+    @property
     def is_loaded(self) -> bool:
         return self._pipe is not None
 
@@ -187,7 +199,10 @@ class DiffusionRestorer:
         for local_only in (True, False):
             try:
                 pipe = AutoPipelineForImage2Image.from_pretrained(
-                    self.config.model_id, local_files_only=local_only, **kwargs
+                    self.config.model_id,
+                    revision=self.model_revision,
+                    local_files_only=local_only,
+                    **kwargs,
                 )
                 break
             except Exception as error:  # noqa: BLE001 - hub/network errors vary widely

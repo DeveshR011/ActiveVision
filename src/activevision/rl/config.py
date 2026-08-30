@@ -191,6 +191,9 @@ def load_rl_config(path: Path) -> tuple[Config, EnvConfig, PPOConfig]:
         target_risk=float(env_data.get("target_risk", 0.10)),
         human_review_cost=float(env_data.get("human_review_cost", 0.50)),
         hardware_profile=hardware_profile,
+        restoration_initial_state_only=bool(
+            env_data.get("restoration_initial_state_only", False)
+        ),
         reward=RewardConfig(
             correct=float(reward_data.get("correct", 1.0)),
             incorrect=float(reward_data.get("incorrect", -1.0)),

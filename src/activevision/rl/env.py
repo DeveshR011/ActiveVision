@@ -106,6 +106,7 @@ class EnvConfig:
     target_risk: float = 0.10
     human_review_cost: float = 0.50
     hardware_profile: str = "resident"
+    restoration_initial_state_only: bool = False
 
     def __post_init__(self) -> None:
         if self.max_steps < 1:
@@ -514,6 +515,10 @@ class InspectionEnv(gym.Env):
                 mask[action] = (
                     decoded.tier > self._tier
                     and self._tier_counts.get(decoded.tier.name, 0) == 0
+                    and (
+                        not self.config.restoration_initial_state_only
+                        or self._steps == 0
+                    )
                 )
         return mask
 

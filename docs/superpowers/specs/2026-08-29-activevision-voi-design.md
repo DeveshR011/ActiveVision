@@ -102,16 +102,20 @@ target, and measured sequential-oracle headroom. It verifies the frozen ledger,
 protocol, and fitted-model hashes before applying those checks. Missing evidence
 produces a `NO_GO` artifact.
 
-The value estimator supplies an imitation target for policy initialisation. PPO
-then learns effects that one-step ranking cannot represent, such as taking a
-wide crop before a tighter crop or using restoration before changing scale.
+The MVP uses the estimator as a gate, not yet as an imitation initializer. A
+future research extension will use its action ranking as a behavior-cloning or
+policy-initialisation target. PPO can then study effects that one-step ranking
+cannot represent, such as taking a wide crop before a tighter crop. Sequential
+restoration remains in that research direction, but is masked in the MVP until
+post-crop restoration counterfactuals have been collected.
 
 ## Terminal decisions
 
-The controller ends an episode with one of three decisions: normal, defective,
-or review. Validation data selects a review threshold for a declared target
-risk. Test data measures automated coverage, selective risk, review load, and
-class-specific recall under that frozen threshold.
+The MVP controller ends with a normal or defective prediction. A separate
+post-policy abstention layer may route the result to review. Validation data
+selects a review threshold for a declared target risk; test data measures
+automated coverage, selective risk, review load, and class-specific recall.
+Making REVIEW a controller action remains a preserved research extension.
 
 ## Claims and boundaries
 

@@ -187,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.tier3 == "diffusion":
         from activevision.restoration.diffusion import (
+            DEFAULT_REVISION,
             DiffusionConfig,
             DiffusionRestorer,
         )
@@ -246,6 +247,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.tier2_weights and args.tier2_weights.is_file()
         else None,
         "tier3": args.tier3,
+        "tier3_model_revision": DEFAULT_REVISION if args.tier3 == "diffusion" else None,
         "tier3_residency": args.tier3_residency,
         "device": args.device,
     }

@@ -1,4 +1,4 @@
-schema_version: 1
+schema_version: 4
 split_seed: 20260829
 split_ratios:
   development: 0.50
@@ -11,6 +11,10 @@ hardware_profiles:
   swapped:
     compute_budget: 1900.0
 
+# The MVP gate is paired against resident-hardware baselines. Both profiles
+# remain in the ledger for the broader hardware-conditioned research path.
+gate_hardware_profile: resident
+
 target_risk: 0.10
 human_review_cost: 0.50
 cost_weight: 0.05
@@ -20,6 +24,10 @@ go_no_go:
   min_gain_over_cascade: 0.005
   max_harmful_action_rate: 0.10
   min_restoration_harm_reduction: 0.25
+  # The MVP uses a frozen, stratified restoration evaluation subset rather
+  # than generating diffusion candidates for every ledger state.
+  min_restoration_state_coverage: 0.03
+  min_restoration_states_per_category_profile: 3
   min_sequential_oracle_gain: 0.02
   max_test_selective_risk: 0.10
   min_test_coverage: 0.50

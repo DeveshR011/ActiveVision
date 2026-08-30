@@ -387,6 +387,22 @@ def test_diffusion_rejects_invalid_strength() -> None:
         DiffusionConfig(strength=0.0)
 
 
+def test_default_diffusion_revision_is_pinned_without_leaking_to_other_models() -> None:
+    from activevision.restoration.diffusion import (
+        DEFAULT_REVISION,
+        DiffusionConfig,
+        DiffusionRestorer,
+    )
+
+    assert DiffusionRestorer().model_revision == DEFAULT_REVISION
+    custom = DiffusionRestorer(DiffusionConfig(model_id="example/custom", device="cpu"))
+    assert custom.model_revision is None
+    explicit = DiffusionRestorer(
+        DiffusionConfig(model_id="example/custom", revision="commit", device="cpu")
+    )
+    assert explicit.model_revision == "commit"
+
+
 def test_unreachable_diffusion_weights_raise_tier_unavailable() -> None:
     """Network to huggingface.co is not guaranteed; the failure must be loud."""
     from activevision.restoration.diffusion import DiffusionConfig, DiffusionRestorer

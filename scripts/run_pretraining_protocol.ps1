@@ -92,6 +92,14 @@ try {
         "-m", "activevision.experiments.unify_action_ledger",
         "--config", "configs/mvtec.yaml"
     )
+    Invoke-Logged "paired_cascade" @(
+        "-m", "activevision.experiments.paired_cascade",
+        "--config", "configs/mvtec.yaml"
+    )
+    Invoke-Logged "sequential_oracle" @(
+        "-m", "activevision.experiments.sequential_oracle",
+        "--config", "configs/mvtec.yaml"
+    )
     Invoke-Logged "abstention_splits" @(
         "-m", "activevision.experiments.split_consistency",
         "--config", "configs/mvtec.yaml"

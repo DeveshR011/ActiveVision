@@ -60,12 +60,30 @@ def main(argv: list[str] | None = None) -> int:
             development[list(CATEGORICAL_FEATURES + NUMERIC_FEATURES)],
             development[TARGET_COLUMN],
         )
+        metrics["hardware_profiles"] = {
+            profile: {} for profile in sorted(table["hardware_profile"].unique())
+        }
         for split in ("calibration", "test"):
             evaluation = table[table["protocol_split"] == split]
             predictions = estimator.predict(
                 evaluation[list(CATEGORICAL_FEATURES + NUMERIC_FEATURES)]
             )
             metrics[split] = evaluate_predictions(evaluation, predictions)
+            for profile in metrics["hardware_profiles"]:
+                profile_evaluation = evaluation[
+                    evaluation["hardware_profile"] == profile
+                ]
+                metrics["hardware_profiles"][profile][split] = evaluate_predictions(
+                    profile_evaluation,
+                    estimator.predict(
+                        profile_evaluation[
+                            list(CATEGORICAL_FEATURES + NUMERIC_FEATURES)
+                        ]
+                    ),
+                )
+        metrics["category_heldout_hardware_profiles"] = {
+            profile: {} for profile in metrics["hardware_profiles"]
+        }
         for column, label in (
             ("category", "category_heldout"),
             ("split_seed", "seed_heldout"),
@@ -85,6 +103,21 @@ def main(argv: list[str] | None = None) -> int:
                         fold_evaluation[list(CATEGORICAL_FEATURES + NUMERIC_FEATURES)]
                     ),
                 )
+                if column == "category":
+                    for profile in metrics["hardware_profiles"]:
+                        profile_evaluation = fold_evaluation[
+                            fold_evaluation["hardware_profile"] == profile
+                        ]
+                        metrics["category_heldout_hardware_profiles"][profile][
+                            str(value)
+                        ] = evaluate_predictions(
+                            profile_evaluation,
+                            fold_model.predict(
+                                profile_evaluation[
+                                    list(CATEGORICAL_FEATURES + NUMERIC_FEATURES)
+                                ]
+                            ),
+                        )
             metrics[label] = fold_metrics
         args.model_output.parent.mkdir(parents=True, exist_ok=True)
         temporary = args.model_output.with_suffix(args.model_output.suffix + ".tmp")

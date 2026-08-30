@@ -70,7 +70,19 @@ def main(argv: list[str] | None = None) -> int:
         help="override the config's seeds; every stage runs across all of them",
     )
     parser.add_argument("--stop-on-error", action="store_true")
+    parser.add_argument(
+        "--allow-legacy-pipeline",
+        action="store_true",
+        help="explicitly run the deprecated pre-VOI orchestration path",
+    )
     args = parser.parse_args(argv)
+    if not args.allow_legacy_pipeline:
+        print(
+            "run_all.py is deprecated because it predates the frozen VOI and "
+            "training-authorization gates. Use "
+            "scripts/run_pretraining_protocol.ps1 instead."
+        )
+        return 2
 
     config = load_config(args.config)
     out = config.output_dir

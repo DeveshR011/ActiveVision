@@ -284,10 +284,17 @@ def audit(
     unified_path = output / "unified_action_ledger.csv"
     unified_summary_path = output / "unified_action_ledger.json"
     split_path = output / "voi_split_manifest.csv"
-    if unified_path.is_file() and unified_summary_path.is_file() and split_path.is_file():
+    restoration_evaluation_path = output / "restoration_evaluation_manifest.csv"
+    if (
+        unified_path.is_file()
+        and unified_summary_path.is_file()
+        and split_path.is_file()
+        and restoration_evaluation_path.is_file()
+    ):
         unified = pd.read_csv(unified_path)
         summary = _json(unified_summary_path)
         split_manifest = pd.read_csv(split_path)
+        restoration_evaluation = pd.read_csv(restoration_evaluation_path)
         unified_hashes = unified["unified_protocol_hash"].dropna().unique()
         split_hashes = split_manifest["unified_protocol_hash"].dropna().unique()
         splits_per_source = unified.groupby("sample_id")["protocol_split"].nunique()
@@ -302,8 +309,27 @@ def audit(
             and len(unified_hashes) == 1
             and len(split_hashes) == 1
             and unified_hashes[0] == split_hashes[0] == summary.get("protocol_hash")
+            and set(restoration_evaluation["category"]) == set(config.categories)
+            and set(restoration_evaluation["protocol_split"])
+            == {"development", "calibration", "test"}
+            and int(
+                restoration_evaluation[
+                    restoration_evaluation["protocol_split"] == "test"
+                ]
+                .groupby("category")
+                .size()
+                .min()
+            )
+            >= voi_protocol.go_no_go.min_restoration_states_per_category_profile
         )
-        checks.append(Check("unified_ledger", passed, f"{len(unified)} rows; {unified['sample_id'].nunique()} sources"))
+        checks.append(
+            Check(
+                "unified_ledger",
+                passed,
+                f"{len(unified)} rows; {unified['sample_id'].nunique()} sources; "
+                f"{len(restoration_evaluation)} restoration-evaluation sources",
+            )
+        )
     else:
         checks.append(Check("unified_ledger", False, "missing unified ledger or VOI splits"))
 
@@ -379,8 +405,9 @@ def audit(
         checks.append(Check("risk_coverage", False, "missing calibrated risk-coverage outputs"))
 
     voi_audit_path = output / "voi_model_audit.json"
-    frozen_protocol_path = output / "voi_protocol_v1.json"
+    frozen_protocol_path = output / "voi_protocol_v4.json"
     abstention_manifest_path = output / "abstention_split_manifest.csv"
+    restoration_evaluation_path = output / "restoration_evaluation_manifest.csv"
     if all(
         path.is_file()
         for path in (
@@ -389,6 +416,9 @@ def audit(
             unified_path,
             split_path,
             abstention_manifest_path,
+            restoration_evaluation_path,
+            output / "paired_cascade.json",
+            output / "sequential_oracle.json",
             protocol_path,
         )
     ):
@@ -409,6 +439,12 @@ def audit(
             and frozen_hashes.get("voi_splits") == sha256_file(split_path)
             and frozen_hashes.get("abstention_splits")
             == sha256_file(abstention_manifest_path)
+            and frozen_hashes.get("restoration_evaluation")
+            == sha256_file(restoration_evaluation_path)
+            and frozen_hashes.get("paired_cascade")
+            == sha256_file(output / "paired_cascade.json")
+            and frozen_hashes.get("sequential_oracle")
+            == sha256_file(output / "sequential_oracle.json")
         )
         checks.append(Check("voi_protocol", passed, f"audit rows={voi_audit.get('rows')}; go/no-go frozen"))
     else:
@@ -465,6 +501,9 @@ def main(argv: list[str] | None = None) -> int:
     destination = args.output or load_config(args.config).output_dir / "pretraining_readiness.json"
     report = {
         "status": "READY_FOR_TRAINING" if passed else "BLOCKED",
+        "research_training_status": (
+            "READY_FOR_FIRST_AUTHORIZED_FIT" if passed else "BLOCKED"
+        ),
         "training_performed": False,
             "checks": [
                 {**asdict(check), "passed": bool(check.passed)} for check in checks
@@ -475,7 +514,9 @@ def main(argv: list[str] | None = None) -> int:
     atomic_write_json(destination, report)
     for check in checks:
         print(f"[{'PASS' if check.passed else 'FAIL'}] {check.name:24s} {check.detail}")
-    print(f"\n{report['status']} -- {destination}")
+    print(f"\nResearch training: {report['research_training_status']}")
+    print(f"Autonomous deployment: {report['deployment_status']}")
+    print(f"Readiness artifact: {destination}")
     return 0 if passed else 1
 
 

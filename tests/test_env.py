@@ -516,6 +516,20 @@ def test_action_masks_block_repeated_restoration_tier(samples) -> None:
     assert not env.action_masks()[restoration]
 
 
+def test_mvp_mask_limits_restoration_to_initial_full_frame(samples) -> None:
+    env = _restoring_env(
+        samples,
+        (Tier.CLASSICAL,),
+        compute_budget=10.0,
+        restoration_initial_state_only=True,
+    )
+    env.reset(seed=0, options={"index": 0})
+    restoration = env.action_space.n - 1
+    assert env.action_masks()[restoration]
+    env.step(1)
+    assert not env.action_masks()[restoration]
+
+
 @pytest.mark.parametrize(
     ("field", "value", "message"),
     [

@@ -45,6 +45,11 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=Path("outputs/mvtec/voi_split_manifest.csv"),
     )
+    parser.add_argument(
+        "--restoration-evaluation-output",
+        type=Path,
+        default=Path("outputs/mvtec/restoration_evaluation_manifest.csv"),
+    )
     args = parser.parse_args(argv)
 
     protocol = load_voi_protocol(args.protocol)
@@ -78,8 +83,31 @@ def main(argv: list[str] | None = None) -> int:
     ).hexdigest()
     table["unified_protocol_hash"] = protocol_hash
     manifest["unified_protocol_hash"] = protocol_hash
+    restoration_manifest = (
+        table[
+            (table["hardware_profile"] == "resident")
+            & (table["action_kind"] == "RESTORE")
+        ][
+            [
+                "category",
+                "split_seed",
+                "severity",
+                "sample_index",
+                "sample_id",
+                "sample_path",
+                "protocol_split",
+            ]
+        ]
+        .drop_duplicates()
+        .sort_values(
+            ["category", "protocol_split", "sample_id"], kind="mergesort"
+        )
+        .reset_index(drop=True)
+    )
+    restoration_manifest["unified_protocol_hash"] = protocol_hash
     atomic_write_csv(args.output, table)
     atomic_write_csv(args.split_output, manifest)
+    atomic_write_csv(args.restoration_evaluation_output, restoration_manifest)
 
     counts = {
         f"{category}:{split_name}": int(len(frame))
@@ -95,6 +123,13 @@ def main(argv: list[str] | None = None) -> int:
         "source_images": len(manifest),
         "inspection_rows": int((table["evidence_source"] == "inspection").sum()),
         "restoration_rows": int((table["evidence_source"] == "restoration").sum()),
+        "restoration_evaluation_sources": len(restoration_manifest),
+        "restoration_evaluation_split_counts": {
+            f"{category}:{split_name}": int(len(frame))
+            for (category, split_name), frame in restoration_manifest.groupby(
+                ["category", "protocol_split"], sort=True
+            )
+        },
         "split_counts": counts,
         "hardware_profiles": sorted(table["hardware_profile"].unique()),
         "input_hashes": input_hashes,
@@ -121,6 +156,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"wrote {args.output} ({len(table)} rows)")
     print(f"wrote {args.split_output} ({len(manifest)} source images)")
+    print(
+        f"wrote {args.restoration_evaluation_output} "
+        f"({len(restoration_manifest)} action-complete sources)"
+    )
     return 0
 
 

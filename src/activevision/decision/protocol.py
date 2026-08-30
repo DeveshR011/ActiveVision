@@ -39,6 +39,8 @@ class GoNoGoRules:
     min_gain_over_cascade: float
     max_harmful_action_rate: float
     min_restoration_harm_reduction: float
+    min_restoration_state_coverage: float
+    min_restoration_states_per_category_profile: int
     min_sequential_oracle_gain: float
     max_test_selective_risk: float
     min_test_coverage: float
@@ -50,6 +52,7 @@ class GoNoGoRules:
             "min_gain_over_cascade",
             "max_harmful_action_rate",
             "min_restoration_harm_reduction",
+            "min_restoration_state_coverage",
             "min_sequential_oracle_gain",
             "max_test_selective_risk",
             "min_test_coverage",
@@ -57,6 +60,10 @@ class GoNoGoRules:
             value = float(getattr(self, name))
             if not math.isfinite(value) or not 0.0 <= value <= 1.0:
                 raise ValueError(f"{name} must lie in [0, 1], got {value}")
+        if self.min_restoration_states_per_category_profile < 1:
+            raise ValueError(
+                "min_restoration_states_per_category_profile must be positive"
+            )
 
 
 @dataclass(frozen=True)
@@ -67,6 +74,7 @@ class VOIProtocol:
     split_seed: int
     split_ratios: dict[str, float]
     hardware_profiles: dict[str, HardwareBudget]
+    gate_hardware_profile: str
     target_risk: float
     human_review_cost: float
     cost_weight: float
@@ -75,7 +83,7 @@ class VOIProtocol:
     source_path: Path
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1:
+        if self.schema_version not in (1, 2, 3, 4):
             raise ValueError(f"unsupported VOI schema version {self.schema_version}")
         if set(self.split_ratios) != set(SPLIT_NAMES):
             raise ValueError(f"split_ratios must define {SPLIT_NAMES}")
@@ -85,6 +93,8 @@ class VOIProtocol:
             raise ValueError("split ratios must be positive")
         if set(self.hardware_profiles) != set(HARDWARE_PROFILES):
             raise ValueError(f"hardware_profiles must define {HARDWARE_PROFILES}")
+        if self.gate_hardware_profile not in self.hardware_profiles:
+            raise ValueError("gate_hardware_profile must name a configured profile")
         for name in ("target_risk", "human_review_cost"):
             value = float(getattr(self, name))
             if not math.isfinite(value) or not 0.0 <= value <= 1.0:
@@ -113,6 +123,7 @@ def load_voi_protocol(path: Path) -> VOIProtocol:
             for name, value in (data.get("split_ratios") or {}).items()
         },
         hardware_profiles=hardware,
+        gate_hardware_profile=str(data.get("gate_hardware_profile", "")),
         target_risk=float(data.get("target_risk", -1.0)),
         human_review_cost=float(data.get("human_review_cost", -1.0)),
         cost_weight=float(data.get("cost_weight", -1.0)),

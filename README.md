@@ -64,7 +64,7 @@ py -3.14 -m activevision.experiments.oracle_crop --config configs/step1_oracle.y
 ```
 
 ```bash
-py -3.14 -m activevision.rl.train_ppo --config configs/step2_ppo.yaml
+py -3.14 -m activevision.rl.train_ppo --config configs/step2_ppo.yaml --authorize-training
 ```
 
 ```bash
@@ -85,8 +85,10 @@ real-checkpoint inference, and VRAM checks. It also freezes budgets and
 go/no-go rules. With explicit training authorization it fits the small VOI
 estimator first and evaluates the frozen held-out, category-held-out, and
 seed-held-out gates. PPO remains blocked until the VOI policy beats STOP and
-the tuned cascade, reduces harmful restoration calls, meets the abstention
-risk target, and shows measured sequential-oracle headroom. A passing gate
+the paired tuned cascade, reduces harmful restoration calls, and shows
+measured sequential-oracle headroom. Abstention is a separate, stricter
+deployment gate: it can block autonomous use without suppressing the research
+fit needed to evaluate the controller. A passing research gate
 starts the six-setting PPO pilot and evaluates the two best settings across
 categories before any Pareto run.
 
@@ -188,6 +190,8 @@ Build the resumable validation ledger without training:
 py -3.14 -m activevision.experiments.action_ledger --config configs/mvtec.yaml
 py -3.14 -m activevision.experiments.evaluate_action_ledger --config configs/mvtec.yaml
 py -3.14 -m activevision.experiments.unify_action_ledger --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.paired_cascade --config configs/mvtec.yaml
+py -3.14 -m activevision.experiments.sequential_oracle --config configs/mvtec.yaml
 py -3.14 -m activevision.experiments.split_consistency --config configs/mvtec.yaml
 py -3.14 -m activevision.experiments.audit_voi_model --config configs/mvtec.yaml
 py -3.14 -m activevision.experiments.freeze_voi_protocol --config configs/mvtec.yaml
@@ -200,9 +204,27 @@ affordable actions and records action mix, harmful-action rate, restoration
 coverage, utility gain over STOP, and action-ranking regret.
 
 After fitting, `activevision.experiments.evaluate_voi_gate` binds the model,
-ledger, and rules to the hashes in `voi_protocol_v1.json`. A missing sequential
-oracle result or unsupported abstention threshold produces `NO_GO`, so the
-PowerShell protocol exits before PPO.
+ledger, paired cascade, sequential oracle, and rules to the hashes in
+`voi_protocol_v4.json`. A missing oracle or failed research check blocks PPO.
+An unsupported abstention threshold is reported independently as
+`deployment_authorized: false`.
+
+For the MVP, generative restoration is available only from the initial
+full-frame state because that is the intervention represented in the frozen
+counterfactual data. Sequential restoration, review as a controller action,
+and VOI-guided imitation initialisation remain explicit research extensions;
+they are not deleted or presented as already implemented.
+
+Create or verify the release-ready artifact inventory without including MVTec
+source images:
+
+```powershell
+py -3.14 scripts/pretraining_artifact_bundle.py manifest
+py -3.14 scripts/pretraining_artifact_bundle.py verify
+```
+
+`archive` creates a versioned ZIP after license review. `restore` refuses to
+overwrite existing artifacts and verifies every SHA-256 hash after extraction.
 
 The evaluator labels its result `oracle_ceiling_not_implementable`. A deployable
 greedy policy requires a predicted utility fitted and evaluated on disjoint
@@ -226,8 +248,8 @@ for the leakage boundary, decision target, and PPO gate.
 
 ## Status
 
-**The implementation and non-training execution path are complete, with 529
-tests passing and one intentional skip.** Ruff, wheel, and source-package
+**The implementation and non-training execution path are complete.** Ruff,
+the test suite, wheel, and source-package
 builds also pass. `READY_FOR_TRAINING` describes infrastructure readiness;
 `deployment_status` records whether the frozen abstention target has evidence.
 PPO remains behind the explicit training flag and the separate VOI go/no-go

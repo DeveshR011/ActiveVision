@@ -1,0 +1,26 @@
+# Verified pre-training environment on Windows, Python 3.14, CUDA 12.8.
+# Install the matching torch/torchvision CUDA wheels from the PyTorch index
+# before installing this repository; local-version wheels are intentionally
+# not declared in pyproject.toml.
+numpy==2.3.5
+pillow==12.0.0
+opencv-python==4.13.0.90
+matplotlib==3.10.8
+pandas==2.3.3
+pyyaml==6.0.3
+tqdm==4.67.3
+scikit-learn==1.8.0
+joblib==1.5.3
+gymnasium==0.29.1
+stable-baselines3==2.9.0
+sb3-contrib==2.9.0
+tensorboard==2.20.0
+accelerate==1.12.0
+diffusers==0.37.1
+huggingface-hub==1.4.1
+safetensors==0.7.0
+spandrel==0.4.2
+timm==1.0.24
+transformers==5.2.0
+pytest==9.0.2
+ruff==0.16.5

@@ -142,6 +142,9 @@ def evaluate_predictions(
     restoration = chosen_table[chosen_table["action_kind"] == "RESTORE"]
     observed_restoration = scored[scored["action_kind"] == "RESTORE"]
     restoration_states = observed_restoration[list(STATE_COLUMNS)].drop_duplicates()
+    restoration_counts = restoration_states.groupby(
+        ["category", "hardware_profile"], sort=False
+    ).size()
     baseline_restoration_harm = (
         float(observed_restoration["harmful_probability"].mean())
         if not observed_restoration.empty
@@ -177,6 +180,10 @@ def evaluate_predictions(
         ),
         "restoration_state_coverage": float(
             len(restoration_states) / len(chosen_table)
+        ),
+        "restoration_evaluation_states": float(len(restoration_states)),
+        "min_restoration_states_per_category_profile": float(
+            restoration_counts.min() if not restoration_counts.empty else 0.0
         ),
         "baseline_restoration_harmful_rate": baseline_restoration_harm,
         "selected_restoration_harmful_rate": selected_restoration_harm,
