@@ -1,8 +1,8 @@
-# Resume: training-ready boundary
+# Resume: post-VOI safety-gate boundary
 
-State verified on 2026-08-31. The repository is complete through the
-non-training prerequisite. PPO and the corrected Pareto sweep have not been
-authorized as reportable experiments.
+State verified on 2026-08-31. The first authorized VOI fit is complete. PPO
+and the corrected Pareto sweep remain blocked by the frozen research gate and
+have not been authorized as reportable experiments.
 
 ## Current evidence
 
@@ -33,9 +33,20 @@ authorized as reportable experiments.
 - The frozen 10% selective-risk target supports no threshold under the current
   Hoeffding bound. Keep human review enabled and make no autonomous-coverage
   claim unless a future frozen protocol passes this gate.
-- The VOI estimator code accepts a frozen set of pre-action features. Its audit
-  fits no parameters and rejects label, correctness, post-action result, and
-  utility as inputs.
+- The original additive VOI fit selected the same resolution action in every
+  calibration state and produced a 14.08% harmful-action rate on the frozen
+  test population. It was rejected.
+- The corrective estimator uses nonlinear utility and harm heads trained only
+  on development rows. Its harm cutoff is chosen only on calibration rows with
+  a 95% one-sided bound. The resulting frozen-test harmful-action rate is
+  6.37%, while retaining a 4.57 pp gain over STOP.
+- The corrective model still does **not** pass the complete research gate: its
+  objective trails the paired cascade by 2.61 pp and only 2/5 category-held-out
+  folds meet the frozen 1 pp minimum gain. PPO therefore remains blocked.
+- Because this corrective architecture was developed after the first frozen
+  test failure, its test result is regression evidence, not a fresh
+  confirmatory result. A publication claim needs a newly frozen external or
+  genuinely untouched confirmation population.
 - `configs/voi_protocol.yaml` records deployment budgets and the go/no-go rules.
   `outputs/mvtec/voi_protocol_v4.json` immutably binds them, the paired
   baseline, the action-complete subset, and the sequential oracle to hashes.
@@ -61,10 +72,10 @@ py -3.14 -m pytest -q
 py -3.14 -m ruff check .
 ```
 
-The readiness audit writes `outputs/mvtec/pretraining_readiness.json`. It
-reports research fitting and autonomous deployment separately. The current
-states are `READY_FOR_FIRST_AUTHORIZED_FIT` and
-`BLOCKED_NO_SUPPORTED_ABSTENTION_THRESHOLD`; neither state moves model weights.
+The readiness audit still describes the pre-fit artifact boundary. The fitted
+model and gate live in `voi_model_audit.json` and `voi_go_no_go.json`. Their
+current states are `RESEARCH_NO_GO` and deployment blocked; PPO is not
+authorized.
 
 The complete inference-only chain is resumable with:
 

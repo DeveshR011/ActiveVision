@@ -203,6 +203,13 @@ test, category-held-out, and seed-held-out metrics. The evaluator ranks only
 affordable actions and records action mix, harmful-action rate, restoration
 coverage, utility gain over STOP, and action-ranking regret.
 
+The fitted MVP estimator has separate nonlinear utility and harm heads. The
+harm head is trained only on development targets. A fail-closed cutoff is then
+chosen only on the resident-hardware calibration split by maximizing utility
+subject to a 95% one-sided harmful-action bound; STOP remains available at
+every cutoff. The saved model contains both heads, the frozen cutoff, and its
+calibration evidence. Test labels never participate in cutoff selection.
+
 After fitting, `activevision.experiments.evaluate_voi_gate` binds the model,
 ledger, paired cascade, sequential oracle, and rules to the hashes in
 `voi_protocol_v4.json`. A missing oracle or failed research check blocks PPO.

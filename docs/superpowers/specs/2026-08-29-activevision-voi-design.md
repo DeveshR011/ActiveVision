@@ -84,6 +84,13 @@ The first fitted baseline should use a small tabular model. It must report:
 - category-held-out and seed-held-out results;
 - the gap to STOP, the tuned cascade, and the label-aware oracle.
 
+The implementable MVP uses two pre-action heads: expected utility and harmful
+action probability. Both are fitted on development rows. A harm cutoff is
+selected on calibration rows only, with STOP as the fail-closed fallback and a
+finite-sample upper bound enforced before test evaluation. This is necessary
+because an additive utility-only model cannot express the observed
+state-by-action interactions.
+
 The project should stop before PPO if a held-out greedy value policy cannot beat
 the tuned cascade or if the oracle action value leaves no useful margin.
 

@@ -283,7 +283,26 @@ The descriptive diffusion risk-coverage curve lowers accepted-sample error from
 non-monotonic. No review threshold has been fitted because the current artifact
 has no separate calibration split.
 
-## 9. What is not done
+## 9. First authorized VOI fit and corrective safety gate
+
+The first additive utility estimator assigned the same `0.080358` advantage to
+its preferred resolution action in every calibration state. It consequently
+acted on every state and failed the frozen harmful-action gate at 14.08%.
+
+The corrective MVP estimator has nonlinear utility and harm heads trained only
+on development rows. Its harm cutoff was selected only on the resident
+calibration split. The calibration policy acted on 54.63% of states, measured
+6.61% harm, and had a 9.90% one-sided upper bound. On the frozen test population
+it acted on 52.46% of states, reduced harmful action selection to **6.37%**, and
+retained a **4.57 pp** gain over STOP.
+
+This fixes the harmful-action defect but is not a research GO. The safe VOI
+objective trails the paired cascade by 2.61 pp, and the category-held-out gate
+fails. PPO was not launched. Since the architecture was corrected after seeing
+the initial frozen-test failure, this second test pass is regression evidence;
+a final confirmatory claim requires newly frozen external or untouched data.
+
+## 10. What is not done
 
 - **No corrected PPO or Pareto result is claimed.** Training is behind an
   explicit authorization flag. A six-setting pilot must demonstrate sustained
@@ -295,11 +314,11 @@ has no separate calibration split.
 - **`toothbrush` is underpowered** at 12 test images and is reported as such
   rather than dropped.
 - **The 24 pp policy-to-oracle gap** from Phase 2 is untested here.
-- **No deployable VOI policy is claimed.** The current action selection result
-  uses label-derived utility and is marked as an oracle ceiling. Fitting a
-  value estimator requires separate authorization for model training.
+- **No deployable VOI policy is claimed.** A fitted safety-gated estimator now
+  exists, but it does not beat the paired cascade or pass every category fold.
+  The separate abstention/deployment gate also remains unsupported.
 
-## 10. Provenance
+## 11. Provenance
 
 - 509 tests pass, 1 skipped. Ruff and package builds pass locally.
 - The §11.4 regression guard is **armed** (4 passed, 0 skipped). It had been

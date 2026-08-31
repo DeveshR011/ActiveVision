@@ -7,9 +7,11 @@ import pytest
 
 from activevision.decision.protocol import load_voi_protocol
 from activevision.decision.model import (
+    NUMERIC_FEATURES,
     PERMITTED_FEATURES,
     TARGET_ONLY_COLUMNS,
     build_voi_estimator,
+    calibrate_harm_threshold,
     evaluate_predictions,
     heldout_partitions,
 )
@@ -169,6 +171,85 @@ def test_voi_prediction_metrics_measure_action_regret() -> None:
     assert metrics["gain_over_stop"] == pytest.approx(0.0)
     assert metrics["restoration_state_coverage"] == pytest.approx(0.0)
     assert metrics["min_restoration_states_per_category_profile"] == pytest.approx(0.0)
+
+
+def test_voi_prediction_metrics_apply_harm_gate_before_ranking() -> None:
+    table = pd.DataFrame(
+        {
+            "category": ["a", "a"],
+            "split_seed": [0, 0],
+            "severity": [4, 4],
+            "sample_index": [0, 0],
+            "hardware_profile": ["resident", "resident"],
+            "expected_utility": [0.0, 0.5],
+            "action_kind": ["STOP", "CROP"],
+            "affordable": [True, True],
+            "expected_after_correct": [0.0, 1.0],
+            "incremental_cost": [0.0, 0.25],
+            "harmful_probability": [0.0, 1.0],
+        }
+    )
+    metrics = evaluate_predictions(
+        table,
+        pd.Series([0.0, 1.0]).to_numpy(),
+        harm_predictions=pd.Series([0.0, 0.8]).to_numpy(),
+        harm_threshold=0.2,
+    )
+    assert metrics["action_rate"] == pytest.approx(0.0)
+    assert metrics["harmful_action_rate"] == pytest.approx(0.0)
+
+
+def test_harm_threshold_is_fitted_on_calibration_rows_and_fails_closed() -> None:
+    rows = []
+    for sample_index in range(400):
+        predicted_harm = 0.05 if sample_index < 200 else 0.8
+        for action_kind in ("STOP", "CROP"):
+            row = {
+                "category": "a",
+                "action_kind": action_kind,
+                "action_key": action_kind.lower(),
+                "hardware_profile": "resident",
+                "evidence_source": "inspection",
+                "split_seed": 0,
+                "sample_index": sample_index,
+                "protocol_split": "calibration",
+                "affordable": True,
+                "expected_after_correct": 0.0 if action_kind == "STOP" else 1.0,
+                "expected_utility": 0.0 if action_kind == "STOP" else 0.5,
+                "harmful_probability": (
+                    0.0
+                    if action_kind == "STOP" or sample_index < 200
+                    else 0.2
+                ),
+                "predicted_harm_fixture": (
+                    0.0 if action_kind == "STOP" else predicted_harm
+                ),
+            }
+            for feature in NUMERIC_FEATURES:
+                row.setdefault(feature, 0.0)
+            rows.append(row)
+    table = pd.DataFrame(rows)
+
+    class FixtureEstimator:
+        harm_threshold = None
+        safety_calibration = None
+
+        @staticmethod
+        def predict(features):
+            return (features["action_kind"] != "STOP").astype(float).to_numpy()
+
+        @staticmethod
+        def predict_harm(features):
+            return table.loc[features.index, "predicted_harm_fixture"].to_numpy()
+
+    estimator = FixtureEstimator()
+    result = calibrate_harm_threshold(
+        table, estimator, max_harmful_action_rate=0.10
+    )
+    assert result.harmful_rate_upper_bound <= 0.10
+    assert result.action_rate == pytest.approx(0.5)
+    assert 0.05 <= result.threshold < 0.8
+    assert estimator.harm_threshold == result.threshold
 
 
 def test_category_heldout_partitions_exclude_the_fold_from_training() -> None:
