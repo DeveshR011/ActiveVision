@@ -1,0 +1,41 @@
+{
+  "bundle": "activevision-voi-postfit-v1",
+  "files": [
+    {
+      "path": "artifacts/voi_evaluation_attempts_v4.json",
+      "sha256": "53ca6bc11a930abb9c933974234441443ac1e95fe6aee9f900afed76cd04704a",
+      "size": 1103
+    },
+    {
+      "path": "constraints-windows-cuda.txt",
+      "sha256": "3d01b4be01ba618a41d7767eedbbfec26b6280e30af2c066cdd962abf2845e3f",
+      "size": 642
+    },
+    {
+      "path": "outputs/mvtec/voi_go_no_go.json",
+      "sha256": "bf23f58efe4561f361bd51212aa94b11aa9758dc3a7505885298b2107cfae19d",
+      "size": 5808
+    },
+    {
+      "path": "outputs/mvtec/voi_model.joblib",
+      "sha256": "ec9a422f31d8b6975832f567abaca2a9876fb368073401726887d5334f2348ad",
+      "size": 1118990
+    },
+    {
+      "path": "outputs/mvtec/voi_model_audit.json",
+      "sha256": "270a8a4259a12770a642885bb60e427f8e6be5c4a08b54ec6d39883915763345",
+      "size": 32665
+    },
+    {
+      "path": "outputs/mvtec/voi_protocol_v4.json",
+      "sha256": "17997fbd67736a3dd904da908e04ca125e46dbe26a33131594a343a3b88b8123",
+      "size": 4851
+    }
+  ],
+  "license_review_required_before_publication": true,
+  "profile": "voi-postfit",
+  "schema_version": 1,
+  "source_dataset_included": false,
+  "total_bytes": 1164059,
+  "training_performed_by_bundle_tool": false
+}
