@@ -1,0 +1,52 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from activevision.artifacts import sha256_file
+from activevision.experiments.train_voi_v5 import main
+
+
+def test_v5_audit_binds_exact_protocol_and_ledger(tmp_path: Path) -> None:
+    ledger = tmp_path / "ledger.csv"
+    pd.DataFrame(
+        {
+            "protocol_split": ["development", "calibration"],
+            "hardware_profile": ["resident", "resident"],
+        }
+    ).to_csv(ledger, index=False)
+    protocol = Path("configs/voi_protocol_v5.yaml")
+    frozen = tmp_path / "voi_protocol_v5.json"
+    frozen.write_text(
+        json.dumps(
+            {
+                "schema_version": 5,
+                "input_hashes": {
+                    "protocol": sha256_file(protocol),
+                    "unified_ledger": sha256_file(ledger),
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "audit.json"
+    arguments = [
+        "--protocol",
+        str(protocol),
+        "--frozen-protocol",
+        str(frozen),
+        "--input",
+        str(ledger),
+        "--output",
+        str(output),
+    ]
+    assert main(arguments) == 0
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert payload["training_performed"] is False
+    assert payload["metrics"]["legacy_test_rows_used"] == 0
+    ledger.write_text("protocol_split,hardware_profile\ntest,resident\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="does not bind"):
+        main(arguments)

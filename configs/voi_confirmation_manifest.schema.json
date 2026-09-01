@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ActiveVision external confirmation manifest row",
+  "type": "object",
+  "required": [
+    "confirmation_id",
+    "dataset_id",
+    "category",
+    "sample_path",
+    "source_sha256"
+  ],
+  "properties": {
+    "confirmation_id": {"type": "string", "minLength": 1},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "category": {"type": "string", "minLength": 1},
+    "sample_path": {"type": "string", "minLength": 1},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

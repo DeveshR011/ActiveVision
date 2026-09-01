@@ -47,6 +47,11 @@ have not been authorized as reportable experiments.
   test failure, its test result is regression evidence, not a fresh
   confirmatory result. A publication claim needs a newly frozen external or
   genuinely untouched confirmation population.
+- The additive v5 path engineers that next cycle without changing the v4
+  record: category-agnostic STOP-relative ranking, development-only nested
+  source-group selection, calibration-only safety selection, and cross-fitted
+  conformal harm bounds. It fails closed until a content-hash-verified external
+  manifest is supplied; no v5 publication claim is currently authorized.
 - The append-only evaluation registry enforces that distinction. The
   hash-verified inference adapter applies the fitted utility/harm policy to
   real candidate tables and always retains STOP. A separate restoration-claim

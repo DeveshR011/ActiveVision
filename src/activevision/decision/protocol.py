@@ -83,7 +83,7 @@ class VOIProtocol:
     source_path: Path
 
     def __post_init__(self) -> None:
-        if self.schema_version not in (1, 2, 3, 4):
+        if self.schema_version not in (1, 2, 3, 4, 5):
             raise ValueError(f"unsupported VOI schema version {self.schema_version}")
         if set(self.split_ratios) != set(SPLIT_NAMES):
             raise ValueError(f"split_ratios must define {SPLIT_NAMES}")

@@ -224,6 +224,32 @@ ledger, paired cascade, sequential oracle, and rules to the hashes in
 An unsupported abstention threshold is reported independently as
 `deployment_authorized: false`.
 
+### Version 5 research cycle (confirmation required)
+
+The v5 path is an additive research extension; it does not rewrite the frozen
+v4 evidence. It replaces independent utility regression with STOP-relative
+state-wise ranking, removes category identity from inference features, selects
+hyperparameters with nested source-grouped development folds, and gates actions
+with a source-group cross-fitted conformal harm upper bound. Final harm-cutoff
+selection reads calibration rows only.
+
+Before v5 fitting, register at least 100 unique files from a genuinely external
+dataset. The freezer verifies every file's SHA-256 digest and rejects MVTec AD
+dataset IDs or any source hash already recorded in the ledger:
+
+```powershell
+py -3.14 -m activevision.experiments.freeze_voi_protocol_v5 `
+  --confirmation-manifest path/to/external_confirmation.csv
+py -3.14 -m activevision.experiments.train_voi_v5
+```
+
+The second command is audit-only by default. Actual fitting requires both
+`--fit --authorize-training`. It verifies that the frozen protocol binds the
+exact config and ledger, records zero legacy-test/confirmation rows used, and
+leaves `publication_claim_authorized: false` until the frozen external
+population is evaluated once. The required CSV columns are defined in
+`configs/voi_confirmation_manifest.schema.json`.
+
 For the MVP, generative restoration is available only from the initial
 full-frame state because that is the intervention represented in the frozen
 counterfactual data. Sequential restoration, review as a controller action,
