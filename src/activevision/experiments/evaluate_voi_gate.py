@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from activevision.artifacts import atomic_write_json, experiment_provenance, sha256_file
+from activevision.decision.attempts import record_evaluation_attempt
 from activevision.decision.gates import authorization_verdicts, evaluate_go_no_go
 from activevision.decision.protocol import load_voi_protocol
 from activevision.rl.config import load_rl_config
@@ -40,6 +41,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--risk", type=Path, default=Path("outputs/mvtec/risk_coverage_diffusion_calibrated.json"))
     parser.add_argument("--sequential-oracle", type=Path, default=Path("outputs/mvtec/sequential_oracle.json"))
     parser.add_argument("--output", type=Path, default=Path("outputs/mvtec/voi_go_no_go.json"))
+    parser.add_argument(
+        "--attempt-registry",
+        type=Path,
+        default=Path("artifacts/voi_evaluation_attempts_v4.json"),
+    )
     parser.add_argument("--report-only", action="store_true")
     args = parser.parse_args(argv)
 
@@ -120,12 +126,15 @@ def main(argv: list[str] | None = None) -> int:
         status = "RESEARCH_GO_DEPLOYMENT_BLOCKED"
     else:
         status = "RESEARCH_NO_GO"
-    atomic_write_json(
-        args.output,
-        {
+    model_hash = sha256_file(model_path)
+    model_summary_hash = sha256_file(args.model_summary)
+    gate_payload = {
             "status": status,
             "research_training_authorized": research_authorized,
             "deployment_authorized": deployment_authorized,
+            "restoration_claim_authorized": bool(
+                test_metrics.get("restoration_usefulness_demonstrated", False)
+            ),
             "gate_hardware_profile": gate_profile,
             # Compatibility for the protocol runner and existing consumers.
             "ppo_authorized": research_authorized,
@@ -135,16 +144,28 @@ def main(argv: list[str] | None = None) -> int:
             "input_hashes": {
                 "protocol": protocol_hash,
                 "frozen_protocol": sha256_file(args.frozen_protocol),
-                "model_summary": sha256_file(args.model_summary),
-                "model": sha256_file(model_path),
+                "model_summary": model_summary_hash,
+                "model": model_hash,
                 "ledger": ledger_hash,
                 "cascade": sha256_file(args.cascade),
                 "risk": sha256_file(args.risk),
                 "sequential_oracle": sequential_hash,
             },
             "provenance": experiment_provenance(args.config, experiment="evaluate_voi_gate"),
-        },
+        }
+    evaluation_context, registry = record_evaluation_attempt(
+        args.attempt_registry,
+        protocol_hash=protocol_hash,
+        population_hash=ledger_hash,
+        model_hash=model_hash,
+        model_summary_hash=model_summary_hash,
+        gate_status=status,
     )
+    gate_payload["evaluation_context"] = evaluation_context
+    gate_payload["publication_confirmatory"] = evaluation_context == "confirmatory"
+    gate_payload["attempt_registry"] = str(args.attempt_registry)
+    gate_payload["attempt_index"] = len(registry["attempts"])
+    atomic_write_json(args.output, gate_payload)
     print(
         "Research training: "
         + ("AUTHORIZED" if research_authorized else "BLOCKED")

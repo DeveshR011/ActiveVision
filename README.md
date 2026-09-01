@@ -210,6 +210,14 @@ subject to a 95% one-sided harmful-action bound; STOP remains available at
 every cutoff. The saved model contains both heads, the frozen cutoff, and its
 calibration evidence. Test labels never participate in cutoff selection.
 
+`scripts/voi_decide.py` is the deployable inference boundary. It verifies the
+model, audit, frozen-ledger, protocol, and feature-schema hashes; rejects
+target-only fields; filters unaffordable and harm-unsafe actions; and emits a
+complete candidate-level explanation with STOP as the mandatory fallback.
+Every frozen-test model evaluation is appended to
+`artifacts/voi_evaluation_attempts_v4.json`. Reuse of the same population is
+automatically labelled `corrective`, never silently presented as confirmatory.
+
 After fitting, `activevision.experiments.evaluate_voi_gate` binds the model,
 ledger, paired cascade, sequential oracle, and rules to the hashes in
 `voi_protocol_v4.json`. A missing oracle or failed research check blocks PPO.
@@ -228,6 +236,8 @@ source images:
 ```powershell
 py -3.14 scripts/pretraining_artifact_bundle.py manifest
 py -3.14 scripts/pretraining_artifact_bundle.py verify
+py -3.14 scripts/pretraining_artifact_bundle.py manifest --profile voi-postfit
+py -3.14 scripts/pretraining_artifact_bundle.py verify --profile voi-postfit
 ```
 
 `archive` creates a versioned ZIP after license review. `restore` refuses to

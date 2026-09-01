@@ -232,6 +232,14 @@ def evaluate_predictions(
         if not restoration.empty
         else 0.0
     )
+    selected_restoration_help = (
+        float(restoration["helpful_probability"].mean())
+        if not restoration.empty and "helpful_probability" in restoration
+        else 0.0
+    )
+    selected_restoration_utility = (
+        float(restoration[TARGET_COLUMN].mean()) if not restoration.empty else 0.0
+    )
     harm_reduction = (
         1.0 - selected_restoration_harm / baseline_restoration_harm
         if baseline_restoration_harm > 0.0
@@ -266,6 +274,13 @@ def evaluate_predictions(
         "baseline_restoration_harmful_rate": baseline_restoration_harm,
         "selected_restoration_harmful_rate": selected_restoration_harm,
         "restoration_harm_reduction": float(harm_reduction),
+        "selected_restoration_helpful_rate": selected_restoration_help,
+        "selected_restoration_net_utility": selected_restoration_utility,
+        "restoration_usefulness_demonstrated": bool(
+            not restoration.empty
+            and selected_restoration_utility > 0.0
+            and selected_restoration_help > selected_restoration_harm
+        ),
     }
 
 

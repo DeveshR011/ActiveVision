@@ -1,0 +1,25 @@
+{
+  "attempts": [
+    {
+      "attempt_index": 1,
+      "evaluation_context": "confirmatory",
+      "gate_status": "RESEARCH_NO_GO",
+      "model_hash": "2e9646578cb2ab8a2f989e57d81ce6ef1df89cc1249259135b256cde7e2069ef",
+      "model_summary_hash": "193c371bbbd5229aceb6ef79ff322d960495629daf51cdeda746146f5244000a",
+      "population_hash": "430151532a39e399a8a3a1f5133482fcdcaf1db8960fbe53b9fe302e8db6b2b6",
+      "protocol_hash": "13fa8a0e68f2c3f9e86d5e7e2b31d6daf30559b051e431c9affaecf2f95758a5",
+      "publication_confirmatory": true
+    },
+    {
+      "attempt_index": 2,
+      "evaluation_context": "corrective",
+      "gate_status": "RESEARCH_NO_GO",
+      "model_hash": "ec9a422f31d8b6975832f567abaca2a9876fb368073401726887d5334f2348ad",
+      "model_summary_hash": "270a8a4259a12770a642885bb60e427f8e6be5c4a08b54ec6d39883915763345",
+      "population_hash": "430151532a39e399a8a3a1f5133482fcdcaf1db8960fbe53b9fe302e8db6b2b6",
+      "protocol_hash": "13fa8a0e68f2c3f9e86d5e7e2b31d6daf30559b051e431c9affaecf2f95758a5",
+      "publication_confirmatory": false
+    }
+  ],
+  "schema_version": 1
+}

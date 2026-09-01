@@ -47,6 +47,11 @@ have not been authorized as reportable experiments.
   test failure, its test result is regression evidence, not a fresh
   confirmatory result. A publication claim needs a newly frozen external or
   genuinely untouched confirmation population.
+- The append-only evaluation registry enforces that distinction. The
+  hash-verified inference adapter applies the fitted utility/harm policy to
+  real candidate tables and always retains STOP. A separate restoration-claim
+  diagnostic prevents zero restoration calls from counting as demonstrated
+  restoration usefulness.
 - `configs/voi_protocol.yaml` records deployment budgets and the go/no-go rules.
   `outputs/mvtec/voi_protocol_v4.json` immutably binds them, the paired
   baseline, the action-complete subset, and the sequential oracle to hashes.
