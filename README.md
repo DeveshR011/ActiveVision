@@ -227,11 +227,26 @@ An unsupported abstention threshold is reported independently as
 ### Version 5 research cycle (confirmation required)
 
 The v5 path is an additive research extension; it does not rewrite the frozen
-v4 evidence. It replaces independent utility regression with STOP-relative
-state-wise ranking, removes category identity from inference features, selects
-hyperparameters with nested source-grouped development folds, and gates actions
-with a source-group cross-fitted conformal harm upper bound. Final harm-cutoff
-selection reads calibration rows only.
+v4 evidence. It retains STOP-relative squared-error regression as the baseline
+and adds a within-state pairwise logistic ranking experiment. Both omit category
+identity and share a decision rule: STOP scores exactly zero, and another action
+must be affordable, pass the harm cutoff, and have strictly positive advantage.
+Pairwise scores are preference scores, not utility estimates.
+
+Model contract revision 2 fits the harm predictor on development data and freezes
+it. Calibration sources are deterministically divided into disjoint halves. The
+first half calibrates that same predictor using the maximum residual per source
+and the finite-sample conformal order statistic. The second selects a cutoff from
+a fixed grid using simultaneous Hoeffding bounds, with a union correction for
+all thresholds searched. Risk averages states within each source, then weights
+sources equally; duplicated seeds do not increase the independent sample count.
+Insufficient evidence selects STOP. These bounds assume independent/exchangeable
+source groups and do not guarantee safety under arbitrary external domain shift.
+The legacy cross-fit residual heuristic is not a conformal guarantee.
+
+The trainer rejects frozen artifacts whose model contract differs from runtime.
+If a previous v5 artifact exists, freeze to a new versioned filename and pass it
+through the trainer's --frozen-protocol option; existing artifacts stay immutable.
 
 Before v5 fitting, register at least 100 unique files from a genuinely external
 dataset. The freezer verifies every file's SHA-256 digest and rejects MVTec AD

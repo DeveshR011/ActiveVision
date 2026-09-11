@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from dataclasses import asdict
 from pathlib import Path
 
 import joblib
@@ -18,6 +17,7 @@ from activevision.decision.ranking import (
     RankedVOIEstimator,
     calibrate_ranked_harm_threshold,
     nested_group_model_selection,
+    model_contract,
 )
 
 
@@ -61,6 +61,8 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError("frozen protocol does not bind the current v5 config")
     if frozen_hashes.get("unified_ledger") != sha256_file(args.input):
         raise ValueError("frozen protocol does not bind the current action ledger")
+    if frozen.get("model_contract") != model_contract():
+        raise ValueError("frozen model contract differs; freeze a new versioned artifact")
     table = pd.read_csv(args.input)
     development = table[table["protocol_split"] == "development"].copy()
     calibration = table[
@@ -81,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         config = RankerConfig(**selection["selected_config"])
         estimator = RankedVOIEstimator(config).fit(development)
-        safety = calibrate_ranked_harm_threshold(
+        calibrate_ranked_harm_threshold(
             calibration,
             estimator,
             max_harmful_action_rate=protocol.go_no_go.max_harmful_action_rate,
@@ -94,8 +96,7 @@ def main(argv: list[str] | None = None) -> int:
         metrics.update(
             {
                 "nested_selection": selection,
-                "safety_calibration": asdict(safety),
-                "harm_oof_coverage": estimator.harm_bound.oof_coverage,
+                "safety_calibration": estimator.safety_calibration,
                 "harm_conformal_correction": estimator.harm_bound.correction,
             }
         )

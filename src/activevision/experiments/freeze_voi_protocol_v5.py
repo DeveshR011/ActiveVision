@@ -12,13 +12,8 @@ import yaml
 
 from activevision.artifacts import atomic_write_json, experiment_provenance, sha256_file
 from activevision.decision.confirmation import validate_confirmation_manifest
-from activevision.decision.model import TARGET_COLUMN
 from activevision.decision.protocol import load_voi_protocol
-from activevision.decision.ranking import (
-    DEFAULT_RANKER_CONFIGS,
-    TRANSFER_CATEGORICAL_FEATURES,
-    TRANSFER_NUMERIC_FEATURES,
-)
+from activevision.decision.ranking import model_contract
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -106,15 +101,7 @@ def main(argv: list[str] | None = None) -> int:
             **confirmation,
             "audit": asdict(audit),
         },
-        "model_contract": {
-            "objective": "state_relative_utility_ranking",
-            "harm_control": "source_group_crossfit_conformal_upper_bound",
-            "nested_selection": "development_only_grouped_by_source",
-            "categorical_features": TRANSFER_CATEGORICAL_FEATURES,
-            "numeric_features": TRANSFER_NUMERIC_FEATURES,
-            "target": TARGET_COLUMN,
-            "candidate_configs": [asdict(value) for value in DEFAULT_RANKER_CONFIGS],
-        },
+        "model_contract": model_contract(),
         "input_hashes": {
             "protocol": sha256_file(args.protocol),
             "predecessor_protocol": sha256_file(args.predecessor),

@@ -30,7 +30,8 @@ go_no_go:
 
 research_cycle:
   predecessor_protocol: outputs/mvtec/voi_protocol_v4.json
-  model_family: constrained_state_ranker
+  model_family: regression_and_pairwise_ranking
+  model_contract_revision: 2
   selection_population: development_only
   safety_calibration_population: calibration_only
   category_identity_permitted: false

@@ -48,9 +48,10 @@ have not been authorized as reportable experiments.
   confirmatory result. A publication claim needs a newly frozen external or
   genuinely untouched confirmation population.
 - The additive v5 path engineers that next cycle without changing the v4
-  record: category-agnostic STOP-relative ranking, development-only nested
-  source-group selection, calibration-only safety selection, and cross-fitted
-  conformal harm bounds. It fails closed until a content-hash-verified external
+  record: category-agnostic regression and pairwise ranking, development-only
+  source-group selection, and independent source calibration of a fixed harm
+  predictor. A separate source partition selects thresholds with simultaneous
+  risk bounds (model contract revision 2). It requires a verified external
   manifest is supplied; no v5 publication claim is currently authorized.
 - The append-only evaluation registry enforces that distinction. The
   hash-verified inference adapter applies the fitted utility/harm policy to

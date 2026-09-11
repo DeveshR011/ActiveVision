@@ -1,4 +1,4 @@
-"""V5 category-transfer ranking and cross-fitted harm uncertainty.
+"""V5 regression/pairwise ranking with independent source harm calibration.
 
 This module is deliberately separate from the v4 estimator so already-frozen
 artifacts remain loadable. Model selection consumes development rows only;
@@ -16,6 +16,8 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from activevision.decision.pairwise import PairwiseRanker, stop_relative_scores
+from activevision.decision.ranking_safety import SplitHarmBound, source_risk_bound, validate_harm
 
 from activevision.decision.model import (
     HarmCalibration,
@@ -106,13 +108,38 @@ class RankerConfig:
     l2_regularization: float
     learning_rate: float = 0.06
     max_iter: int = 120
+    objective: str = "regression"
+
+    def __post_init__(self):
+        if self.objective not in ("regression", "pairwise"):
+            raise ValueError("unsupported ranking objective")
 
 
 DEFAULT_RANKER_CONFIGS = (
     RankerConfig(15, 1.0),
     RankerConfig(31, 1.0),
     RankerConfig(31, 3.0),
+    RankerConfig(15, 1.0, objective="pairwise"),
 )
+
+
+def model_contract():
+    return {
+        "revision": 2,
+        "objectives": ["stop_relative_squared_error", "within_state_pairwise_logistic"],
+        "harm_control": "fixed_predictor_source_split_conformal",
+        "risk_control": "source_mean_fixed_grid_hoeffding_union_bound",
+        "nested_selection": "development_only_grouped_by_source",
+        "categorical_features": list(TRANSFER_CATEGORICAL_FEATURES),
+        "numeric_features": list(TRANSFER_NUMERIC_FEATURES),
+        "candidate_configs": [asdict(value) for value in DEFAULT_RANKER_CONFIGS],
+        "stop_score": 0.0,
+        "positive_advantage_required": True,
+        "harm_alpha": 0.05,
+        "risk_delta": 0.05,
+        "threshold_grid_size": 101,
+        "calibration_source_split_seed": 20260911,
+    }
 
 
 def _regressor(config: RankerConfig, seed: int) -> Pipeline:
@@ -137,6 +164,7 @@ def _regressor(config: RankerConfig, seed: int) -> Pipeline:
                     max_leaf_nodes=config.max_leaf_nodes,
                     l2_regularization=config.l2_regularization,
                     random_state=seed,
+                    early_stopping=False,
                 ),
             ),
         ]
@@ -145,7 +173,10 @@ def _regressor(config: RankerConfig, seed: int) -> Pipeline:
 
 @dataclass
 class CrossFittedHarmBound:
-    """Group-cross-fitted ensemble with a one-sided conformal correction."""
+    """Legacy heuristic retained for deserialization; not used for new fits.
+
+    This heuristic does not establish conformal coverage.
+    """
 
     config: RankerConfig
     n_splits: int = 5
@@ -202,36 +233,79 @@ class CrossFittedHarmBound:
 
 @dataclass
 class RankedVOIEstimator:
-    """STOP-relative action ranker with a cross-fitted harm upper bound."""
+    """Regression baseline or pairwise experiment with independent harm calibration."""
 
     config: RankerConfig
-    utility_model: Pipeline | None = None
-    harm_bound: CrossFittedHarmBound | None = None
+    utility_model: Pipeline | PairwiseRanker | None = None
+    harm_bound: SplitHarmBound | None = None
     harm_threshold: float | None = None
+    safety_calibration: dict | None = None
 
     def fit(self, table: pd.DataFrame) -> RankedVOIEstimator:
         if set(table["protocol_split"].unique()) != {"development"}:
             raise ValueError("v5 model fitting accepts development rows only")
         features = engineer_transfer_features(table)
-        self.utility_model = _regressor(self.config, 20260901)
-        self.utility_model.fit(features, state_relative_utility(table))
-        self.harm_bound = CrossFittedHarmBound(self.config).fit(
-            features, table["harmful_probability"], table["sample_id"]
+        state_relative_utility(table)
+        self.utility_model = fit_utility(table, self.config, 20260901)
+        predictor = _regressor(self.config, 20260902).fit(
+            features, validate_harm(table["harmful_probability"])
         )
+        self.harm_bound = SplitHarmBound(predictor, frozenset(table["sample_id"]))
+        self.harm_threshold = None
+        self.safety_calibration = None
         return self
 
     def predict(self, table: pd.DataFrame) -> np.ndarray:
         if self.utility_model is None:
             raise ValueError("v5 ranker is not fitted")
-        return np.asarray(
+        scores = np.asarray(
             self.utility_model.predict(engineer_transfer_features(table)),
             dtype=np.float64,
         )
+        if self.config.objective == "pairwise":
+            return stop_relative_scores(table, scores)
+        scores[table["action_kind"].to_numpy() == "STOP"] = 0.0
+        return scores
 
     def predict_harm(self, table: pd.DataFrame) -> np.ndarray:
         if self.harm_bound is None:
             raise ValueError("v5 harm bound is not fitted")
         return self.harm_bound.predict_upper(engineer_transfer_features(table))
+
+
+def fit_utility(table, config, seed):
+    features = engineer_transfer_features(table)
+    pipeline = _regressor(config, seed)
+    if config.objective == "pairwise":
+        return PairwiseRanker(pipeline.named_steps["features"]).fit(features, table)
+    return pipeline.fit(features, state_relative_utility(table))
+
+
+def choose_actions(table, predictions, harm, threshold):
+    """One deterministic policy: STOP=0, strictly positive actions only."""
+    frame = table.reset_index(drop=True).copy()
+    scores = np.asarray(predictions, dtype=float).copy()
+    harm = np.asarray(harm, dtype=float)
+    if scores.shape != (len(frame),) or harm.shape != scores.shape:
+        raise ValueError("prediction shape mismatch")
+    if not np.isfinite(scores).all() or not np.isfinite(harm).all():
+        raise ValueError("non-finite policy predictions")
+    scores[frame.action_kind == "STOP"] = 0.0
+    frame["_score"] = scores
+    frame["_harm"] = harm
+    chosen = []
+    for _, state in frame.groupby(list(STATE_COLUMNS), sort=False):
+        stop = state[state.action_kind == "STOP"]
+        if len(stop) != 1 or not bool(stop.iloc[0].affordable):
+            raise ValueError("each state needs one affordable STOP")
+        allowed = state[
+            state.affordable.astype(bool) & (state.action_kind != "STOP")
+            & (state._score > 0) & (state._harm <= threshold)
+        ]
+        chosen.append(stop.iloc[0] if allowed.empty else allowed.sort_values(
+            ["_score", "incremental_cost", "action_key"], ascending=[False, True, True]
+        ).iloc[0])
+    return pd.DataFrame(chosen)
 
 
 def _validation_score(
@@ -243,25 +317,19 @@ def _validation_score(
     seed: int,
 ) -> dict[str, float]:
     features = engineer_transfer_features(training)
-    utility = _regressor(config, seed).fit(features, state_relative_utility(training))
+    utility = fit_utility(training, config, seed)
     harm = _regressor(config, seed + 1000).fit(
         features, training["harmful_probability"]
     )
     validation_features = engineer_transfer_features(validation)
     scored = validation.copy()
     scored["predicted_advantage"] = utility.predict(validation_features)
+    if config.objective == "pairwise":
+        scored["predicted_advantage"] = stop_relative_scores(
+            validation, scored["predicted_advantage"].to_numpy()
+        )
     scored["predicted_harm"] = np.clip(harm.predict(validation_features), 0.0, 1.0)
-    chosen = []
-    for _, frame in scored.groupby(list(STATE_COLUMNS), sort=False):
-        admissible = frame[
-            frame["affordable"].astype(bool)
-            & (
-                (frame["action_kind"] == "STOP")
-                | (frame["predicted_harm"] <= max_harmful_rate)
-            )
-        ]
-        chosen.append(admissible.loc[admissible["predicted_advantage"].idxmax()])
-    selected = pd.DataFrame(chosen)
+    selected = choose_actions(scored, scored.predicted_advantage, scored.predicted_harm, max_harmful_rate)
     harmful = float(selected["harmful_probability"].mean())
     stop_mean = float(
         validation.loc[validation["action_kind"] == "STOP", TARGET_COLUMN].mean()
@@ -357,93 +425,79 @@ def calibrate_ranked_harm_threshold(
     confidence_delta: float = 0.05,
     grid_size: int = 101,
 ) -> HarmCalibration:
-    """Select the final safety cutoff using calibration rows only."""
+    """Independent group conformal calibration, then simultaneous risk selection.
+
+    Risk is the mean within-source harm, averaged equally across source images.
+    The fixed threshold grid permits a union bound over all searched policies.
+    Coverage assumes exchangeable source groups, not arbitrary external shift.
+    """
     if set(table["protocol_split"].unique()) != {"calibration"}:
         raise ValueError("v5 harm calibration accepts calibration rows only")
-    if not 0.0 < max_harmful_action_rate < 1.0:
+    if not 0 < max_harmful_action_rate < 1:
         raise ValueError("max_harmful_action_rate must be in (0, 1)")
-    if not 0.0 < confidence_delta < 1.0 or grid_size < 2:
+    if not 0 < confidence_delta < 1 or grid_size < 2:
         raise ValueError("invalid confidence_delta or grid_size")
-    scored = table.copy()
-    scored["predicted_advantage"] = estimator.predict(table)
-    scored["predicted_harm_upper"] = estimator.predict_harm(table)
-    non_stop = scored["action_kind"] != "STOP"
-    thresholds = np.unique(
-        np.concatenate(
-            (
-                [-1.0],
-                np.quantile(
-                    scored.loc[non_stop, "predicted_harm_upper"],
-                    np.linspace(0.0, 1.0, grid_size),
-                ),
-                [1.0],
-            )
-        )
+    if table.sample_id.isna().any():
+        raise ValueError("missing source IDs")
+    sources = sorted(table.sample_id.unique())
+    if len(sources) < 4:
+        raise ValueError("safety calibration requires at least four source groups")
+    if estimator.harm_bound is None:
+        raise ValueError("fit the harm predictor before calibration")
+    if set(sources) & estimator.harm_bound.training_groups:
+        raise ValueError("calibration sources overlap training")
+    validate_harm(table.harmful_probability)
+    stops = table.action_kind == "STOP"
+    if (table.loc[stops, "harmful_probability"] != 0).any():
+        raise ValueError("STOP must have structurally zero harm")
+    # Membership is deterministic and independent of labels/outcomes.
+    shuffled = np.random.default_rng(20260911).permutation(sources)
+    bound_groups = frozenset(shuffled[:len(sources) // 2])
+    bound_data = table[table.sample_id.isin(bound_groups)]
+    risk_data = table[~table.sample_id.isin(bound_groups)]
+    estimator.harm_bound.calibrate(
+        engineer_transfer_features(bound_data),
+        bound_data.harmful_probability,
+        bound_data.sample_id,
     )
-    states = int(scored[list(STATE_COLUMNS)].drop_duplicates().shape[0])
-    feasible: list[tuple[float, float, float, dict[str, float]]] = []
+    predictions = estimator.predict(risk_data)
+    harm = estimator.predict_harm(risk_data)
+    thresholds = np.concatenate(([-1.0], np.linspace(0, 1, grid_size)))
+    feasible = []
+    baseline = risk_data[risk_data.action_kind == "STOP"].groupby("sample_id")[TARGET_COLUMN].mean()
     for threshold in thresholds:
-        selected_rows = []
-        for _, frame in scored.groupby(list(STATE_COLUMNS), sort=False):
-            allowed = frame[
-                frame["affordable"].astype(bool)
-                & (
-                    (frame["action_kind"] == "STOP")
-                    | (frame["predicted_harm_upper"] <= threshold)
-                )
-            ]
-            stop = allowed[allowed["action_kind"] == "STOP"]
-            if len(stop) != 1:
-                raise ValueError("each calibration state needs one affordable STOP")
-            selected_rows.append(
-                allowed.loc[allowed["predicted_advantage"].idxmax()]
-            )
-        selected = pd.DataFrame(selected_rows)
-        action_rate = float((selected["action_kind"] != "STOP").mean())
-        selected_actions = int((selected["action_kind"] != "STOP").sum())
-        empirical = float(selected["harmful_probability"].mean())
-        allowance = (
-            action_rate
-            * float(
-                np.sqrt(
-                    np.log(1.0 / confidence_delta) / (2.0 * selected_actions)
-                )
-            )
-            if selected_actions
-            else 0.0
+        selected = choose_actions(risk_data, predictions, harm, threshold)
+        empirical, upper = source_risk_bound(
+            selected, delta=confidence_delta, threshold_count=len(thresholds),
+            stop_only=bool(threshold == -1.0),
         )
-        upper = empirical + allowance
-        stop_mean = float(
-            scored.loc[scored["action_kind"] == "STOP", TARGET_COLUMN].mean()
+        utility = selected.groupby("sample_id")[TARGET_COLUMN].mean()
+        gain = float((utility - baseline).mean())
+        action_rate = float(
+            selected.assign(acted=selected.action_kind != "STOP")
+            .groupby("sample_id").acted.mean().mean()
         )
-        gain = float(selected[TARGET_COLUMN].mean() - stop_mean)
         if upper <= max_harmful_action_rate:
-            feasible.append(
-                (
-                    gain,
-                    -upper,
-                    -float(threshold),
-                    {
-                        "threshold": float(threshold),
-                        "empirical": empirical,
-                        "upper": upper,
-                        "action_rate": action_rate,
-                        "gain": gain,
-                    },
-                )
-            )
-    if not feasible:
-        raise AssertionError("STOP-only policy should always satisfy the v5 harm gate")
-    result = max(feasible, key=lambda row: row[:3])[3]
-    calibration = HarmCalibration(
-        threshold=result["threshold"],
-        calibration_states=states,
-        empirical_harmful_rate=result["empirical"],
-        harmful_rate_upper_bound=result["upper"],
+            feasible.append((gain, -upper, -float(threshold), empirical, action_rate))
+    gain, negative_upper, negative_threshold, empirical, action_rate = max(feasible)
+    result = HarmCalibration(
+        threshold=-negative_threshold,
+        calibration_states=len(risk_data[list(STATE_COLUMNS)].drop_duplicates()),
+        empirical_harmful_rate=empirical,
+        harmful_rate_upper_bound=-negative_upper,
         confidence_delta=confidence_delta,
-        action_rate=result["action_rate"],
-        gain_over_stop=result["gain"],
+        action_rate=action_rate,
+        gain_over_stop=gain,
         candidate_thresholds=len(thresholds),
     )
-    estimator.harm_threshold = calibration.threshold
-    return calibration
+    estimator.harm_threshold = result.threshold
+    estimator.safety_calibration = {
+        **asdict(result),
+        "risk_unit": "source_image_mean",
+        "bound_method": "hoeffding_fixed_grid_union_bound",
+        "conformal_sources": sorted(bound_groups),
+        "risk_sources": sorted(set(risk_data.sample_id)),
+        "conformal_alpha": estimator.harm_bound.alpha,
+        "conformal_correction": estimator.harm_bound.correction,
+    }
+    return result
