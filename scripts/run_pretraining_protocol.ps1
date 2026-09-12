@@ -1,4 +1,10 @@
 param(
+    [ValidateSet(4, 5)][int]$VOIVersion = 4,
+    [string]$FrozenVOIProtocol = "outputs/mvtec/voi_protocol_v5.json",
+    [string]$VOIInput = "outputs/mvtec/unified_action_ledger.csv",
+    [string]$ConfirmationSeal = "",
+    [switch]$EvaluateConfirmation,
+    [string]$RunDirectory = "",
     [int]$ExistingComparePid = 0,
     [int]$TuneTimesteps = 20000,
     [int]$ParetoTimesteps = 30000,
@@ -11,6 +17,7 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $RepoRoot
 $OutputDir = Join-Path $RepoRoot "outputs\mvtec"
 $RunDir = Join-Path $RepoRoot "outputs\protocol"
+if ($RunDirectory) { $RunDir = [IO.Path]::GetFullPath($RunDirectory) }
 New-Item -ItemType Directory -Force -Path $RunDir | Out-Null
 $StatusPath = Join-Path $RunDir "STATUS.json"
 
@@ -62,6 +69,41 @@ function Invoke-UnlessComplete(
 }
 
 try {
+    if ($VOIVersion -eq 5) {
+        # Separate readiness output preserves the fitted audit/model association.
+        Invoke-Logged "voi_v5_readiness" @(
+            "-m", "activevision.experiments.train_voi_v5",
+            "--frozen-protocol", $FrozenVOIProtocol, "--input", $VOIInput,
+            "--output", "outputs/mvtec/voi_model_v5_readiness.json"
+        )
+        if ($StartTraining -and $EvaluateConfirmation) {
+            throw "Fit first, then seal the model, then evaluate confirmation in a separate invocation."
+        }
+        if ($StartTraining) {
+            Invoke-Logged "voi_v5_fit" @(
+                "-m", "activevision.experiments.train_voi_v5",
+                "--frozen-protocol", $FrozenVOIProtocol, "--input", $VOIInput,
+                "--fit", "--authorize-training"
+            )
+        }
+        if ($EvaluateConfirmation) {
+            if (-not $ConfirmationSeal) { throw "-EvaluateConfirmation requires -ConfirmationSeal" }
+            Invoke-Logged "voi_v5_confirmation_generation" @(
+                "-m", "activevision.experiments.confirmation_v5", "generate", "--seal", $ConfirmationSeal
+            )
+            Invoke-Logged "voi_v5_confirmation_evaluation" @(
+                "-m", "activevision.experiments.confirmation_v5", "evaluate", "--seal", $ConfirmationSeal
+            )
+        }
+        Write-Status "voi_v5" "completed_requested_stage" @{
+            training_performed = [bool]$StartTraining
+            research_training = "PPO_BLOCKED_PENDING_FULL_RESEARCH_GATE"
+            autonomous_deployment = "BLOCKED"
+        }
+        Write-Host "Research training: VOI stage completed; PPO BLOCKED pending full research gate"
+        Write-Host "Autonomous deployment: BLOCKED"
+        exit 0
+    }
     $comparisonMarker = Join-Path $OutputDir "compare_baselines_calibration_v1.json"
     $waitedForComparison = $false
     if ($ExistingComparePid -gt 0 -and (Get-Process -Id $ExistingComparePid -ErrorAction SilentlyContinue)) {

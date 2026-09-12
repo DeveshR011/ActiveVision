@@ -233,7 +233,7 @@ identity and share a decision rule: STOP scores exactly zero, and another action
 must be affordable, pass the harm cutoff, and have strictly positive advantage.
 Pairwise scores are preference scores, not utility estimates.
 
-Model contract revision 2 fits the harm predictor on development data and freezes
+Model contract revision 3 fits the harm predictor on development data and freezes
 it. Calibration sources are deterministically divided into disjoint halves. The
 first half calibrates that same predictor using the maximum residual per source
 and the finite-sample conformal order statistic. The second selects a cutoff from
@@ -254,7 +254,8 @@ dataset IDs or any source hash already recorded in the ledger:
 
 ```powershell
 py -3.14 -m activevision.experiments.freeze_voi_protocol_v5 `
-  --confirmation-manifest path/to/external_confirmation.csv
+  --confirmation-manifest path/to/external_confirmation.csv `
+  --exposure-record path/to/acquisition_exposure.json
 py -3.14 -m activevision.experiments.train_voi_v5
 ```
 
@@ -264,6 +265,14 @@ exact config and ledger, records zero legacy-test/confirmation rows used, and
 leaves `publication_claim_authorized: false` until the frozen external
 population is evaluated once. The required CSV columns are defined in
 `configs/voi_confirmation_manifest.schema.json`.
+
+The canonical runner supports `-VOIVersion 5`. Its default v5 stage validates
+features, targets, state/action uniqueness, source split isolation, budgets,
+and nested-fold sizes without fitting. Final model selection uses a separate
+grouped search across development data; outer-fold results are reporting only.
+The inference loader routes by frozen schema and shares the v5 action selector
+with offline scoring and calibration. See [the v5 workflow](docs/VOI_V5_WORKFLOW.md)
+for external evidence sealing, resumable generation, and paired evaluation.
 
 For the MVP, generative restoration is available only from the initial
 full-frame state because that is the intervention represented in the frozen

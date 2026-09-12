@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import json
+from datetime import datetime
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,6 +19,27 @@ REQUIRED_CONFIRMATION_COLUMNS = (
     "source_sha256",
 )
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+
+
+def validate_exposure_record(path: Path, manifest_path: Path) -> dict:
+    """Validate a custodian declaration; never represent it as proof of no exposure."""
+    from activevision.artifacts import sha256_file
+
+    record = json.loads(Path(path).read_text(encoding="utf-8"))
+    if record.get("manifest_sha256") != sha256_file(manifest_path):
+        raise ValueError("exposure record does not bind the manifest")
+    for field in ("custodian", "acquisition_uri", "acquired_at", "declared_at"):
+        if not isinstance(record.get(field), str) or not record[field].strip():
+            raise ValueError(f"exposure record requires {field}")
+    acquired = datetime.fromisoformat(record["acquired_at"])
+    declared = datetime.fromisoformat(record["declared_at"])
+    if acquired.tzinfo is None or declared.tzinfo is None or acquired > declared:
+        raise ValueError("exposure timestamps require time zones and acquisition before declaration")
+    if record.get("used_for_development") is not False:
+        raise ValueError("confirmation population was used for development or status is unknown")
+    if record.get("prior_model_evaluations") != 0:
+        raise ValueError("confirmation population already evaluated or status is unknown")
+    return {**record, "evidence_type": "custodian_attestation_not_independent_proof"}
 
 
 @dataclass(frozen=True)

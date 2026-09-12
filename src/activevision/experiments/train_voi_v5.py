@@ -12,6 +12,7 @@ import pandas as pd
 
 from activevision.artifacts import atomic_write_json, experiment_provenance, sha256_file
 from activevision.decision.protocol import load_voi_protocol
+from activevision.decision.readiness_v5 import audit_v5_table
 from activevision.decision.ranking import (
     RankerConfig,
     RankedVOIEstimator,
@@ -36,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
         "--input", type=Path, default=Path("outputs/mvtec/unified_action_ledger.csv")
     )
     parser.add_argument(
-        "--output", type=Path, default=Path("outputs/mvtec/voi_model_v5_audit.json")
+        "--output", type=Path,
     )
     parser.add_argument(
         "--model-output", type=Path, default=Path("outputs/mvtec/voi_model_v5.joblib")
@@ -44,6 +45,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fit", action="store_true")
     parser.add_argument("--authorize-training", action="store_true")
     args = parser.parse_args(argv)
+    if args.output is None:
+        args.output = Path("outputs/mvtec/voi_model_v5_audit.json" if args.fit
+                           else "outputs/mvtec/voi_model_v5_readiness.json")
     if args.fit != args.authorize_training:
         parser.error("v5 fitting requires both --fit and --authorize-training")
     protocol = load_voi_protocol(args.protocol)
@@ -64,12 +68,14 @@ def main(argv: list[str] | None = None) -> int:
     if frozen.get("model_contract") != model_contract():
         raise ValueError("frozen model contract differs; freeze a new versioned artifact")
     table = pd.read_csv(args.input)
+    readiness = audit_v5_table(table, hardware_profile=protocol.gate_hardware_profile)
     development = table[table["protocol_split"] == "development"].copy()
     calibration = table[
         (table["protocol_split"] == "calibration")
         & (table["hardware_profile"] == protocol.gate_hardware_profile)
     ].copy()
     metrics: dict[str, object] = {
+        "readiness": readiness,
         "development_rows": len(development),
         "calibration_rows": len(calibration),
         "legacy_test_rows_used": 0,

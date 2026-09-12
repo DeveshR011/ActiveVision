@@ -9,16 +9,15 @@ import pytest
 from activevision.artifacts import sha256_file
 from activevision.experiments.train_voi_v5 import main
 from activevision.decision.ranking import model_contract
+from tests.test_voi_ranking import _ledger
 
 
 def test_v5_audit_binds_exact_protocol_and_ledger(tmp_path: Path) -> None:
     ledger = tmp_path / "ledger.csv"
-    pd.DataFrame(
-        {
-            "protocol_split": ["development", "calibration"],
-            "hardware_profile": ["resident", "resident"],
-        }
-    ).to_csv(ledger, index=False)
+    dev, cal = _ledger(), _ledger("calibration")
+    cal.sample_id = "cal-" + cal.sample_id
+    cal.sample_index += 100
+    pd.concat([dev, cal]).to_csv(ledger, index=False)
     protocol = Path("configs/voi_protocol_v5.yaml")
     frozen = tmp_path / "voi_protocol_v5.json"
     frozen.write_text(

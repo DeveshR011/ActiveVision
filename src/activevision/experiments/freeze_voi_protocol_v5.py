@@ -11,7 +11,7 @@ import pandas as pd
 import yaml
 
 from activevision.artifacts import atomic_write_json, experiment_provenance, sha256_file
-from activevision.decision.confirmation import validate_confirmation_manifest
+from activevision.decision.confirmation import validate_confirmation_manifest, validate_exposure_record
 from activevision.decision.protocol import load_voi_protocol
 from activevision.decision.ranking import model_contract
 
@@ -29,10 +29,12 @@ def main(argv: list[str] | None = None) -> int:
         "--ledger", type=Path, default=Path("outputs/mvtec/unified_action_ledger.csv")
     )
     parser.add_argument("--confirmation-manifest", type=Path, required=True)
+    parser.add_argument("--exposure-record", type=Path, required=True)
     parser.add_argument(
         "--output", type=Path, default=Path("outputs/mvtec/voi_protocol_v5.json")
     )
     args = parser.parse_args(argv)
+    exposure = validate_exposure_record(args.exposure_record, args.confirmation_manifest)
 
     protocol = load_voi_protocol(args.protocol)
     if protocol.schema_version != 5 or protocol.training_authorized:
@@ -98,6 +100,7 @@ def main(argv: list[str] | None = None) -> int:
         "go_no_go": asdict(protocol.go_no_go),
         "research_cycle": cycle,
         "confirmation_contract": {
+            "exposure": exposure,
             **confirmation,
             "audit": asdict(audit),
         },
@@ -109,6 +112,7 @@ def main(argv: list[str] | None = None) -> int:
             "external_confirmation_manifest": sha256_file(
                 args.confirmation_manifest
             ),
+            "exposure_record": sha256_file(args.exposure_record),
         },
         "provenance": experiment_provenance(
             args.config, experiment="freeze_voi_protocol_v5"

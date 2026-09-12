@@ -125,11 +125,12 @@ DEFAULT_RANKER_CONFIGS = (
 
 def model_contract():
     return {
-        "revision": 2,
+        "revision": 3,
         "objectives": ["stop_relative_squared_error", "within_state_pairwise_logistic"],
         "harm_control": "fixed_predictor_source_split_conformal",
         "risk_control": "source_mean_fixed_grid_hoeffding_union_bound",
         "nested_selection": "development_only_grouped_by_source",
+        "final_selection": "separate_full_development_group_search",
         "categorical_features": list(TRANSFER_CATEGORICAL_FEATURES),
         "numeric_features": list(TRANSFER_NUMERIC_FEATURES),
         "candidate_configs": [asdict(value) for value in DEFAULT_RANKER_CONFIGS],
@@ -283,6 +284,8 @@ def fit_utility(table, config, seed):
 
 def choose_actions(table, predictions, harm, threshold):
     """One deterministic policy: STOP=0, strictly positive actions only."""
+    from activevision.decision.readiness_v5 import validate_candidates
+    validate_candidates(table)
     frame = table.reset_index(drop=True).copy()
     scores = np.asarray(predictions, dtype=float).copy()
     harm = np.asarray(harm, dtype=float)
@@ -354,10 +357,15 @@ def nested_group_model_selection(
     if set(development["protocol_split"].unique()) != {"development"}:
         raise ValueError("nested selection accepts development rows only")
     groups = development["sample_id"]
-    if groups.nunique() < max(outer_splits, inner_splits):
+    if not configs or min(outer_splits, inner_splits) < 2:
+        raise ValueError("configs and at least two folds are required")
+    if (groups.nunique() < outer_splits or
+        groups.nunique() - int(np.ceil(groups.nunique() / outer_splits)) < inner_splits):
         raise ValueError("not enough source groups for nested selection")
+    for train_index, _ in GroupKFold(outer_splits).split(development, groups=groups):
+        if groups.iloc[train_index].nunique() < inner_splits:
+            raise ValueError("an outer training fold has insufficient source groups for inner folds")
     outer_results: list[dict[str, object]] = []
-    config_scores = {str(asdict(config)): [] for config in configs}
     for outer_fold, (outer_train_index, outer_validation_index) in enumerate(
         GroupKFold(outer_splits).split(development, groups=groups)
     ):
@@ -387,9 +395,7 @@ def nested_group_model_selection(
             max_harmful_rate=max_harmful_rate,
             seed=20261901 + outer_fold,
         )
-        config_scores[str(asdict(selected_config))].append(
-            outer_result["constrained_score"]
-        )
+
         outer_results.append(
             {
                 "fold": outer_fold,
@@ -402,16 +408,25 @@ def nested_group_model_selection(
                 ),
             }
         )
-    ranked = [
-        (float(np.mean(values)), config)
-        for config in configs
-        if (values := config_scores[str(asdict(config))])
-    ]
-    _, selected = max(ranked, key=lambda item: item[0])
+    # Outer folds estimate the selection procedure; never use them to choose config.
+    final_scores = []
+    for config in configs:
+        scores = []
+        for fold, (train_index, validation_index) in enumerate(
+            GroupKFold(inner_splits).split(development, groups=groups)
+        ):
+            result = _validation_score(
+                development.iloc[train_index], development.iloc[validation_index],
+                config, max_harmful_rate=max_harmful_rate, seed=20262901 + fold,
+            )
+            scores.append(result["constrained_score"])
+        final_scores.append((float(np.mean(scores)), config))
+    _, selected = max(final_scores, key=lambda item: item[0])
     return {
         "status": "V5_NESTED_DEVELOPMENT_SELECTION",
         "selected_config": asdict(selected),
         "outer_results": outer_results,
+        "final_search": [{"config": asdict(c), "mean_score": s} for s, c in final_scores],
         "calibration_rows_used": 0,
         "test_rows_used": 0,
     }

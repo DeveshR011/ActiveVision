@@ -9,6 +9,7 @@ import pytest
 
 from activevision.decision.confirmation import validate_confirmation_manifest
 from activevision.experiments.freeze_voi_protocol_v5 import main
+from activevision.artifacts import sha256_file
 
 
 def _manifest(path: Path, rows: int = 100, dataset: str = "external_factory") -> Path:
@@ -64,6 +65,11 @@ def test_freeze_v5_is_versioned_idempotent_and_confirmation_bound(
         ledger, index=False
     )
     confirmation = _manifest(tmp_path / "confirmation.csv")
+    exposure = tmp_path / "exposure.json"
+    exposure.write_text(json.dumps({"manifest_sha256": sha256_file(confirmation),
+        "custodian": "test", "acquisition_uri": "test:external",
+        "acquired_at": "2026-09-01T00:00:00+00:00", "declared_at": "2026-09-02T00:00:00+00:00",
+        "used_for_development": False, "prior_model_evaluations": 0}), encoding="utf-8")
     output = tmp_path / "voi_protocol_v5.json"
     arguments = [
         "--config",
@@ -76,6 +82,8 @@ def test_freeze_v5_is_versioned_idempotent_and_confirmation_bound(
         str(ledger),
         "--confirmation-manifest",
         str(confirmation),
+        "--exposure-record",
+        str(exposure),
         "--output",
         str(output),
     ]

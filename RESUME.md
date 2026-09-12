@@ -51,7 +51,7 @@ have not been authorized as reportable experiments.
   record: category-agnostic regression and pairwise ranking, development-only
   source-group selection, and independent source calibration of a fixed harm
   predictor. A separate source partition selects thresholds with simultaneous
-  risk bounds (model contract revision 2). It requires a verified external
+  risk bounds (model contract revision 3). It requires a verified external
   manifest is supplied; no v5 publication claim is currently authorized.
 - The append-only evaluation registry enforces that distinction. The
   hash-verified inference adapter applies the fitted utility/harm policy to
