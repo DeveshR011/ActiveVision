@@ -11,6 +11,8 @@ from PIL import Image
 from activevision.artifacts import sha256_file
 from activevision.decision.ranking import RankedVOIEstimator, RankerConfig, calibrate_ranked_harm_threshold, model_contract
 from activevision.experiments import confirmation_v5 as workflow
+from activevision.experiments.evaluate_results_v5 import evaluate_result
+from activevision.experiments import inspect_image_v5 as image_demo
 from activevision.rl.env import EnvConfig
 from activevision.rl.inference import ViewPrediction
 from tests.test_v5_lifecycle import populations
@@ -63,7 +65,8 @@ def test_seal_generate_resume_evaluate_and_exposure_tracking(tmp_path, monkeypat
     joblib.dump(estimator, model)
     summary = save("summary.json", {"status": "VOI_V5_FITTED_CONFIRMATION_PENDING",
         "model_sha256": sha256_file(model), "frozen_protocol_sha256": sha256_file(frozen),
-        "input_sha256": "training-fixture"})
+        "input_sha256": "training-fixture",
+        "provenance": {"config_sha256": sha256_file(__import__("pathlib").Path("configs/mvtec.yaml"))}})
     checkpoint = tmp_path / "checkpoint.pt"
     torch.save({"backbone": "fake", "state_dict": {}, "calibration": {"0": {"temperature": 1., "threshold": .5}}}, checkpoint)
     plan = save("plan.json", {"checkpoints": {"external": {"0": str(checkpoint)}}, "severities": [0],
@@ -93,8 +96,24 @@ def test_seal_generate_resume_evaluate_and_exposure_tracking(tmp_path, monkeypat
     assert report["metrics"]["sources"] == 2
     assert report["attempt"]["context"] == "first_sealed_evaluation"
     assert report["publication_claim_authorized"] is False
+    verdict = evaluate_result(seal, registry / "result-000003.json", registry)
+    assert verdict["inspection_status"] == "NO_GO"
+    assert not verdict["research_training_authorized"]
+    assert verdict["input_hashes"]["seal"] == sha256_file(seal)
     assert workflow.main(["evaluate", *tail]) == 0
     assert json.loads((registry / "result-000004.json").read_text())["attempt"]["context"] == "corrective"
+    monkeypatch.setattr(image_demo, "BinaryClassifier", FakeClassifier)
+    monkeypatch.setattr(image_demo, "ClassifierRunner", FakeClassifier)
+    monkeypatch.setattr(image_demo, "BatchedPredictor", FakePredictor)
+    monkeypatch.setattr(image_demo, "load_rl_config", workflow.load_rl_config)
+    demo = tmp_path / "image_demo"
+    assert image_demo.main(["--image", rows[0]["sample_path"], "--checkpoint", str(checkpoint),
+        "--model", str(model), "--summary", str(summary), "--frozen-protocol", str(frozen),
+        "--category", "external", "--output", str(demo)]) == 0
+    assert (demo / "selected_view.png").is_file()
+    decision = json.loads((demo / "decision.json").read_text())
+    assert decision["classifier_calls"] == 1
+    assert decision["input_hashes"]["image"] == rows[0]["source_sha256"]
     labels.write_text("changed", encoding="utf-8")
     with pytest.raises(ValueError, match="sealed file changed"):
         workflow.main(["evaluate", *tail])

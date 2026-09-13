@@ -13,6 +13,20 @@ contract. Changed contracts require a new frozen filename.
 
 ## Acquisition and exposure
 
+If the supplied images are listed in an inventory CSV containing
+`confirmation_id,dataset_id,category,sample_path,label`, prepare the manifests with:
+
+```powershell
+py -3.14 -m activevision.experiments.prepare_confirmation_v5 `
+  --inventory external/inventory.csv --acquisition external/acquisition.json `
+  --output external/prepared_v1
+```
+
+The acquisition JSON uses the fields below except `manifest_sha256`, which the
+command computes. Image paths resolve relative to the inventory. Preparation
+verifies images and writes labels separately; it does not claim the population
+is frozen. The freezer must still check overlap with the development sources.
+
 Supply the external CSV described in `configs/voi_confirmation_manifest.schema.json`.
 Also supply an exposure JSON with these fields:
 
@@ -93,6 +107,40 @@ registry loses that history, so preserve it with the experiment artifacts.
 
 ## Live inference and limits
 
+Run one complete image demonstration with existing fitted artifacts:
+
+```powershell
+py -3.14 -m activevision.experiments.inspect_image_v5 `
+  --image external/example.png --checkpoint checkpoints/classifier.pt `
+  --model outputs/mvtec/voi_model_v5.joblib --summary outputs/mvtec/voi_model_v5_audit.json `
+  --frozen-protocol outputs/mvtec/voi_protocol_v5_r3.json `
+  --category external_category --severity 0 --output outputs/demo_v1
+```
+
+The output must be a new directory. It contains `decision.json` and
+`selected_view.png`. The runner observes the image once, builds pre-action
+features, and classifies only the selected crop/resolution if the policy does
+not STOP. It records initial and incremental compute costs separately, matching
+the training ledger's budget after initial observation. Severity describes the
+input and selects checkpoint calibration; this command does not degrade images.
+It is a demonstration runner, not an autonomous-deployment authorization.
+
+Each confirmation comparison now includes an inspection verdict. To independently
+verify a saved result's seal, outcome hash and registry reservation:
+
+```powershell
+py -3.14 -m activevision.experiments.evaluate_results_v5 `
+  --seal outputs/mvtec/confirmation_seal_v1.json `
+  --result artifacts/voi_confirmation_attempts_v5/result-000002.json `
+  --output outputs/mvtec/inspection_verdict_v1.json
+```
+
+Use the result filename printed by your evaluation; attempt numbers can differ.
+Inspection PASS requires the frozen gain-over-STOP, gain-over-cascade, measured
+source-level harm, and population-size checks. This measured comparison is
+distinct from deployment risk certification. A corrective evaluation retains its
+exposure status even when its inspection metrics pass.
+
 `scripts/voi_decide.py` accepts the v5 model, summary and frozen protocol through
 its existing options. Inputs contain one state's pre-action features, action
 identities, budget flags and state identifiers. Target columns are rejected.
@@ -100,6 +148,7 @@ Inference and offline evaluation use the same STOP/affordability/harm selector.
 
 This confirmation workflow currently measures initial inspection actions. It
 does not generate restoration outcomes or establish sequential-policy headroom.
-Reports explicitly retain `ppo_authorized`, `deployment_authorized`, and
-`publication_claim_authorized` as false. Restoration contribution and the full
-research/deployment gates still need evidence before those authorizations change.
+The verdict reports named missing checks for restoration, sequential headroom,
+category-held-out experiments and deployment risk. Research/deployment flags
+remain blocked by those missing checks even if inspection passes. The inspection
+outcomes cannot supply that evidence or authorize a publication-level claim.

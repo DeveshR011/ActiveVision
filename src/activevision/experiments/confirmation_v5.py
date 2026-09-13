@@ -26,6 +26,7 @@ from activevision.decision.protocol import load_voi_protocol
 from activevision.decision.ranking import choose_actions
 from activevision.decision.readiness_v5 import validate_outcomes
 from activevision.decision.unified import _inspection_rows
+from activevision.decision.verdict_v5 import inspection_verdict
 from activevision.models.classifier import BinaryClassifier, ClassifierRunner
 from activevision.rl.config import load_rl_config
 from activevision.rl.inference import BatchedPredictor
@@ -235,12 +236,17 @@ def evaluate(args, data):
     outcomes, metrics = paired_comparison(table, policy.estimator, data["plan"], protocol.cost_weight)
     output = args.registry / f"result-{event['index']:06d}.json"
     atomic_write_csv(output.with_suffix(".csv"), outcomes)
+    frozen = json.loads(Path(files["frozen_protocol"]["path"]).read_text(encoding="utf-8"))
+    verdict = inspection_verdict(outcomes, protocol.go_no_go,
+        min_sources=int(frozen["confirmation_contract"]["min_sources"]), context=event["context"])
     atomic_write_json(output, {"status": "V5_PAIRED_INSPECTION_EVALUATED", "metrics": metrics,
-        "attempt": event, "scope": data["scope"], "ppo_authorized": False,
-        "deployment_authorized": False, "publication_claim_authorized": False,
-        "remaining_gates": ["restoration contribution", "sequential headroom", "deployment risk"],
+        "attempt": event, "scope": data["scope"], "ppo_authorized": verdict["ppo_authorized"],
+        "deployment_authorized": verdict["deployment_authorized"],
+        "publication_claim_authorized": verdict["publication_claim_authorized"],
+        "remaining_gates": [c["name"] for c in verdict["research_checks"] + verdict["deployment_checks"] if not c["passed"]],
+        "verdict": verdict, "outcomes_sha256": sha256_file(output.with_suffix(".csv")),
         "ledger_sha256": sha256_file(args.ledger)})
-    print(f"Confirmation comparison: {output}; research/deployment authorization remains blocked")
+    print(f"Confirmation comparison: {output}; inspection {verdict['inspection_status']}; research {verdict['research_status']}")
 
 
 def main(argv=None):
