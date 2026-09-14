@@ -13,6 +13,57 @@ contract. Changed contracts require a new frozen filename.
 
 ## Acquisition and exposure
 
+### Official VisA acquisition and bootstrap
+
+An external candidate is [VisA](https://github.com/amazon-science/spot-diff),
+distributed by the authors under CC BY 4.0. Cite Zou et al.,
+*SPot-the-Difference Self-Supervised Pre-training for Anomaly Detection and
+Segmentation*, ECCV 2022. The importer pins the official split metadata to
+commit `2a692ab575001cbde74d402d897a7286086c6199` and verifies its SHA-256.
+The archive is about 1.93 GB. Keep it and all images under ignored `data/`;
+do not commit them or private custodian records.
+
+```powershell
+New-Item -ItemType Directory -Force data/external/visa_20220922
+curl.exe --fail --location --retry 3 --continue-at - --output data/external/visa_20220922/VisA_20220922.tar https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar
+curl.exe --fail --location --output data/external/visa_20220922/1cls.csv https://raw.githubusercontent.com/amazon-science/spot-diff/2a692ab575001cbde74d402d897a7286086c6199/split_csv/1cls.csv
+py -3.14 -m activevision.experiments.import_visa_confirmation `
+  --archive data/external/visa_20220922/VisA_20220922.tar `
+  --split-csv data/external/visa_20220922/1cls.csv `
+  --output data/external/visa_confirmation_v1
+```
+
+The default population has 120 sources: five normal and five anomalous official
+test images per category, selected by fixed path hashes without model outcomes.
+This deliberately balanced pilot is not an estimate of deployment prevalence.
+The importer records archive/metadata hashes and extracts only selected regular
+image files, never archive links. A failed import has no completed receipt; retry
+with a new directory. Archive SHA-256 records acquired identity, not an
+independently published checksum.
+
+`acquisition.pending.json` is intentionally invalid for freezing. The custodian
+must supply their identity, declaration time and truthful prior-use history in
+a separate `acquisition.json`. Unknown history must not be replaced with false/0.
+The import timestamp records local acquisition, not the original dataset creation.
+
+```powershell
+py -3.14 -m activevision.experiments.bootstrap_voi_v5 `
+  --inventory data/external/visa_confirmation_v1/inventory.csv `
+  --acquisition data/external/visa_confirmation_v1/acquisition.json `
+  --output outputs/voi_v5_visa_run1
+```
+
+This prepares the population, freezes the protocol, and audits the ledger in
+order. Add `--fit` explicitly to perform the small VOI fit after audit. Use a new
+versioned output directory for each invocation. A failure records the failed
+stage and never advances. The bootstrap never launches PPO or reads confirmation
+outcomes. Fitting uses existing development/calibration ledger rows, not VisA.
+
+VisA categories are not interchangeable with MVTec classifier categories. Before
+confirmation evaluation, separately justify and seal the checkpoint mappings and
+baseline plan described below; do not select them by trying confirmation labels.
+An acquired population is not yet a valid external classifier comparison.
+
 If the supplied images are listed in an inventory CSV containing
 `confirmation_id,dataset_id,category,sample_path,label`, prepare the manifests with:
 
