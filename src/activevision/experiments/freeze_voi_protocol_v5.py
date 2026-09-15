@@ -14,6 +14,7 @@ from activevision.artifacts import atomic_write_json, experiment_provenance, sha
 from activevision.decision.confirmation import validate_confirmation_manifest, validate_exposure_record
 from activevision.decision.protocol import load_voi_protocol
 from activevision.decision.ranking import model_contract
+from activevision.decision.ranking_safety import calibration_design
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -30,6 +31,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--confirmation-manifest", type=Path, required=True)
     parser.add_argument("--exposure-record", type=Path, required=True)
+    parser.add_argument("--calibration-design", type=Path,
+                        help="versioned source-count design; does not assert current data readiness")
     parser.add_argument(
         "--output", type=Path, default=Path("outputs/mvtec/voi_protocol_v5.json")
     )
@@ -119,6 +122,12 @@ def main(argv: list[str] | None = None) -> int:
         ),
     }
     payload = json.loads(json.dumps(payload))
+    if args.calibration_design:
+        design = json.loads(args.calibration_design.read_text(encoding="utf-8"))
+        if design != calibration_design(max_risk=protocol.go_no_go.max_harmful_action_rate):
+            raise ValueError("calibration design does not match runtime safety contract")
+        payload["calibration_design"] = design
+        payload["input_hashes"]["calibration_design"] = sha256_file(args.calibration_design)
     if args.output.is_file():
         existing = json.loads(args.output.read_text(encoding="utf-8"))
         comparable_existing = {k: v for k, v in existing.items() if k != "provenance"}

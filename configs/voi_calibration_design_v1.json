@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "method": "hoeffding_fixed_grid_union_bound",
+  "allocation": "seeded_source_split_half_conformal_half_risk",
+  "split_seed": 20260911,
+  "max_risk": 0.1,
+  "confidence_delta": 0.05,
+  "threshold_count": 102,
+  "minimum_risk_sources": 382,
+  "minimum_calibration_sources": 764,
+  "confirmation_reuse_permitted": false,
+  "legacy_test_reuse_permitted": false,
+  "additional_sources": "independent_source_images_not_seed_or_severity_copies"
+}

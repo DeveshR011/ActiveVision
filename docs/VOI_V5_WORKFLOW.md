@@ -107,6 +107,43 @@ powershell -File scripts/run_pretraining_protocol.ps1 -VOIVersion 5 `
 
 Only add `-StartTraining` when intending to fit the VOI estimator.
 
+### Calibration feasibility gate (2026-09-15)
+
+Readiness now fails before fitting if the fixed-grid source-level Hoeffding
+bound cannot certify a non-STOP policy even at zero observed harm. A failed
+audit writes `VOI_V5_BLOCKED_CALIBRATION_INFEASIBLE`, including the source count,
+zero-error bound floor and required count, and exits nonzero. The 186-source
+calibration population leaves 93 risk sources: its floor is 0.202414, above 0.10.
+An always-STOP model remains loadable for historical analysis; it is not useful
+evidence of action improvement.
+
+`configs/voi_calibration_design_v1.json` freezes the data-expansion route, keeping
+the predictor, threshold grid, split seed and 10% risk limit unchanged. It requires
+764 independent calibration sources (382 for each half). Mathematically 763
+total sources suffice for the zero-error bound because the odd source goes to
+the risk half; the versioned plan deliberately specifies a balanced 764.
+Positive observed harm requires more data: this is a necessary feasibility test,
+not a guarantee of certification or useful actions.
+
+The bootstrap binds this design by default. To freeze only a new design-bound
+protocol against existing inputs (without claiming readiness):
+
+```powershell
+py -3.14 -m activevision.experiments.freeze_voi_protocol_v5 `
+  --confirmation-manifest outputs/voi_v5_visa_run1/population/manifest.csv `
+  --exposure-record outputs/voi_v5_visa_run1/population/exposure.json `
+  --calibration-design configs/voi_calibration_design_v1.json `
+  --output outputs/voi_v5_calibration_design_v1/protocol.json
+```
+
+Old protocols and fitted artifacts must not be overwritten. This freeze records
+the new requirement; the current ledger still fails it. At the recorded 186
+sources, the balanced plan needs 578 additional independent calibration images
+with action outcomes. Do not count repeated seeds/severities as extra sources,
+move exposed test data into calibration, or use the untouched VisA confirmation
+population to repair calibration. Freeze a new ledger/protocol after obtaining
+eligible calibration evidence, then audit before another fit.
+
 ## Seal before generating outcomes
 
 Provide binary external labels in a separate CSV with columns

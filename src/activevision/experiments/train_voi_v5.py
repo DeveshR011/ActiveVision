@@ -13,6 +13,7 @@ import pandas as pd
 from activevision.artifacts import atomic_write_json, experiment_provenance, sha256_file
 from activevision.decision.protocol import load_voi_protocol
 from activevision.decision.readiness_v5 import audit_v5_table
+from activevision.decision.ranking_safety import calibration_design, calibration_feasibility
 from activevision.decision.ranking import (
     RankerConfig,
     RankedVOIEstimator,
@@ -67,6 +68,9 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError("frozen protocol does not bind the current action ledger")
     if frozen.get("model_contract") != model_contract():
         raise ValueError("frozen model contract differs; freeze a new versioned artifact")
+    design = frozen.get("calibration_design")
+    if design is not None and design != calibration_design(max_risk=protocol.go_no_go.max_harmful_action_rate):
+        raise ValueError("frozen calibration design differs from runtime")
     table = pd.read_csv(args.input)
     readiness = audit_v5_table(table, hardware_profile=protocol.gate_hardware_profile)
     development = table[table["protocol_split"] == "development"].copy()
@@ -81,6 +85,24 @@ def main(argv: list[str] | None = None) -> int:
         "legacy_test_rows_used": 0,
         "confirmation_rows_used": 0,
     }
+    feasibility = calibration_feasibility(
+        int(calibration.sample_id.nunique()), max_risk=protocol.go_no_go.max_harmful_action_rate)
+    metrics["calibration_feasibility"] = feasibility
+    design_satisfied = design is None or feasibility["calibration_sources"] >= design["minimum_calibration_sources"]
+    feasibility["frozen_design_satisfied"] = design_satisfied
+    if not feasibility["non_stop_feasible"] or not design_satisfied:
+        # A rejected refit must not replace an existing fitted model's audit.
+        blocked_output = args.output.with_name(args.output.stem + "_blocked.json") if args.fit else args.output
+        atomic_write_json(blocked_output, {
+            "status": "VOI_V5_BLOCKED_CALIBRATION_INFEASIBLE", "training_performed": False,
+            "metrics": metrics, "frozen_protocol_sha256": sha256_file(args.frozen_protocol),
+            "input_sha256": sha256_file(args.input), "publication_claim_authorized": False,
+            "ppo_authorized": False, "deployment_authorized": False,
+        })
+        raise ValueError(
+            f"non-STOP calibration is statistically infeasible: {feasibility['risk_sources']} risk sources; "
+            f"need at least {feasibility['minimum_risk_sources']} even with zero observed harm; "
+            "add independent calibration sources under a new frozen ledger/protocol; never reuse confirmation")
     model_hash = None
     if args.fit:
         selection = nested_group_model_selection(

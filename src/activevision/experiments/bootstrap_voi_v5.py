@@ -16,6 +16,7 @@ def main(argv=None):
     parser.add_argument("--predecessor", default="outputs/mvtec/voi_protocol_v4.json")
     parser.add_argument("--config", default="configs/mvtec.yaml")
     parser.add_argument("--protocol", default="configs/voi_protocol_v5.yaml")
+    parser.add_argument("--calibration-design", default="configs/voi_calibration_design_v1.json")
     parser.add_argument("--fit", action="store_true", help="explicitly authorize VOI fitting after audit; never PPO")
     args = parser.parse_args(argv)
     if args.output.exists():
@@ -30,6 +31,7 @@ def main(argv=None):
                                       "--output", str(prepared)])
         stage = "freeze"
         freeze_voi_protocol_v5.main(common + ["--ledger", args.ledger, "--predecessor", args.predecessor,
+            "--calibration-design", args.calibration_design,
             "--confirmation-manifest", str(prepared / "manifest.csv"),
             "--exposure-record", str(prepared / "exposure.json"), "--output", str(frozen)])
         training = common + ["--input", args.ledger, "--frozen-protocol", str(frozen)]

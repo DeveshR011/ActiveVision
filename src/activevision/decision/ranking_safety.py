@@ -9,6 +9,37 @@ import numpy as np
 import pandas as pd
 
 
+def calibration_design(*, max_risk=0.1):
+    requirement = calibration_feasibility(0, max_risk=max_risk)
+    return {"schema_version": 1, "method": "hoeffding_fixed_grid_union_bound",
+            "allocation": "seeded_source_split_half_conformal_half_risk",
+            "split_seed": 20260911, "max_risk": max_risk, "confidence_delta": 0.05,
+            "threshold_count": 102, "minimum_risk_sources": requirement["minimum_risk_sources"],
+            "minimum_calibration_sources": requirement["balanced_calibration_sources"],
+            "confirmation_reuse_permitted": False, "legacy_test_reuse_permitted": False,
+            "additional_sources": "independent_source_images_not_seed_or_severity_copies"}
+
+
+def calibration_feasibility(source_count, *, max_risk=0.1, delta=0.05, threshold_count=102):
+    """Necessary (not sufficient) source count for the current 50/50 calibration."""
+    if (not isinstance(source_count, int) or source_count < 0 or
+            not 0 < max_risk < 1 or not 0 < delta < 1 or
+            not isinstance(threshold_count, int) or threshold_count < 1):
+        raise ValueError("invalid calibration feasibility inputs")
+    risk_sources = source_count - source_count // 2
+    required = math.ceil(math.log(threshold_count / delta) / (2 * max_risk ** 2))
+    floor = math.sqrt(math.log(threshold_count / delta) / (2 * risk_sources)) if risk_sources else None
+    return {"status": "FEASIBLE_NOT_CERTIFIED" if risk_sources >= required else "INSUFFICIENT_SOURCES",
+            "non_stop_feasible": risk_sources >= required,
+            "calibration_sources": source_count, "risk_sources": risk_sources,
+            "minimum_risk_sources": required,
+            "minimum_calibration_sources": 2 * required - 1,
+            "balanced_calibration_sources": 2 * required,
+            "zero_empirical_harm_bound_floor": floor,
+            "max_risk": max_risk, "confidence_delta": delta, "threshold_count": threshold_count,
+            "interpretation": "necessary_only; positive empirical harm requires more sources"}
+
+
 def validate_harm(target):
     values = np.asarray(target, dtype=float)
     if not np.isfinite(values).all() or ((values < 0) | (values > 1)).any():

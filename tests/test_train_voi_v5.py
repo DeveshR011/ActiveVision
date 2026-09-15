@@ -12,7 +12,7 @@ from activevision.decision.ranking import model_contract
 from tests.test_voi_ranking import _ledger
 
 
-def test_v5_audit_binds_exact_protocol_and_ledger(tmp_path: Path) -> None:
+def test_v5_audit_binds_exact_protocol_and_ledger(tmp_path: Path, monkeypatch) -> None:
     ledger = tmp_path / "ledger.csv"
     dev, cal = _ledger(), _ledger("calibration")
     cal.sample_id = "cal-" + cal.sample_id
@@ -44,10 +44,20 @@ def test_v5_audit_binds_exact_protocol_and_ledger(tmp_path: Path) -> None:
         "--output",
         str(output),
     ]
-    assert main(arguments) == 0
+    with pytest.raises(ValueError, match="statistically infeasible"):
+        main(arguments)
     payload = json.loads(output.read_text(encoding="utf-8"))
     assert payload["training_performed"] is False
+    assert payload["status"] == "VOI_V5_BLOCKED_CALIBRATION_INFEASIBLE"
     assert payload["metrics"]["legacy_test_rows_used"] == 0
+    def forbidden(*args, **kwargs):
+        pytest.fail("infeasible calibration must fail before model selection")
+    monkeypatch.setattr("activevision.experiments.train_voi_v5.nested_group_model_selection", forbidden)
+    previous_audit = output.read_bytes()
+    with pytest.raises(ValueError, match="statistically infeasible"):
+        main(arguments + ["--fit", "--authorize-training"])
+    assert output.read_bytes() == previous_audit
+    assert output.with_name("audit_blocked.json").is_file()
     original = frozen.read_text(encoding="utf-8")
     obsolete = json.loads(original)
     obsolete.pop("model_contract")
