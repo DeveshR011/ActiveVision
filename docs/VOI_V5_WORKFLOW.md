@@ -163,6 +163,47 @@ or explicitly design a broader category/classifier experiment before collecting
 outcomes. Unused categories and VisA images are not automatically interchangeable
 with the existing five MVTec classifier domains.
 
+### Authorized expanded-category calibration experiment
+
+`expand_calibration` creates a separate experiment; it never overwrites the
+five-category classifier manifests, checkpoints, VOI ledger or VisA confirmation.
+It reserves 60 calibration sources in each of the ten remaining MVTec categories
+(40 normal, 20 defective), excludes exact content overlap with all old classifier
+splits, old ledger and confirmation, and then allocates classifier validation
+and training from the remainder. Content hashes do not establish independence
+between different photographs of the same physical object: this remains a
+source-image-level study, not a claim of independent production batches.
+
+```powershell
+py -3.14 -m activevision.experiments.expand_calibration prepare `
+  --confirmation outputs/voi_v5_visa_run1/population/manifest.csv `
+  --output outputs/expanded_calibration_v1
+py -3.14 -u -m activevision.experiments.expand_calibration run `
+  --plan outputs/expanded_calibration_v1/plan.json --authorize-training
+```
+
+The default run uses one seed (0), existing classifier hyperparameters and
+configured severities. Reserved calibration images are never passed to classifier
+training, checkpoint selection or classifier probability calibration. No synthetic
+positives are created. Training uses class weights and the real remaining defect
+examples. All new categories contribute equally many calibration sources, with
+the stated 2:1 normal/defect ratio; this is not a deployment-prevalence sample.
+
+The runner checkpoints completed categories and outcome blocks with hashes;
+resume uses the same command and rejects changed inputs. An interruption within
+classifier training restarts that category, not completed categories. Missing
+CUDA fails rather than silently starting a long CPU run. `status.json` records
+running/completed/failed state. Only after all outcomes exist does it append them
+as calibration rows, preserve old source splits, validate the combined ledger,
+and report feasibility. Successful completion is expected to yield 786 total
+calibration sources (186 original + 600 new), not 786 new sources.
+
+New outcomes cover STOP, resolution and crops, not restoration. A larger source
+count does not by itself establish safety under category shift, restoration
+coverage, successful VOI calibration, or publication/deployment authorization.
+Freeze a new v5 protocol against the resulting `unified_action_ledger.csv` and
+run readiness before fitting VOI; the expansion command does not fit VOI or PPO.
+
 ## Seal before generating outcomes
 
 Provide binary external labels in a separate CSV with columns

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "artifact_type": "reservation_receipt_not_training_completion",
+  "plan_sha256": "b3406f3398f605f3f1e6d9880dfa442e8c6f2b76826083da7c3243ae066ffd4b",
+  "local_plan": "outputs/expanded_calibration_v1/plan.json",
+  "new_calibration_sources_reserved": 600,
+  "existing_calibration_sources": 186,
+  "expected_total_after_verified_outcomes": 786,
+  "per_category_calibration": {"normal": 40, "defective": 20},
+  "classifier_seed": 0,
+  "categories": ["bottle", "cable", "capsule", "carpet", "grid", "hazelnut", "leather", "metal_nut", "transistor", "wood"],
+  "evidence_scope": "inspection_only_expanded_category_calibration",
+  "confirmation_reused": false,
+  "outcomes_complete": false,
+  "publication_claim_authorized": false,
+  "note": "Immutable reservation receipt. Read the local run status and hashed outcome artifacts for completion; this receipt does not authorize training or deployment."
+}
