@@ -144,6 +144,25 @@ move exposed test data into calibration, or use the untouched VisA confirmation
 population to repair calibration. Freeze a new ledger/protocol after obtaining
 eligible calibration evidence, then audit before another fit.
 
+Audit the available local supply before attempting expansion:
+
+```powershell
+py -3.14 -m activevision.experiments.audit_calibration_supply `
+  --confirmation outputs/voi_v5_visa_run1/population/manifest.csv `
+  --output outputs/calibration_supply_audit.json
+```
+
+This excludes every source in configured classifier train/validation/test
+manifests, the complete old VOI ledger, and confirmation content hashes. It
+deduplicates remaining images by content and binds all input manifests by hash.
+Missing exclusion files block eligibility; candidate paths are only review
+candidates, not certified independent calibration data. No labels are invented,
+no old split is reassigned, and no action outcomes or training are generated.
+If supply is insufficient, acquire independent images in the supported domains
+or explicitly design a broader category/classifier experiment before collecting
+outcomes. Unused categories and VisA images are not automatically interchangeable
+with the existing five MVTec classifier domains.
+
 ## Seal before generating outcomes
 
 Provide binary external labels in a separate CSV with columns
