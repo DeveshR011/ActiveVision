@@ -98,6 +98,16 @@ def verify_plan(path):
 
 
 def run(args):
+    from activevision.experiments.run_liveness import run_heartbeat
+    if not args.authorize_training:
+        raise ValueError("run requires --authorize-training")
+    if not args.plan.is_file():
+        raise FileNotFoundError(args.plan)
+    with run_heartbeat(args.plan.parent):
+        _run(args)
+
+
+def _run(args):
     if not args.authorize_training:
         raise ValueError("run requires --authorize-training")
     import torch
@@ -233,8 +243,16 @@ def main(argv=None):
     p = sub.add_parser("run")
     p.add_argument("--plan", type=Path, required=True)
     p.add_argument("--authorize-training", action="store_true")
+    p = sub.add_parser("status")
+    p.add_argument("--plan", type=Path, required=True)
     args = parser.parse_args(argv)
-    prepare(args) if args.command == "prepare" else run(args)
+    if args.command == "status":
+        from activevision.experiments.run_liveness import effective_status
+        print(json.dumps(effective_status(args.plan.parent), indent=2))
+    elif args.command == "prepare":
+        prepare(args)
+    else:
+        run(args)
     return 0
 
 

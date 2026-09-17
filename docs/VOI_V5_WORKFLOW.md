@@ -204,6 +204,24 @@ coverage, successful VOI calibration, or publication/deployment authorization.
 Freeze a new v5 protocol against the resulting `unified_action_ledger.csv` and
 run readiness before fitting VOI; the expansion command does not fit VOI or PPO.
 
+The expansion runner also holds an OS-owned exclusive `run.lock` and updates
+`heartbeat.json` every ten seconds, including PID, run ID and UTC timestamp.
+The lock is released automatically if the process dies. Do not delete or replace
+the lock file while a run may be active. A second runner is rejected.
+
+```powershell
+py -3.14 -m activevision.experiments.expand_calibration status `
+  --plan outputs/expanded_calibration_v1/plan.json
+```
+
+Use `effective_status`, not a bare historical `RUNNING` field. Missing heartbeats
+on old running records, or heartbeat ages greater than 90 seconds, report
+`STALE_OR_INTERRUPTED` (not proof of process death). Normal failure/interruption
+records a terminal heartbeat; a hard kill is detected through expiry. A recent
+heartbeat establishes process activity, not training progress or completion.
+Resume with the same `run --authorize-training` command; completed hashed
+checkpoints/outcome blocks are reused and the incomplete category restarts.
+
 ## Seal before generating outcomes
 
 Provide binary external labels in a separate CSV with columns
