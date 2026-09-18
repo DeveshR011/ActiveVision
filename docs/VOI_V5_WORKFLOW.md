@@ -222,6 +222,26 @@ heartbeat establishes process activity, not training progress or completion.
 Resume with the same `run --authorize-training` command; completed hashed
 checkpoints/outcome blocks are reused and the incomplete category restarts.
 
+After expansion completes, verify every checkpoint/block binding and reconstruct
+the combined ledger before freezing and auditing a new protocol:
+
+```powershell
+py -3.14 -u -m activevision.experiments.finalize_expanded_calibration `
+  --plan outputs/expanded_calibration_v1/plan.json `
+  --exposure-record outputs/voi_v5_visa_run1/population/exposure.json `
+  --output outputs/expanded_voi_v5_run1 --fit
+```
+
+Omit `--fit` for verification/freeze/audit only. Always use a new output directory.
+The command verifies source files, original inputs, ten checkpoints, all severity
+blocks, the reserved calibration populations and exact reconstruction of the
+combined ledger. It never replaces the old fitted model. A failed stage blocks
+all subsequent stages. Heartbeat/lock tracking also covers the VOI refit.
+The final status records calibration action rate, gain and harm bound, but does
+not treat those as external confirmation or automatically authorize PPO. With
+393 risk sources the zero-error bound floor is about 9.85%; a small amount of
+observed harm can still force STOP. Do not relax the frozen 10% target to pass.
+
 ## Seal before generating outcomes
 
 Provide binary external labels in a separate CSV with columns

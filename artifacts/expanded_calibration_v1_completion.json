@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "status": "EXPANSION_VERIFIED_NEW_PROTOCOL_FROZEN_AUDIT_PASSED",
+  "plan_sha256": "b3406f3398f605f3f1e6d9880dfa442e8c6f2b76826083da7c3243ae066ffd4b",
+  "ledger_sha256": "e46d35538a3a50384c3a62b5c3811cffe24c0efe2226ec96744795a76636e88d",
+  "verification_sha256": "d401465fb72b3a45472c44a566b6f503d6017e12c451ed01e6bce5a641aee50c",
+  "frozen_protocol_sha256": "99540a135ee17beb6559fb7b0b7dd50a412dc25f149cf81c562605c3700fa984",
+  "classifiers_verified": 10,
+  "outcome_blocks_verified": 30,
+  "new_calibration_sources": 600,
+  "total_calibration_sources": 786,
+  "development_sources": 367,
+  "ledger_rows": 95616,
+  "risk_sources": 393,
+  "zero_error_risk_bound_floor": 0.09846600197832628,
+  "risk_limit": 0.1,
+  "scope": "inspection_only_expanded_category_calibration",
+  "confirmation_evaluated": false,
+  "ppo_authorized": false,
+  "note": "Records completed verification/freeze/audit, not VOI refit success. Live refit status is outputs/expanded_voi_v5_run1/status.json. Source-count feasibility does not certify useful actions or deployment."
+}
