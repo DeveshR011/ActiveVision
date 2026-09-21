@@ -242,6 +242,51 @@ not treat those as external confirmation or automatically authorize PPO. With
 393 risk sources the zero-error bound floor is about 9.85%; a small amount of
 observed harm can still force STOP. Do not relax the frozen 10% target to pass.
 
+### Threshold diagnostics and a corrective utility-margin experiment
+
+```powershell
+py -3.14 -m activevision.experiments.diagnose_voi_thresholds `
+  --run outputs/expanded_voi_v5_run1 `
+  --ledger outputs/expanded_calibration_v1/unified_action_ledger.csv `
+  --output outputs/expanded_voi_v5_run1/threshold_diagnostics_v1.json
+py -3.14 -m activevision.experiments.voi_utility_margin `
+  --run outputs/expanded_voi_v5_run1 `
+  --ledger outputs/expanded_calibration_v1/unified_action_ledger.csv `
+  --output outputs/voi_utility_margin_v1
+```
+
+The diagnostic replays exactly the saved risk-calibration source IDs and fixed
+102-threshold grid, not test or confirmation. It separates nonpositive predicted
+utility, affordability, harm-score rejection, observed source-mean harm and
+confidence-bound rejection. Identical admitted candidate sets reuse the shared
+selector's decisions; statistical bounds are still computed for every threshold.
+
+The margin experiment changes one decision rule: an action must exceed a
+development-selected predicted advantage over STOP. Six margins are compared
+using source-grouped out-of-fold development predictions. These are selection
+scores, not an independent evaluation of the selected margin. The selected margin
+and input hashes are frozen before replaying the saved calibration partition.
+Harm calibration, the 102-threshold confidence allowance and 10% risk target are
+unchanged. An unsuccessful correction must remain unsuccessful; do not manually
+pick another margin after looking at calibration results.
+
+This is explicitly a corrective offline experiment because earlier calibration
+results motivated it. It does not create a new confirmatory result, overwrite
+the original model, expose VisA, or produce a deployable model bundle. Even if
+it yields useful calibrated actions, independent confirmation and the remaining
+research gates are still required. A result that still selects STOP is recorded
+as such rather than promoted to a positive result.
+
+The first recorded correction selected margin 0.05 and still returned STOP.
+At harm threshold 1.0, observed source-mean harm fell from 0.08666 to 0.05923,
+but the upper bound remained 0.15770. Full aggregate reports are tracked as
+`artifacts/voi_threshold_diagnostics_v1.json` and
+`artifacts/voi_utility_margin_diagnostics_v1.json`, with the frozen experimental
+specification in `artifacts/voi_utility_margin_protocol_v1.json`. These are
+JSON-normalized publication copies; recorded SHA-256 values refer to the original
+local run artifacts, not reformatted copies. No source images or source IDs are
+included. `voi_margin_corrective_result_v1.json` records the negative verdict.
+
 ## Seal before generating outcomes
 
 Provide binary external labels in a separate CSV with columns

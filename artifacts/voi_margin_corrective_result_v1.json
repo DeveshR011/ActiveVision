@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "status": "CORRECTIVE_EXPERIMENT_NO_GO_STOP_ONLY",
+  "base_model_sha256": "f886d943038b20c5e18d483d2793a025e7b9bccb84873ae00b522440809b5025",
+  "ledger_sha256": "e46d35538a3a50384c3a62b5c3811cffe24c0efe2226ec96744795a76636e88d",
+  "baseline_diagnostic_sha256": "f7d307cd4123566595a48c66e858ad7aa9266cbfd6417bc86392fb704c4868a8",
+  "margin_protocol_sha256": "cef52b8b0bebe763e830277d6cffd61fd4a18ac0129463c94f1b1399eeb04367",
+  "margin_result_sha256": "f9304488bdb9a21d3d6f60d3012d9fd3b18eba0a68b1874b942a15b0c439e525",
+  "risk_sources": 393,
+  "harm_correction": 0.930503926770123,
+  "margin_selected_on_grouped_development": 0.05,
+  "risk_limit": 0.1,
+  "baseline_at_harm_threshold_1": {
+    "gain_over_stop": 0.08165111676562056,
+    "source_mean_harm": 0.08665535764772406,
+    "harm_upper_bound": 0.18512135962605034
+  },
+  "margin_policy_at_harm_threshold_1": {
+    "gain_over_stop": 0.06616129488266892,
+    "source_mean_harm": 0.059230986711902744,
+    "harm_upper_bound": 0.15769698869022902
+  },
+  "calibrated_selection": {"threshold": -1.0, "action_rate": 0.0, "gain_over_stop": 0.0},
+  "useful_non_stop_demonstrated_under_gate": false,
+  "confirmation_rows_used": 0,
+  "test_rows_used": 0,
+  "ppo_authorized": false,
+  "deployment_authorized": false,
+  "interpretation": "Observed harm improved in a corrective offline experiment, but its upper bound still exceeds 10 percent. No confirmatory safety or improvement claim is supported."
+}

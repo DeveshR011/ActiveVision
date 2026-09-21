@@ -1,0 +1,78 @@
+{
+  "confirmation_evaluated": false,
+  "design": {
+    "confirmation_permitted": false,
+    "deployment_authorized": false,
+    "development_folds": 3,
+    "experiment": "corrective_development_selected_utility_margin",
+    "harm_threshold_count": 102,
+    "max_source_mean_harm": 0.1,
+    "risk_delta": 0.05,
+    "schema_version": 1,
+    "utility_margins": [
+      0,
+      0.05,
+      0.1,
+      0.2,
+      0.4,
+      0.8
+    ]
+  },
+  "input_hashes": {
+    "base_protocol": "99540a135ee17beb6559fb7b0b7dd50a412dc25f149cf81c562605c3700fa984",
+    "design": "dcc6647be1fd8d3ddbdf7296e4dba510d3ff75348bcd3a5ea7e81431471a2742",
+    "implementation": "a09620d9d01f7a5c6bb0d015608965852fbc036a367cda5ec8eebbe6b7519cc7",
+    "ledger": "e46d35538a3a50384c3a62b5c3811cffe24c0efe2226ec96744795a76636e88d",
+    "model": "f886d943038b20c5e18d483d2793a025e7b9bccb84873ae00b522440809b5025"
+  },
+  "publication_claim_authorized": false,
+  "schema_version": 1,
+  "selection": {
+    "candidates": [
+      {
+        "action_rate": 0.7254768392370572,
+        "empirical_harm": 0.11209506509234028,
+        "gain": 0.04592132152588555,
+        "margin": 0
+      },
+      {
+        "action_rate": 0.5622161671207992,
+        "empirical_harm": 0.08636088404480774,
+        "gain": 0.039912579473206165,
+        "margin": 0.05
+      },
+      {
+        "action_rate": 0.4098546775658492,
+        "empirical_harm": 0.0663790493490766,
+        "gain": 0.020384877384196184,
+        "margin": 0.1
+      },
+      {
+        "action_rate": 0.18884347562821674,
+        "empirical_harm": 0.03625491976990614,
+        "gain": 0.001354828943384798,
+        "margin": 0.2
+      },
+      {
+        "action_rate": 0.02346351801392673,
+        "empirical_harm": 0.004844081138359067,
+        "gain": 0.0034892521949742654,
+        "margin": 0.4
+      },
+      {
+        "action_rate": 0,
+        "empirical_harm": 0,
+        "gain": 0,
+        "margin": 0.8
+      }
+    ],
+    "fold_source_overlaps": [
+      0,
+      0,
+      0
+    ],
+    "interpretation": "development_selection_scores_not_independent_performance",
+    "selected_margin": 0.05
+  },
+  "status": "CORRECTIVE_MARGIN_FROZEN_BEFORE_CALIBRATION_REPLAY"
+}
