@@ -6,6 +6,7 @@ model bundle. Existing models and protocols are never changed.
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -19,9 +20,23 @@ from activevision.decision.ranking import fit_utility, engineer_transfer_feature
 from activevision.experiments.diagnose_voi_thresholds import diagnose
 
 
-def select_margin(development, config, design):
+def selection_harm_budget(design, risk_sources=None):
+    mode = design.get("selection_rule", "empirical_risk_limit")
+    if mode == "empirical_risk_limit":
+        return design["max_source_mean_harm"]
+    if mode != "certification_budget" or not isinstance(risk_sources, int) or risk_sources < 1:
+        raise ValueError("certification-budget selection requires a positive risk-source count")
+    radius = math.sqrt(math.log(design["harm_threshold_count"] / design["risk_delta"]) / (2 * risk_sources))
+    budget = design["max_source_mean_harm"] - radius
+    if budget < 0:
+        raise ValueError("certification is infeasible even at zero harm")
+    return budget
+
+
+def select_margin(development, config, design, *, risk_sources=None):
     if set(development.protocol_split) != {"development"}:
         raise ValueError("margin selection requires development only")
+    budget = selection_harm_budget(design, risk_sources)
     scored = []
     overlaps = []
     for fold, (train, val) in enumerate(GroupKFold(design["development_folds"]).split(
@@ -46,11 +61,12 @@ def select_margin(development, config, design):
         harm = float(chosen.groupby("sample_id").harmful_probability.mean().mean())
         rate = float(chosen.assign(acted=chosen.action_kind != "STOP").groupby("sample_id").acted.mean().mean())
         results.append({"margin": margin, "gain": gain, "empirical_harm": harm, "action_rate": rate})
-    eligible = [r for r in results if r["empirical_harm"] <= design["max_source_mean_harm"]]
+    eligible = [r for r in results if r["empirical_harm"] <= budget]
     if not eligible:
         raise ValueError("no development-supported margin; do not inspect calibration")
     selected = max(eligible, key=lambda r: (r["gain"], -r["empirical_harm"], r["margin"]))
     return {"selected_margin": selected["margin"], "candidates": results, "fold_source_overlaps": overlaps,
+            "selection_harm_budget": budget, "risk_sources_used_for_budget": risk_sources,
             "interpretation": "development_selection_scores_not_independent_performance"}
 
 
@@ -74,9 +90,11 @@ def main(argv=None):
     table = pd.read_csv(args.ledger, low_memory=False)
     profile = json.loads((args.run / "protocol.json").read_text())["gate_hardware_profile"]
     development = table[(table.protocol_split == "development") & (table.hardware_profile == profile)].copy()
-    selection = select_margin(development, policy.estimator.config, design)
+    safety = policy.estimator.safety_calibration
+    selection = select_margin(development, policy.estimator.config, design,
+                              risk_sources=len(set(safety["risk_sources"])))
     args.output.mkdir(parents=True)
-    frozen = {"schema_version": 1, "status": "CORRECTIVE_MARGIN_FROZEN_BEFORE_CALIBRATION_REPLAY",
+    frozen = {"schema_version": design["schema_version"], "status": "CORRECTIVE_MARGIN_FROZEN_BEFORE_CALIBRATION_REPLAY",
               "design": design, "selection": selection,
               "input_hashes": {"model": sha256_file(args.run / "model.joblib"),
                                "ledger": sha256_file(args.ledger), "design": sha256_file(args.design),

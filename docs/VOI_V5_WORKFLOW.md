@@ -287,6 +287,33 @@ JSON-normalized publication copies; recorded SHA-256 values refer to the origina
 local run artifacts, not reformatted copies. No source images or source IDs are
 included. `voi_margin_corrective_result_v1.json` records the negative verdict.
 
+#### V2: select against the available certification budget
+
+The v1 development selector allowed the full 10% empirical risk, ignoring the
+confidence allowance that calibration subsequently adds. V2 subtracts that
+allowance using only the number of risk sources, delta and threshold count:
+`development_harm_budget = 0.10 - sqrt(log(102 / 0.05) / (2 * risk_sources))`.
+At 393 sources the development selection budget is 0.001534. This is a selection
+heuristic aligned with the later gate, not a guarantee of transfer or safety.
+Calibration outcomes are not used to choose the margin. V1 remains available.
+
+```powershell
+py -3.14 -m activevision.experiments.voi_utility_margin `
+  --run outputs/expanded_voi_v5_run1 `
+  --ledger outputs/expanded_calibration_v1/unified_action_ledger.csv `
+  --design configs/voi_utility_margin_v2.json --output outputs/voi_utility_margin_v2
+```
+
+V2 selected margin 0.5 on grouped development data. At calibration harm threshold
+1.0 it admits three candidate rows, has zero observed harm, and passes the
+unchanged numerical risk bound (0.098466). However, source-mean net utility is
+-0.00008482: those rare actions do not earn back their cost. STOP still wins.
+This resolves the selection-budget mismatch, not the lack of useful policy
+behavior. No policy is promoted to deployment, PPO or confirmatory claims.
+The tracked v2 protocol and diagnostics are normalized copies of the original
+local artifacts, as with v1. Repeated calibration-driven development is explicitly
+corrective; a passed bound here would not establish untouched-set confirmation.
+
 ## Seal before generating outcomes
 
 Provide binary external labels in a separate CSV with columns
