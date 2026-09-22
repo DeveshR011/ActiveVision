@@ -23,6 +23,7 @@ from activevision.decision.inference import load_voi_policy
 from activevision.decision.ledger import build_initial_ledger_rows
 from activevision.decision.model import STATE_COLUMNS
 from activevision.decision.protocol import load_voi_protocol
+from activevision.decision.progression_v5 import require_useful_calibration
 from activevision.decision.ranking import choose_actions
 from activevision.decision.readiness_v5 import validate_outcomes
 from activevision.decision.unified import _inspection_rows
@@ -41,6 +42,8 @@ def immutable_json(path, payload):
 
 
 def seal(args):
+    policy = load_voi_policy(args.model, args.summary, args.frozen_protocol)
+    require_useful_calibration(policy.estimator, json.loads(args.summary.read_text(encoding="utf-8")))
     frozen = json.loads(args.frozen_protocol.read_text(encoding="utf-8"))
     hashes = frozen["input_hashes"]
     for key, path in (("external_confirmation_manifest", args.manifest),
@@ -50,7 +53,6 @@ def seal(args):
     population, _ = validate_confirmation_manifest(args.manifest,
         min_sources=frozen["confirmation_contract"]["min_sources"])
     validate_exposure_record(args.exposure_record, args.manifest)
-    load_voi_policy(args.model, args.summary, args.frozen_protocol)
     plan = json.loads(args.plan.read_text(encoding="utf-8"))
     # Mapping explicit external categories to existing classifiers is part of the seal.
     if set(plan["checkpoints"]) != set(population.category):
@@ -101,6 +103,12 @@ def load_seal(path):
 
 
 def reserve(args, data, stage):
+    # Recheck even for legacy seals and direct generation/evaluation calls,
+    # before reserving exposure or opening any confirmation labels/outcomes.
+    files = data["files"]
+    policy = load_voi_policy(*(Path(files[k]["path"]) for k in ("model", "summary", "frozen_protocol")))
+    summary = json.loads(Path(files["summary"]["path"]).read_text(encoding="utf-8"))
+    require_useful_calibration(policy.estimator, summary)
     return reserve_attempt(args.registry, sources=data["source_hashes"],
         model_hash=data["files"]["model"]["sha256"],
         protocol_hash=data["files"]["frozen_protocol"]["sha256"],

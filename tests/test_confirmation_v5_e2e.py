@@ -64,6 +64,7 @@ def test_seal_generate_resume_evaluate_and_exposure_tracking(tmp_path, monkeypat
     model = tmp_path / "model.joblib"
     joblib.dump(estimator, model)
     summary = save("summary.json", {"status": "VOI_V5_FITTED_CONFIRMATION_PENDING",
+        "metrics": {"safety_calibration": estimator.safety_calibration},
         "model_sha256": sha256_file(model), "frozen_protocol_sha256": sha256_file(frozen),
         "input_sha256": "training-fixture",
         "provenance": {"config_sha256": sha256_file(__import__("pathlib").Path("configs/mvtec.yaml"))}})
@@ -77,6 +78,13 @@ def test_seal_generate_resume_evaluate_and_exposure_tracking(tmp_path, monkeypat
         "protocol": protocol, "frozen-protocol": frozen, "model": model, "summary": summary,
         "plan": plan, "config": "configs/mvtec.yaml"}.items():
         args.extend([f"--{key}", str(value)])
+    with pytest.raises(ValueError, match="STOP-only"):
+        workflow.main(args)
+    assert not seal.exists()
+    # This tiny fixture cannot certify useful actions. Test the remaining
+    # orchestration independently; real screening is tested above and separately.
+    real_screen = workflow.require_useful_calibration
+    monkeypatch.setattr(workflow, "require_useful_calibration", lambda *args: None)
     assert workflow.main(args) == 0
     monkeypatch.setattr(workflow, "BinaryClassifier", FakeClassifier)
     monkeypatch.setattr(workflow, "ClassifierRunner", FakeClassifier)
@@ -87,6 +95,13 @@ def test_seal_generate_resume_evaluate_and_exposure_tracking(tmp_path, monkeypat
     ledger = tmp_path / "ledger.csv"
     registry = tmp_path / "attempts"
     tail = ["--seal", str(seal), "--ledger", str(ledger), "--registry", str(registry)]
+    monkeypatch.setattr(workflow, "require_useful_calibration", real_screen)
+    for stage in ("generate", "evaluate"):
+        with pytest.raises(ValueError, match="STOP-only"):
+            workflow.main([stage, *tail])
+        assert not registry.exists()
+        assert not ledger.exists()
+    monkeypatch.setattr(workflow, "require_useful_calibration", lambda *args: None)
     assert workflow.main(["generate", *tail]) == 0
     first = sha256_file(ledger)
     assert workflow.main(["generate", *tail]) == 0

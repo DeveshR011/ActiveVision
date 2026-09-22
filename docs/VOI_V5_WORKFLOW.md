@@ -410,3 +410,23 @@ The verdict reports named missing checks for restoration, sequential headroom,
 category-held-out experiments and deployment risk. Research/deployment flags
 remain blocked by those missing checks even if inspection passes. The inspection
 outcomes cannot supply that evidence or authorize a publication-level claim.
+
+### Pre-confirmation usefulness screen
+
+Sealing, generation and evaluation now fail closed unless the hash-verified
+model's own calibration evidence agrees with its audit and demonstrates all of:
+an active calibrated threshold, a positive non-STOP action rate, strictly
+positive net utility over STOP, and a harm upper bound at or below 10%.
+Generation/evaluation repeat this check before recording exposure or reading
+labels/outcomes, including when using older seals. Missing, non-finite or
+mismatched evidence is rejected. Standalone image demonstrations remain usable
+with a STOP-only model; this screen does not change its decisions.
+
+This is a necessary progression screen, not a new statistical guarantee,
+publication result or PPO/deployment authorization. The expanded fitted v5 model
+still fails because it is STOP-only. The offline v2 margin experiment does not
+replace that model: its few safe actions had negative net utility. Useful
+non-STOP behavior remains an unresolved research result, not a threshold to
+force. Further model changes require a new versioned development-only experiment;
+do not choose another margin from the inspected calibration results or use VisA
+confirmation to tune it.
