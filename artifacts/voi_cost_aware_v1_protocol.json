@@ -1,0 +1,41 @@
+{
+  "base_protocol_sha256": "99540a135ee17beb6559fb7b0b7dd50a412dc25f149cf81c562605c3700fa984",
+  "cost_weight": 0.05,
+  "design": {
+    "confirmation_permitted": false,
+    "deployment_authorized": false,
+    "development_folds": 3,
+    "experiment": "corrective_development_only_exact_cost_utility",
+    "harm_threshold_count": 102,
+    "max_source_mean_harm": 0.1,
+    "risk_delta": 0.05,
+    "schema_version": 1,
+    "selection_rule": "certification_budget",
+    "utility_margins": [
+      0,
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+    ]
+  },
+  "design_sha256": "98bfa57d8bc57931f0dd01531ef91b8c0783e2c421e4f44b4c65e5eb5db0f895",
+  "implementation_sha256": "74cbccdb7d11a9eb5383e8fda2f936615ff146f3c353b0aeea950ec892a22840",
+  "ledger_sha256": "e46d35538a3a50384c3a62b5c3811cffe24c0efe2226ec96744795a76636e88d",
+  "model_sha256": "f886d943038b20c5e18d483d2793a025e7b9bccb84873ae00b522440809b5025",
+  "ranker_config": {
+    "l2_regularization": 1,
+    "learning_rate": 0.06,
+    "max_iter": 120,
+    "max_leaf_nodes": 31,
+    "objective": "regression"
+  },
+  "risk_sources_for_budget": 393,
+  "runner_sha256": "eb2b477ed205e0a0f126a0a0163b248883aa7ee29d5abe6317feff79cb00b2a3",
+  "selection_sha256": "c0869dd3a70ea52a3d67430297a0249ecf070af9e693c29412e11fcd84c2f0c5"
+}

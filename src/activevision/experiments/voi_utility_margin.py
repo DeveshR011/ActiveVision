@@ -33,7 +33,7 @@ def selection_harm_budget(design, risk_sources=None):
     return budget
 
 
-def select_margin(development, config, design, *, risk_sources=None):
+def select_margin(development, config, design, *, risk_sources=None, cost_weight=None):
     if set(development.protocol_split) != {"development"}:
         raise ValueError("margin selection requires development only")
     budget = selection_harm_budget(design, risk_sources)
@@ -46,10 +46,15 @@ def select_margin(development, config, design, *, risk_sources=None):
         if overlap:
             raise ValueError("development fold source overlap")
         overlaps.append(len(overlap))
-        predictor = fit_utility(training, config, 20260901 + fold)
-        predictions = predictor.predict(engineer_transfer_features(validation))
-        if config.objective == "pairwise":
-            predictions = stop_relative_scores(validation, predictions)
+        if cost_weight is not None:
+            from activevision.decision.cost_aware import CostAwareUtility
+            predictor = CostAwareUtility(config, cost_weight, 20260901 + fold).fit(training)
+            predictions = predictor.predict(validation)
+        else:
+            predictor = fit_utility(training, config, 20260901 + fold)
+            predictions = predictor.predict(engineer_transfer_features(validation))
+            if config.objective == "pairwise":
+                predictions = stop_relative_scores(validation, predictions)
         validation["oof_score"] = predictions
         scored.append(validation)
     data = pd.concat(scored, ignore_index=True)

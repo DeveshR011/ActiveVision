@@ -1,0 +1,171 @@
+{
+  "baseline_chosen": {
+    "action_rate": 0.0016651528913109294,
+    "empirical_harm": 0,
+    "gain": 0.0012791401755979414,
+    "margin": 0.5
+  },
+  "baseline_selection": {
+    "candidates": [
+      {
+        "action_rate": 0.7254768392370572,
+        "empirical_harm": 0.11209506509234028,
+        "gain": 0.04592132152588555,
+        "margin": 0
+      },
+      {
+        "action_rate": 0.5622161671207992,
+        "empirical_harm": 0.08636088404480774,
+        "gain": 0.039912579473206165,
+        "margin": 0.05
+      },
+      {
+        "action_rate": 0.4098546775658492,
+        "empirical_harm": 0.0663790493490766,
+        "gain": 0.020384877384196184,
+        "margin": 0.1
+      },
+      {
+        "action_rate": 0.18884347562821674,
+        "empirical_harm": 0.03625491976990614,
+        "gain": 0.001354828943384798,
+        "margin": 0.2
+      },
+      {
+        "action_rate": 0.06721162579473206,
+        "empirical_harm": 0.013321223130487435,
+        "gain": 0.009169694217378139,
+        "margin": 0.3
+      },
+      {
+        "action_rate": 0.02346351801392673,
+        "empirical_harm": 0.004844081138359067,
+        "gain": 0.0034892521949742654,
+        "margin": 0.4
+      },
+      {
+        "action_rate": 0.0016651528913109294,
+        "empirical_harm": 0,
+        "gain": 0.0012791401755979414,
+        "margin": 0.5
+      },
+      {
+        "action_rate": 0,
+        "empirical_harm": 0,
+        "gain": 0,
+        "margin": 0.6
+      },
+      {
+        "action_rate": 0,
+        "empirical_harm": 0,
+        "gain": 0,
+        "margin": 0.7
+      },
+      {
+        "action_rate": 0,
+        "empirical_harm": 0,
+        "gain": 0,
+        "margin": 0.8
+      }
+    ],
+    "fold_source_overlaps": [
+      0,
+      0,
+      0
+    ],
+    "interpretation": "development_selection_scores_not_independent_performance",
+    "risk_sources_used_for_budget": 393,
+    "selected_margin": 0.5,
+    "selection_harm_budget": 0.001533998021673727
+  },
+  "calibration_outcomes_used": 0,
+  "chosen": {
+    "action_rate": 0.003178928247048138,
+    "empirical_harm": 0.0009082652134423251,
+    "gain": 0.0006433545261883137,
+    "margin": 0.5
+  },
+  "confirmation_rows_used": 0,
+  "cost_weight": 0.05,
+  "deployment_authorized": false,
+  "development_sources": 367,
+  "gain_difference_vs_baseline": -0.0006357856494096277,
+  "interpretation": "corrective selection evidence, not independent performance or certification",
+  "ppo_authorized": false,
+  "protocol_sha256": "7c67d50fb3e0a3b08895fc2c2672396f2a67335caa0b110ea3cb604957472629",
+  "selection": {
+    "candidates": [
+      {
+        "action_rate": 0.7300181653042688,
+        "empirical_harm": 0.11534968210717528,
+        "gain": 0.04653629276415378,
+        "margin": 0
+      },
+      {
+        "action_rate": 0.5851498637602179,
+        "empirical_harm": 0.09392976082349379,
+        "gain": 0.04176695428398424,
+        "margin": 0.05
+      },
+      {
+        "action_rate": 0.4108386315470784,
+        "empirical_harm": 0.06592491674235543,
+        "gain": 0.028856342718740532,
+        "margin": 0.1
+      },
+      {
+        "action_rate": 0.19474719951559186,
+        "empirical_harm": 0.03761731759006963,
+        "gain": 0.007659703300030273,
+        "margin": 0.2
+      },
+      {
+        "action_rate": 0.07417499243112322,
+        "empirical_harm": 0.01589464123524069,
+        "gain": 0.004389948531637906,
+        "margin": 0.3
+      },
+      {
+        "action_rate": 0.017257039055404176,
+        "empirical_harm": 0.0036330608537693005,
+        "gain": 0.002482591583409022,
+        "margin": 0.4
+      },
+      {
+        "action_rate": 0.003178928247048138,
+        "empirical_harm": 0.0009082652134423251,
+        "gain": 0.0006433545261883137,
+        "margin": 0.5
+      },
+      {
+        "action_rate": 0,
+        "empirical_harm": 0,
+        "gain": 0,
+        "margin": 0.6
+      },
+      {
+        "action_rate": 0,
+        "empirical_harm": 0,
+        "gain": 0,
+        "margin": 0.7
+      },
+      {
+        "action_rate": 0,
+        "empirical_harm": 0,
+        "gain": 0,
+        "margin": 0.8
+      }
+    ],
+    "fold_source_overlaps": [
+      0,
+      0,
+      0
+    ],
+    "interpretation": "development_selection_scores_not_independent_performance",
+    "risk_sources_used_for_budget": 393,
+    "selected_margin": 0.5,
+    "selection_harm_budget": 0.001533998021673727
+  },
+  "status": "DEVELOPMENT_NO_GO",
+  "test_rows_used": 0
+}

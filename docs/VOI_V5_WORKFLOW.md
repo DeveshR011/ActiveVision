@@ -430,3 +430,37 @@ non-STOP behavior remains an unresolved research result, not a threshold to
 force. Further model changes require a new versioned development-only experiment;
 do not choose another margin from the inspected calibration results or use VisA
 confirmation to tune it.
+
+### Exact-cost utility experiment (development only)
+
+`activevision.experiments.voi_cost_aware` tests a pre-cost value regressor, then
+subtracts the frozen protocol's measured cost exactly. Direct price features are
+neutralized in the learned head; STOP scores exactly zero. This is an alternative
+modeling assumption, not evidence that the existing net-utility regression was
+incorrect. The existing v5 model, loader and calibration are unchanged.
+
+```powershell
+py -3.14 -m activevision.experiments.voi_cost_aware `
+  --run outputs/expanded_voi_v5_run1 `
+  --ledger outputs/expanded_calibration_v1/unified_action_ledger.csv `
+  --output outputs/voi_cost_aware_new_run
+```
+
+The runner freezes hashes and settings before fitting, uses source-grouped
+development folds, reserves the certification uncertainty allowance, and compares
+against the original regressor on the identical folds and margin grid. It never
+replays calibration outcomes or evaluates test/confirmation. Existing output
+directories are refused. It does not export a deployment model.
+
+The completed paired run on 367 development sources returned **DEVELOPMENT_NO_GO**:
+both methods selected margin 0.5, but the exact-cost model's selected utility gain
+was 0.00064335 versus 0.00127914 for the original regressor. Its source-mean
+empirical harm was 0.00090827 versus zero for the original. These are selection
+scores, not independent performance estimates or safety certification. Positive
+but inferior development utility does not justify replacing the existing model.
+The hypothesis did not resolve useful non-STOP behavior; STOP remains deployed.
+
+Tracked reports are `artifacts/voi_cost_aware_v1_result.json` and
+`artifacts/voi_cost_aware_v1_protocol.json`. They are normalized copies; hashes
+refer to the original local run artifacts and implementation at execution time.
+No new calibration, confirmation, PPO or deployment authorization was obtained.
