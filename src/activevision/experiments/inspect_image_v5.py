@@ -31,6 +31,8 @@ def main(argv=None):
     parser.add_argument("--severity", type=int, default=0,
                         help="Known input severity; selects calibration, does not synthetically degrade the image")
     parser.add_argument("--hardware-profile", choices=["resident", "swapped"], default="resident")
+    parser.add_argument("--corrective-kl-experiment", type=Path,
+                        help="Opt-in corrective research demo only; grants no deployment or confirmation authority")
     args = parser.parse_args(argv)
     if args.seed < 0 or not 0 <= args.severity <= 5:
         parser.error("invalid seed or severity")
@@ -40,6 +42,9 @@ def main(argv=None):
     policy = load_voi_policy(args.model, args.summary, args.frozen_protocol)
     if not isinstance(policy.estimator, RankedVOIEstimator):
         raise ValueError("image demonstration requires a v5 model")
+    if args.corrective_kl_experiment:
+        from activevision.decision.corrective_kl import load_corrective_kl_policy
+        policy = load_corrective_kl_policy(policy, args.corrective_kl_experiment)
     frozen = json.loads(args.frozen_protocol.read_text(encoding="utf-8"))
     if frozen["input_hashes"].get("protocol") != sha256_file(args.protocol):
         raise ValueError("protocol does not match the frozen model")

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "experiment": "corrective_source_kl_margin",
+  "selection_rule": "kl_certification_budget",
+  "utility_margins": [0.0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
+  "development_folds": 3,
+  "max_source_mean_harm": 0.1,
+  "risk_delta": 0.05,
+  "harm_threshold_count": 102,
+  "confirmation_permitted": false,
+  "deployment_authorized": false,
+  "interpretation": "corrective only; previously exposed calibration cannot establish fresh certification"
+}

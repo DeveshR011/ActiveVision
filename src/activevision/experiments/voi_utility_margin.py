@@ -22,6 +22,10 @@ from activevision.experiments.diagnose_voi_thresholds import diagnose
 
 def selection_harm_budget(design, risk_sources=None):
     mode = design.get("selection_rule", "empirical_risk_limit")
+    if mode == "kl_certification_budget":
+        from activevision.decision.kl_risk import empirical_budget
+        return empirical_budget(risk_sources, max_risk=design["max_source_mean_harm"],
+            delta=design["risk_delta"], policy_count=design["harm_threshold_count"])
     if mode == "empirical_risk_limit":
         return design["max_source_mean_harm"]
     if mode != "certification_budget" or not isinstance(risk_sources, int) or risk_sources < 1:
@@ -85,6 +89,8 @@ def main(argv=None):
     if args.output.exists():
         raise FileExistsError("use a new versioned experiment directory")
     design = json.loads(args.design.read_text())
+    if design.get("selection_rule") == "kl_certification_budget":
+        raise ValueError("KL experiments require the versioned voi_kl_margin runner")
     if (design["max_source_mean_harm"] != 0.1 or design["risk_delta"] != 0.05 or
             design["harm_threshold_count"] != 102 or design["confirmation_permitted"] is not False):
         raise ValueError("experiment must preserve the frozen risk contract")

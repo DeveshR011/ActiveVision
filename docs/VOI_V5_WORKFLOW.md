@@ -464,3 +464,60 @@ Tracked reports are `artifacts/voi_cost_aware_v1_result.json` and
 `artifacts/voi_cost_aware_v1_protocol.json`. They are normalized copies; hashes
 refer to the original local run artifacts and implementation at execution time.
 No new calibration, confirmation, PPO or deployment authorization was obtained.
+
+### Corrective KL margin experiment and working demo
+
+The new `configs/voi_kl_margin_v1.json` experiment keeps the 10% target, 5%
+confidence allowance, source-image risk unit and 102-threshold search. It inverts
+the bounded-variable Chernoff-KL inequality rather than its looser quadratic
+Hoeffding relaxation. The bound is valid for independent source means in [0, 1],
+not just binary observations; seed/severity copies are averaged within source.
+See [Kakade, Stat 928 lecture 6, theorem 2.1](https://homes.cs.washington.edu/~sham/courses/stat928/lectures/lecture06.pdf).
+The union bound still pays for all 102 thresholds, including duplicates.
+
+Development-only selection chose margin 0.3 before replaying calibration. On
+393 risk sources, the selected policy produced source-averaged action rate
+4.4105%, net gain 0.00051067, empirical harm 0.8199%, and KL upper bound 4.0077%.
+The corresponding old Hoeffding bound was 10.6665%. This is **corrective evidence**:
+changing the method after prior calibration exposure cannot establish a fresh
+95% certification claim. External shift is not covered either. Older frozen
+protocols, models, and their failed results remain unchanged.
+
+The adapter reproduced all 1,269 recorded decisions: 1,208 STOP, 26 crops and
+35 resolution changes. A real image/checkpoint demo also executed a resolution
+change with two classifier calls. No labels or post-action outcomes enter the
+adapter. It validates experiment/model/protocol/artifact hashes, preserves the
+original estimator, and always marks decisions corrective and unauthorized.
+
+Important limits: 11 of the 61 active decisions were harmful (18.03% descriptive
+active-state harm), despite low average policy risk including STOP. The positive
+gain remains far below the full research gate's 0.01 minimum. This is not a
+successful research comparison, fresh certification, or permission to deploy.
+
+```powershell
+py -3.14 -m activevision.experiments.voi_kl_margin `
+  --run outputs/expanded_voi_v5_run1 `
+  --ledger outputs/expanded_calibration_v1/unified_action_ledger.csv `
+  --output outputs/voi_kl_margin_new_run
+
+py -3.14 -m activevision.experiments.replay_corrective_kl `
+  --run outputs/expanded_voi_v5_run1 --experiment outputs/voi_kl_margin_new_run `
+  --ledger outputs/expanded_calibration_v1/unified_action_ledger.csv `
+  --output outputs/voi_kl_margin_new_run/replay.json
+```
+
+For an image demonstration, add `--corrective-kl-experiment <experiment-folder>`
+to the existing `inspect_image_v5` command. Without this explicit opt-in, normal
+v5 behavior is unchanged. Confirmation remains blocked; the corrective adapter
+does not replace the normal fitted-model loader or its progression guard.
+
+Tracked evidence: `artifacts/voi_kl_margin_v1_summary.json`. Full threshold
+diagnostics and decisions remain in the local versioned experiment directory.
+
+Remaining research work: achieve meaningful gains with lower active-action harm
+using development data; lock a revised method before obtaining fresh independent
+calibration evidence; justify and seal external classifier mappings and paired
+baselines; then evaluate untouched confirmation, category-transfer and restoration
+gates. Only passing research gates can justify the PPO pilot and subsequent
+seeded comparisons. Deployment additionally requires supported abstention-risk
+calibration. The working corrective demo does not remove these requirements.

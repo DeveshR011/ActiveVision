@@ -1,0 +1,172 @@
+{
+  "status": "CORRECTIVE_USEFUL_NON_STOP",
+  "chosen": {
+    "action_rate": 0.04410517387616624,
+    "admitted_positive_candidates": 196,
+    "confidence_bound_rejected": false,
+    "gain_over_stop": 0.0005106728866270859,
+    "harm_rejected_positive_candidates": 0,
+    "harm_upper_bound": 0.04007665177410419,
+    "hoeffding_upper_bound": 0.10666504071171616,
+    "observed_source_mean_harm": 0.008199038733389879,
+    "selected_predicted_utility": 0.0028337023415870187,
+    "threshold": 1
+  },
+  "margin": 0.3,
+  "selection": {
+    "candidates": [
+      {
+        "action_rate": 0.7254768392370572,
+        "empirical_harm": 0.11209506509234028,
+        "gain": 0.04592132152588555,
+        "margin": 0
+      },
+      {
+        "action_rate": 0.5622161671207992,
+        "empirical_harm": 0.08636088404480774,
+        "gain": 0.039912579473206165,
+        "margin": 0.05
+      },
+      {
+        "action_rate": 0.4098546775658492,
+        "empirical_harm": 0.0663790493490766,
+        "gain": 0.020384877384196184,
+        "margin": 0.1
+      },
+      {
+        "action_rate": 0.18884347562821674,
+        "empirical_harm": 0.03625491976990614,
+        "gain": 0.001354828943384798,
+        "margin": 0.2
+      },
+      {
+        "action_rate": 0.06721162579473206,
+        "empirical_harm": 0.013321223130487435,
+        "gain": 0.009169694217378139,
+        "margin": 0.3
+      },
+      {
+        "action_rate": 0.02346351801392673,
+        "empirical_harm": 0.004844081138359067,
+        "gain": 0.0034892521949742654,
+        "margin": 0.4
+      },
+      {
+        "action_rate": 0.0016651528913109294,
+        "empirical_harm": 0,
+        "gain": 0.0012791401755979414,
+        "margin": 0.5
+      },
+      {
+        "action_rate": 0,
+        "empirical_harm": 0,
+        "gain": 0,
+        "margin": 0.6
+      },
+      {
+        "action_rate": 0,
+        "empirical_harm": 0,
+        "gain": 0,
+        "margin": 0.7
+      },
+      {
+        "action_rate": 0,
+        "empirical_harm": 0,
+        "gain": 0,
+        "margin": 0.8
+      }
+    ],
+    "fold_source_overlaps": [
+      0,
+      0,
+      0
+    ],
+    "interpretation": "development_selection_scores_not_independent_performance",
+    "risk_sources_used_for_budget": 393,
+    "selected_margin": 0.3,
+    "selection_harm_budget": 0.046576034916101454
+  },
+  "protocol": {
+    "base_protocol_sha256": "99540a135ee17beb6559fb7b0b7dd50a412dc25f149cf81c562605c3700fa984",
+    "confirmation_authorized": false,
+    "design": {
+      "confirmation_permitted": false,
+      "deployment_authorized": false,
+      "development_folds": 3,
+      "experiment": "corrective_source_kl_margin",
+      "harm_threshold_count": 102,
+      "interpretation": "corrective only; previously exposed calibration cannot establish fresh certification",
+      "max_source_mean_harm": 0.1,
+      "risk_delta": 0.05,
+      "schema_version": 1,
+      "selection_rule": "kl_certification_budget",
+      "utility_margins": [
+        0,
+        0.05,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8
+      ]
+    },
+    "implementation_sha256": "a69338ca98e1dfa6bab7d0dece27a95bc7dd62fbc1e26c874809df9befe3a927",
+    "ledger_sha256": "e46d35538a3a50384c3a62b5c3811cffe24c0efe2226ec96744795a76636e88d",
+    "model_sha256": "f886d943038b20c5e18d483d2793a025e7b9bccb84873ae00b522440809b5025",
+    "publication_claim_authorized": false,
+    "runner_sha256": "0c64c8d8e3efe78a410ee4d9ff7cc677e284631865283e83dad5a6ef6aab2615",
+    "selection_sha256": "23747a8e5445e4d6fa161447dcb8408d19dd26316ced45d25ac0b0d285af54f5"
+  },
+  "replay": {
+    "action_mix": {
+      "CROP": 26,
+      "SET_RESOLUTION": 35,
+      "STOP": 1208
+    },
+    "confirmation_rows_used": 0,
+    "deployment_authorized": false,
+    "experiment_sha256": "b7e56b459ccab7c291c3039a193e4e55eda76e68e7be8a8c494bb2518d71367d",
+    "ppo_authorized": false,
+    "states": 1269,
+    "status": "ALL_DECISIONS_MATCH"
+  },
+  "image_demo": {
+    "action_key": "resolution:128",
+    "classifier_calls": 2,
+    "cost": {
+      "action_budget": 650,
+      "budget_scope": "after_initial_observation",
+      "initial_observation": 0.25,
+      "remaining_action_budget": 649,
+      "selected_action": 1,
+      "total": 1.25,
+      "unit": "normalized_classifier_compute"
+    },
+    "decision_status": "CORRECTIVE_KL_DEMO_DECISION",
+    "input_hashes": {
+      "checkpoint": "1dc251279a0d0296d3df6b2e47977ddd8c31d4ff1c75fb90c79c2ff684443432",
+      "config": "a471ee817f5eeb7a03508baa5114115323a815093633981763c83481f4fd9c6a",
+      "frozen_protocol": "99540a135ee17beb6559fb7b0b7dd50a412dc25f149cf81c562605c3700fa984",
+      "image": "ffbe4acae55ffecccb4764cfaee5b33a6796a0da854672e7a2374278f70b1f16",
+      "model": "f886d943038b20c5e18d483d2793a025e7b9bccb84873ae00b522440809b5025",
+      "protocol": "b5205568d436beca4babd3a72853a3d97505011fa028707cfc30f2f7a7c39e36",
+      "summary": "9388f98038fe84d4a78567eabb3a97f721857aaf4b3275e628db33e41f9e40ff"
+    }
+  },
+  "active_decision_diagnostics": {
+    "active_states": 61,
+    "harmful_active_states": 11,
+    "conditional_state_harm_rate": 0.18032786885245902,
+    "interpretation": "descriptive active-state rate; distinct from source-average policy risk"
+  },
+  "research_gain_target": 0.01,
+  "research_gain_target_passed": false,
+  "fresh_certification": false,
+  "publication_claim_authorized": false,
+  "confirmation_evaluated": false,
+  "ppo_authorized": false,
+  "deployment_authorized": false
+}
