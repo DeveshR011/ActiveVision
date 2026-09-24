@@ -71,6 +71,8 @@ def test_seal_generate_resume_evaluate_and_exposure_tracking(tmp_path, monkeypat
     checkpoint = tmp_path / "checkpoint.pt"
     torch.save({"backbone": "fake", "state_dict": {}, "calibration": {"0": {"temperature": 1., "threshold": .5}}}, checkpoint)
     plan = save("plan.json", {"checkpoints": {"external": {"0": str(checkpoint)}}, "severities": [0],
+        "checkpoint_mapping_rationale": {"external": "Synthetic classifier for orchestration testing only"},
+        "baseline_rationale": "Synthetic fixed inspection sequence", "uses_confirmation_outcomes_for_selection": False,
         "fixed_action_keys": ["resolution:96"], "cascade_action_keys": ["stop", "resolution:96"], "cascade_confidence": .8})
     seal = tmp_path / "seal.json"
     args = ["seal", "--seal", str(seal)]

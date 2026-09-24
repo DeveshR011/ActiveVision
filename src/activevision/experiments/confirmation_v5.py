@@ -17,7 +17,7 @@ from activevision.artifacts import atomic_write_csv, atomic_write_json, sha256_f
 from activevision.calibration import Calibration
 from activevision.data.degrade import degrade, resolution_scale
 from activevision.data.mvtec import load_image
-from activevision.decision.confirmation import validate_confirmation_manifest, validate_exposure_record
+from activevision.decision.confirmation import validate_confirmation_manifest, validate_exposure_record, validate_plan_rationale
 from activevision.decision.confirmation_attempts import reserve_attempt
 from activevision.decision.inference import load_voi_policy
 from activevision.decision.ledger import build_initial_ledger_rows
@@ -54,6 +54,7 @@ def seal(args):
         min_sources=frozen["confirmation_contract"]["min_sources"])
     validate_exposure_record(args.exposure_record, args.manifest)
     plan = json.loads(args.plan.read_text(encoding="utf-8"))
+    validate_plan_rationale(plan, population.category.unique())
     # Mapping explicit external categories to existing classifiers is part of the seal.
     if set(plan["checkpoints"]) != set(population.category):
         raise ValueError("checkpoint map must cover exactly the external categories")

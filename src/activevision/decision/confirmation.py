@@ -21,6 +21,19 @@ REQUIRED_CONFIRMATION_COLUMNS = (
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 
 
+def validate_plan_rationale(plan: dict, categories) -> None:
+    """Require an explicit pre-evaluation mapping rationale, not proof of transfer."""
+    rationale = plan.get("checkpoint_mapping_rationale")
+    if not isinstance(rationale, dict) or set(rationale) != set(categories):
+        raise ValueError("checkpoint mapping rationale must cover every external category")
+    if any(not isinstance(value, str) or not value.strip() for value in rationale.values()):
+        raise ValueError("checkpoint mapping rationales cannot be blank")
+    if not isinstance(plan.get("baseline_rationale"), str) or not plan["baseline_rationale"].strip():
+        raise ValueError("baseline selection requires a rationale")
+    if plan.get("uses_confirmation_outcomes_for_selection") is not False:
+        raise ValueError("mapping/baseline selection must not use confirmation outcomes")
+
+
 def validate_exposure_record(path: Path, manifest_path: Path) -> dict:
     """Validate a custodian declaration; never represent it as proof of no exposure."""
     from activevision.artifacts import sha256_file

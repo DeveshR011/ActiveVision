@@ -1,0 +1,38 @@
+{
+  "base_protocol_sha256": "99540a135ee17beb6559fb7b0b7dd50a412dc25f149cf81c562605c3700fa984",
+  "config": {
+    "l2_regularization": 1,
+    "learning_rate": 0.06,
+    "max_iter": 120,
+    "max_leaf_nodes": 31,
+    "objective": "regression"
+  },
+  "design": {
+    "calibration_outcomes_permitted": false,
+    "confirmation_permitted": false,
+    "development_folds": 3,
+    "experiment": "development_joint_utility_and_harm_filter",
+    "max_active_source_weighted_harm": 0.1,
+    "max_policy_source_mean_harm": 0.1,
+    "minimum_gain": 0.01,
+    "predicted_harm_caps": [
+      0.025,
+      0.05,
+      0.1,
+      0.2
+    ],
+    "schema_version": 1,
+    "selection_scores_are_not_certification": true,
+    "utility_margins": [
+      0,
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.5
+    ]
+  },
+  "implementation_sha256": "ef900393efe05740bd864e2601fea0341db541b32be4e1f0e069cf8f0f7fecd4",
+  "ledger_sha256": "e46d35538a3a50384c3a62b5c3811cffe24c0efe2226ec96744795a76636e88d",
+  "model_sha256": "f886d943038b20c5e18d483d2793a025e7b9bccb84873ae00b522440809b5025"
+}

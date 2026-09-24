@@ -521,3 +521,40 @@ baselines; then evaluate untouched confirmation, category-transfer and restorati
 gates. Only passing research gates can justify the PPO pilot and subsequent
 seeded comparisons. Deployment additionally requires supported abstention-risk
 calibration. The working corrective demo does not remove these requirements.
+
+### Joint utility and active-harm development screen
+
+`voi_active_harm` fits both utility and harm heads within each source-grouped
+development fold. It compares the fixed 24 combinations in
+`configs/voi_active_harm_v1.json`, requiring gain >= 0.01, average policy harm
+<= 0.10, and active source-weighted harm <= 0.10. The last quantity is the ratio
+of average within-source harm to average within-source action rate. The separate
+raw active-state harm rate is also reported. These are selection estimates, not
+confidence bounds, guarantees, or category-held-out results.
+
+```powershell
+py -3.14 -m activevision.experiments.voi_active_harm `
+  --run outputs/expanded_voi_v5_run1 `
+  --ledger outputs/expanded_calibration_v1/unified_action_ledger.csv `
+  --output outputs/voi_active_harm_new_run
+```
+
+The completed v1 search returned **DEVELOPMENT_NO_GO**. Its highest-gain setting
+scored 0.045382 but had 14.895% active source-weighted harm (15.504% raw active-state
+harm). The best setting meeting the active harm limit gained only 0.001279,
+below the 0.01 requirement. No candidate was promoted, no new calibration outcomes
+were used, and no confirmation was evaluated. Full scores and frozen experiment
+metadata are tracked in `artifacts/voi_active_harm_v1_{result,protocol}.json`.
+
+New confirmation seals additionally require `checkpoint_mapping_rationale`, a
+nonblank explanation for every external category, `baseline_rationale`, and
+`uses_confirmation_outcomes_for_selection: false` in the plan. These are explicit
+declarations, not independent proof that a cross-dataset classifier is suitable.
+Existing historical seals retain their original meaning.
+
+Fresh calibration and confirmation remain blocked on experimental inputs and a
+successful method, not missing permission flags. The VisA acquisition declaration
+does not supply category-compatible classifiers, validate an arbitrary mapping
+to MVTec classifiers, or make exposed calibration outcomes fresh. Do not overwrite
+the original protocol, recycle calibration as independent evidence, or generate
+confirmation outcomes before those decisions are justified and sealed.
