@@ -1,0 +1,14 @@
+{
+  "counts": {
+    "calibration": 1080,
+    "development": 540,
+    "train": 7267,
+    "val": 1814
+  },
+  "plan_sha256": "f6f87416902353e308035041c3c52bda984d0135abfd5d293dccbe2a8af549f1",
+  "status": "VISA_RESERVED_NOT_TRAINED",
+  "confirmation_sources_reserved": 120,
+  "confirmation_evaluated": false,
+  "calibration_outcomes_generated": false,
+  "scope": "reservation_verified_before_training_not_a_completion_report"
+}

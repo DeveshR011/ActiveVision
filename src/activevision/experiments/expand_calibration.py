@@ -107,7 +107,7 @@ def run(args):
         _run(args)
 
 
-def _run(args):
+def _run(args, *, plan_verifier=None, outcome_splits=None, standalone=False):
     if not args.authorize_training:
         raise ValueError("run requires --authorize-training")
     import torch
@@ -117,7 +117,7 @@ def _run(args):
     from activevision.data.splits import Sample, SplitManifest
     from activevision.decision.ledger import build_initial_ledger_rows
     from activevision.decision.protocol import load_voi_protocol
-    from activevision.decision.readiness_v5 import audit_v5_table
+    from activevision.decision.readiness_v5 import audit_v5_table, validate_outcomes
     from activevision.decision.ranking_safety import calibration_feasibility
     from activevision.decision.splits import sample_id
     from activevision.decision.unified import _inspection_rows
@@ -127,7 +127,7 @@ def _run(args):
     from activevision.rl.inference import BatchedPredictor
     from activevision.seeding import set_seed
 
-    plan = verify_plan(args.plan)
+    plan = (plan_verifier or verify_plan)(args.plan)
     config, env, _ = load_rl_config(Path(plan["config"]))
     protocol = load_voi_protocol(Path(plan["protocol"]))
     if config.device == "cuda" and not torch.cuda.is_available():
@@ -177,8 +177,10 @@ def _run(args):
                 atomic_write_json(marker, {"plan_sha256": plan_hash, "checkpoint_sha256": sha256_file(checkpoint),
                     "training_history": history, "classifier_manifest": asdict(manifest)})
             runner = ClassifierRunner(model, device=config.device)
-            for severity in config.severities:
-                block = directory / f"outcomes_{category}_sev{severity}.csv"
+            jobs = [(split, severity) for split in (outcome_splits or ["calibration"]) for severity in config.severities]
+            for outcome_split, severity in jobs:
+                prefix = f"{outcome_split}_" if standalone else ""
+                block = directory / f"outcomes_{prefix}{category}_sev{severity}.csv"
                 receipt_path = block.with_suffix(".json")
                 binding = {"plan_sha256": plan_hash, "checkpoint_sha256": sha256_file(checkpoint)}
                 if block.exists() and receipt_path.exists():
@@ -190,7 +192,8 @@ def _run(args):
                 predictor = BatchedPredictor(runner, max_batch=config.batch_size,
                     calibration=Calibration.from_dict(calibrations[str(severity)]))
                 rows = []
-                for index, source in enumerate(splits["calibration"]):
+                offset = len(splits.get("development", [])) if outcome_split == "calibration" and standalone else 0
+                for index, source in enumerate(splits[outcome_split], start=offset):
                     image = load_image(Path(source["path"]))
                     if config.degrade_axis and severity > 0:
                         image = degrade(image, config.degrade_axis, severity, index,
@@ -203,7 +206,7 @@ def _run(args):
                 table = pd.concat([_inspection_rows(pd.DataFrame(rows), profile=name,
                     budget=value.compute_budget, protocol=protocol) for name, value in protocol.hardware_profiles.items()], ignore_index=True)
                 table["schema_version"] = 1
-                table["protocol_split"] = "calibration"
+                table["protocol_split"] = outcome_split
                 atomic_write_csv(block, table)
                 atomic_write_json(receipt_path, {**binding, "csv_sha256": sha256_file(block)})
                 frames.append(table)
@@ -211,6 +214,18 @@ def _run(args):
             del runner, model
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
+        if standalone:
+            combined = pd.concat(frames, ignore_index=True)
+            validate_outcomes(combined)
+            stage_name = "_".join(outcome_splits)
+            ledger_path = directory / f"{stage_name}_ledger.csv"
+            atomic_write_csv(ledger_path, combined)
+            atomic_write_json(directory / "status.json", {"status": f"VISA_{stage_name.upper()}_READY",
+                "plan_sha256": plan_hash, "ledger_sha256": sha256_file(ledger_path),
+                "sources": int(combined.sample_id.nunique()), "rows": len(combined),
+                "calibration_outcomes_generated": "calibration" in outcome_splits,
+                "confirmation_evaluated": False, "ppo_authorized": False, "deployment_authorized": False})
+            return
         old = pd.read_csv(plan["predecessor_ledger"])
         # Complete digest column also preserves freezer non-overlap verification.
         hashes = {value: sha256_file(Path(value)) for value in old.sample_path.unique()}

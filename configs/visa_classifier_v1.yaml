@@ -1,0 +1,50 @@
+# Supervised VisA experiment, not the official anomaly-detection benchmark.
+dataset_root: data/external/visa_training_v1/images
+output_dir: outputs/visa_experiment_v1
+categories: [candle, capsules, cashew, chewinggum, fryum, macaroni1, macaroni2, pcb1, pcb2, pcb3, pcb4, pipe_fryum]
+backbone: resnet18
+pretrained: true
+image_size: 128
+batch_size: 64
+epochs: 30
+learning_rate: 0.001
+weight_decay: 0.0001
+seed: 0
+seeds: [0]
+device: cuda
+num_workers: 0
+degrade_axis: blur
+severities: [0, 2, 4]
+n_synthetic_positives: 0
+split_ratios: [0.6, 0.2, 0.2]
+zoom_levels: [0.5, 0.25]
+min_crop_size: 32
+headroom_threshold_pp: 2.0
+cascade:
+  resolutions: [64, 96, 128]
+  thresholds: [0.95, 0.90]
+env:
+  max_steps: 8
+  base_resolution: 128
+  resolution_levels: [64, 128]
+  degrade_axis: blur
+  degrade_severity: 0
+  hardware_profile: resident
+  compute_budget: 650.0
+  target_risk: 0.10
+  human_review_cost: 0.50
+  restoration_initial_state_only: true
+reward:
+  correct: 1.0
+  cost_weight: 0.05
+  incorrect: -1.0
+  timeout_penalty: -0.25
+ppo:
+  total_timesteps: 30000
+  n_steps: 32
+  n_envs: 4
+  batch_size: 32
+  learning_rate: 0.0003
+  ent_coef: 0.01
+  vec_env: batched
+  policy_device: cpu

@@ -1,5 +1,9 @@
 # V5 workflow and remaining research gates
 
+The separately authorized supervised VisA experiment is documented in
+[VOI_VISA_WORKFLOW.md](VOI_VISA_WORKFLOW.md). It preserves the 120 confirmation
+sources and does not replace or relabel the existing MVTec evidence.
+
 Use the canonical runner with `-VOIVersion 5`; omitting the option retains v4.
 The v5 route audits by default. `-StartTraining` fits VOI after a successful audit.
 It does not authorize PPO. Readiness writes a separate file so an audit cannot
