@@ -108,6 +108,52 @@ A separately sealed confirmation comparison and research verdict remain necessar
 Do not merge these outcomes into the exposed MVTec calibration experiment or
 change a method after seeing the reserved outcomes while still calling them fresh.
 
+## Canonical VisA routing and release
+
+The main runner supports `-Dataset visa -VisaStage audit` with explicit
+`-VisaPlan`; it never uses MVTec defaults on this route. Other stages are
+`fit-freeze` (requires `-StartTraining`, plan and new `-VisaOutput`), `collect`
+(requires `-VisaFrozen` and `-AuthorizeCalibration`), `calibrate` (frozen policy
+and new output), and `prepare-confirmation` (plan, `-VisaBaselines`, output).
+
+Baseline JSON explicitly supplies `fixed_action_keys`, `cascade_action_keys`
+(starting with `stop`), `cascade_confidence`, `severities`, `baseline_rationale`,
+and `uses_confirmation_outcomes_for_selection: false`. Actions and severities
+must exist in development. Preparation seals same-category classifier mappings,
+verified checkpoint hashes, baseline settings and config/protocol/population
+hashes. Identical repeats are allowed; changes require a new versioned filename.
+This is preparation only, not a legacy v5 evaluation seal. No confirmation labels
+or predictions are consumed. A joint-policy confirmation evaluation adapter and
+passing gates remain required; the VisA route rejects `-EvaluateConfirmation`.
+The scope remains held-out VisA, not unseen-dataset transfer.
+
+`configs/visa_confirmation_baselines_v1.json` is an explicit **untuned** reference
+chosen after calibration v1 failed and before any confirmation evaluation. It
+does not satisfy a research gate requiring a development-tuned cascade. Use it
+with `-VisaBaselines` to reproduce `outputs/visa_confirmation_preparation_v1.json`.
+
+```powershell
+py -3.14 -m activevision.experiments.visa_workflow export `
+  --bundle outputs/visa_joint_certified_v1 --archive outputs/visa_joint_release_v1.zip
+py -3.14 -m activevision.experiments.visa_workflow restore `
+  --archive outputs/visa_joint_release_v1.zip --output outputs/visa_joint_restored_v1
+py -3.14 -m activevision.experiments.visa_workflow verify `
+  --bundle outputs/visa_joint_restored_v1
+```
+
+The archive contains predictors, contract, selection evidence, verdict, selected
+outcomes and integrity manifests. Images and classifier weights are excluded:
+it supports candidate-table inference, not image execution or collecting data on
+a new machine. Recorded plan paths remain provenance only for restored inference.
+Use the matching source implementation and scikit-learn version in the contract.
+Restore rejects overwrites, unexpected/duplicate/traversal members and hash
+mismatches before model loading. Only restore trusted archives: joblib can execute
+code, and hashes are not signatures. Review local provenance before sharing.
+Failed-gate bundles remain inspectable but cannot decide.
+
+The v1 calibration population is now exposed. A new model cannot call those
+outcomes fresh; collection locks reject policy substitution.
+
 ## What remains after classifiers finish
 
 1. Select and freeze a useful VOI method on the new development ledger.

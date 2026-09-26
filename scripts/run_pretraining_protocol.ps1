@@ -1,4 +1,11 @@
 param(
+    [ValidateSet("mvtec", "visa")][string]$Dataset = "mvtec",
+    [ValidateSet("audit", "fit-freeze", "collect", "calibrate", "prepare-confirmation")][string]$VisaStage = "audit",
+    [string]$VisaPlan = "",
+    [string]$VisaFrozen = "",
+    [string]$VisaOutput = "",
+    [string]$VisaBaselines = "",
+    [switch]$AuthorizeCalibration,
     [ValidateSet(4, 5)][int]$VOIVersion = 4,
     [string]$FrozenVOIProtocol = "outputs/mvtec/voi_protocol_v5.json",
     [string]$VOIInput = "outputs/mvtec/unified_action_ledger.csv",
@@ -15,6 +22,34 @@ param(
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $RepoRoot
+if ($Dataset -eq "visa") {
+    if ($EvaluateConfirmation -or $Force) { throw "VisA route does not allow confirmation evaluation or forced overwrite." }
+    if (-not $VisaPlan -and $VisaStage -in @("audit", "fit-freeze", "prepare-confirmation")) { throw "VisA requires -VisaPlan" }
+    if (-not $VisaFrozen -and $VisaStage -in @("collect", "calibrate")) { throw "VisA requires -VisaFrozen" }
+    if (-not $VisaOutput -and $VisaStage -in @("fit-freeze", "calibrate", "prepare-confirmation")) { throw "VisA requires -VisaOutput" }
+    $visaArgs = @("-m", "activevision.experiments.voi_joint_lifecycle", $VisaStage)
+    switch ($VisaStage) {
+        "audit" { $visaArgs = @("-m", "activevision.experiments.visa_workflow", "audit", "--plan", $VisaPlan) }
+        "fit-freeze" {
+            if ($StartTraining -ne $true) { throw "Fit requires -StartTraining" }
+            $visaArgs += @("--plan", $VisaPlan, "--output", $VisaOutput, "--authorize-training")
+        }
+        "collect" {
+            if (-not $AuthorizeCalibration) { throw "Collection requires -AuthorizeCalibration" }
+            $visaArgs += @("--frozen", $VisaFrozen, "--authorize-calibration")
+        }
+        "calibrate" { $visaArgs += @("--frozen", $VisaFrozen, "--output", $VisaOutput) }
+        "prepare-confirmation" {
+            if (-not $VisaBaselines) { throw "Preparation requires explicit -VisaBaselines" }
+            $visaArgs = @("-m", "activevision.experiments.visa_workflow", "prepare-confirmation", "--plan", $VisaPlan, "--baselines", $VisaBaselines, "--output", $VisaOutput)
+        }
+    }
+    & py -3.14 @visaArgs
+    if ($LASTEXITCODE -ne 0) { throw "VisA stage failed with exit code $LASTEXITCODE" }
+    Write-Host "Research authorization: NOT GRANTED by this stage; inspect its verdict."
+    Write-Host "Autonomous deployment: BLOCKED"
+    return
+}
 $OutputDir = Join-Path $RepoRoot "outputs\mvtec"
 $RunDir = Join-Path $RepoRoot "outputs\protocol"
 if ($RunDirectory) { $RunDir = [IO.Path]::GetFullPath($RunDirectory) }

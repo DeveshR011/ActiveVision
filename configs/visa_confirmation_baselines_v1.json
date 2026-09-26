@@ -1,0 +1,9 @@
+{
+  "fixed_action_keys": ["stop", "resolution:128", "crop:0"],
+  "cascade_action_keys": ["stop", "resolution:128", "crop:0"],
+  "cascade_confidence": 0.9,
+  "severities": [0, 2, 4],
+  "baseline_rationale": "Untuned inspection reference specified after the v1 calibration NO_GO and before confirmation evaluation. Compare STOP, full-image resolution 128 and the first predefined crop. The cascade uses this fixed order and confidence 0.9; it is not a development-tuned cascade and cannot satisfy a gate requiring one.",
+  "uses_confirmation_outcomes_for_selection": false,
+  "baseline_status": "untuned_reference_not_tuned_cascade"
+}
