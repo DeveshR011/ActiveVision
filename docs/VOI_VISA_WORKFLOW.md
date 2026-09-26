@@ -45,14 +45,28 @@ fits a VOI estimator, or launches PPO. A completed stage reports
 `VISA_DEVELOPMENT_READY`; this is not training or deployment authorization for a
 VOI controller.
 
-After selecting a method on development data, freeze an uncalibrated
-`RankedVOIEstimator` fitted on exactly those development sources. The later
-collection command is deliberately separate:
+Use the isolated joint-policy lifecycle after development outcomes finish.
+The first command screens margin/harm-cutoff pairs using source-grouped
+development folds, then fits and freezes only a passing candidate. It does not
+read calibration outcomes. A failed screen exports diagnostics but **no model**.
+Use a new versioned output directory; existing freezes are never overwritten.
 
 ```powershell
-py -3.14 -m activevision.experiments.visa_experiment collect-calibration `
-  --frozen-model <development-selected-uncalibrated-model.joblib> `
+py -3.14 -m activevision.experiments.voi_joint_lifecycle fit-freeze `
+  --plan outputs/visa_experiment_v1/plan.json `
+  --output outputs/visa_joint_v1 --authorize-training
+
+# Only after DEVELOPMENT_POLICY_FROZEN:
+py -3.14 -m activevision.experiments.voi_joint_lifecycle collect `
+  --frozen outputs/visa_joint_v1 `
   --authorize-calibration
+
+py -3.14 -m activevision.experiments.voi_joint_lifecycle calibrate `
+  --frozen outputs/visa_joint_v1 --output outputs/visa_joint_certified_v1
+
+# Only a CALIBRATION_PASS bundle permits this offline decision command:
+py -3.14 -m activevision.experiments.voi_joint_lifecycle decide `
+  --bundle outputs/visa_joint_certified_v1 --candidates candidates.csv
 ```
 
 This requires all 12 existing, verified classifier checkpoints. It checks the
@@ -63,8 +77,34 @@ allowed; substitution is rejected. The policy file must be a trusted local
 artifact because joblib deserialization can execute code. Recorded training
 groups are provenance metadata, not independent proof of training history.
 
-Fresh outcomes alone do not constitute calibration certification. A new VOI
-protocol, fitting/calibration audit and research verdict remain necessary.
+The additional `joint_lifecycle_lock.json` binds the selected margin/cutoff,
+implementation, and certification rule before collection. A legacy collection
+cannot be retrospectively declared fresh under this lifecycle. Resume is allowed
+only with the identical binding. Do not rerun the completed classifier stage
+after changing its implementation: its original runner contract remains frozen.
+
+Selection, calibration, and inference use the same rule: positive utility after
+the fixed margin, predicted mean harm below the fixed cutoff, affordable actions,
+and exact-zero STOP fallback. Mean harm is a filtering score, **not** a conformal
+per-action guarantee. Certification does not refit predictors or search thresholds;
+the exported model is byte-identical to the development freeze.
+
+Certification averages repeated states within each source and uses simultaneous
+Hoeffding bounds for source-average harm and action rate (total delta 0.05).
+The active-harm upper bound is the harm upper bound divided by the action-rate
+lower bound. Both risk bounds must be at most 10%, with observed paired gain at
+least 0.01. This assumes independent source images from the target population;
+deduplication cannot prove that assumption. Utility gain is descriptive, not a
+confidence-certified performance improvement. Sparse action use can still fail.
+
+The release includes frozen predictors, rule, selection evidence, calibration
+verdict, selected outcomes and integrity hashes. Load only trusted local bundles:
+hashes detect accidental changes, not malicious replacement of the entire bundle.
+`LoadedJointPolicy.decide` rejects target-only inputs and failed calibration.
+It is an offline adapter, not autonomous-deployment authorization.
+
+Fresh calibration passing alone does not authorize confirmation, PPO or deployment.
+A separately sealed confirmation comparison and research verdict remain necessary.
 Do not merge these outcomes into the exposed MVTec calibration experiment or
 change a method after seeing the reserved outcomes while still calling them fresh.
 

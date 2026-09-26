@@ -166,6 +166,13 @@ def run(args):
 
 
 def collect_calibration(args):
+    if not args.authorize_calibration:
+        raise ValueError("collection requires --authorize-calibration")
+    with run_heartbeat(args.plan.parent):
+        collect_calibration_locked(args)
+
+
+def collect_calibration_locked(args):
     """Lock an uncalibrated development-only predictor before computing outcomes."""
     if not args.authorize_calibration:
         raise ValueError("collection requires --authorize-calibration")
@@ -173,34 +180,34 @@ def collect_calibration(args):
     from activevision.decision.ranking import RankedVOIEstimator
     from activevision.decision.splits import sample_id
     from activevision.experiments.expand_calibration import _run
-    with run_heartbeat(args.plan.parent):
-        plan = verify_plan(args.plan)
-        model = joblib.load(args.frozen_model)
-        dev_sources = {sample_id(category, row["path"]) for category, splits in plan["categories"].items()
-                       for row in splits["development"]}
-        if (not isinstance(model, RankedVOIEstimator) or model.utility_model is None or model.harm_bound is None
-                or model.harm_bound.training_groups != frozenset(dev_sources)
-                or model.harm_threshold is not None or model.harm_bound.correction is not None):
-            raise ValueError("freeze an uncalibrated policy fitted on exactly the reserved development sources")
-        checkpoints = {}
-        for category in plan["categories"]:
-            checkpoint = args.plan.parent / f"baseline_{category}_s0.pt"
-            receipt = json.loads(checkpoint.with_suffix(".json").read_text())
-            digest = sha256_file(checkpoint)
-            if receipt["checkpoint_sha256"] != digest or receipt["plan_sha256"] != sha256_file(args.plan):
-                raise ValueError("classifier checkpoint is missing or not bound to this plan")
-            checkpoints[category] = digest
-        lock_path = args.plan.parent / "calibration_lock.json"
-        lock = {"plan_sha256": sha256_file(args.plan), "model_sha256": sha256_file(args.frozen_model),
-            "checkpoints": checkpoints, "confirmation_evaluated": False,
-            "purpose": "single_frozen_policy_fresh_calibration_outcome_collection"}
-        if lock_path.exists():
-            if json.loads(lock_path.read_text()) != lock:
-                raise ValueError("calibration already bound to another policy; cannot call it fresh again")
-        else:
-            atomic_write_json(lock_path, lock)
-        args.authorize_training = True  # Existing verified checkpoints only; none can be absent above.
-        _run(args, plan_verifier=verify_plan, outcome_splits=["calibration"], standalone=True)
+    # Caller holds the collection directory's process lock.
+    plan = verify_plan(args.plan)
+    model = joblib.load(args.frozen_model)
+    dev_sources = {sample_id(category, row["path"]) for category, splits in plan["categories"].items()
+                   for row in splits["development"]}
+    if (not isinstance(model, RankedVOIEstimator) or model.utility_model is None or model.harm_bound is None
+            or model.harm_bound.training_groups != frozenset(dev_sources)
+            or model.harm_threshold is not None or model.harm_bound.correction is not None):
+        raise ValueError("freeze an uncalibrated policy fitted on exactly the reserved development sources")
+    checkpoints = {}
+    for category in plan["categories"]:
+        checkpoint = args.plan.parent / f"baseline_{category}_s0.pt"
+        receipt = json.loads(checkpoint.with_suffix(".json").read_text())
+        digest = sha256_file(checkpoint)
+        if receipt["checkpoint_sha256"] != digest or receipt["plan_sha256"] != sha256_file(args.plan):
+            raise ValueError("classifier checkpoint is missing or not bound to this plan")
+        checkpoints[category] = digest
+    lock_path = args.plan.parent / "calibration_lock.json"
+    lock = {"plan_sha256": sha256_file(args.plan), "model_sha256": sha256_file(args.frozen_model),
+        "checkpoints": checkpoints, "confirmation_evaluated": False,
+        "purpose": "single_frozen_policy_fresh_calibration_outcome_collection"}
+    if lock_path.exists():
+        if json.loads(lock_path.read_text()) != lock:
+            raise ValueError("calibration already bound to another policy; cannot call it fresh again")
+    else:
+        atomic_write_json(lock_path, lock)
+    args.authorize_training = True  # Existing verified checkpoints only; none can be absent above.
+    _run(args, plan_verifier=verify_plan, outcome_splits=["calibration"], standalone=True)
 
 
 def main(argv=None):

@@ -11,9 +11,10 @@ from sklearn.model_selection import GroupKFold
 
 from activevision.artifacts import atomic_write_json, sha256_file
 from activevision.decision.inference import load_voi_policy
+from activevision.decision.joint_policy import select_joint_actions
 from activevision.decision.model import TARGET_COLUMN
 from activevision.decision.ranking import (
-    _regressor, choose_actions, engineer_transfer_features, fit_utility, stop_relative_scores,
+    _regressor, engineer_transfer_features, fit_utility, stop_relative_scores,
 )
 from activevision.decision.readiness_v5 import validate_outcomes
 
@@ -56,7 +57,7 @@ def screen(development, config, design):
     candidates = []
     for margin in design["utility_margins"]:
         for cap in design["predicted_harm_caps"]:
-            selected = choose_actions(development, scores - margin, harms, cap)
+            selected = select_joint_actions(development, scores, harms, margin, cap)
             metrics = policy_metrics(selected, baseline)
             eligible = (metrics["action_rate"] > 0 and metrics["gain"] >= design["minimum_gain"]
                 and metrics["policy_source_mean_harm"] <= design["max_policy_source_mean_harm"]
