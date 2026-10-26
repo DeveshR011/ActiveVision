@@ -154,6 +154,37 @@ Failed-gate bundles remain inspectable but cannot decide.
 The v1 calibration population is now exposed. A new model cannot call those
 outcomes fresh; collection locks reject policy substitution.
 
+## Joint policy v2: certification-aware development selection
+
+The v1 joint policy failed fresh calibration only on its active-harm bound
+(0.145 against 0.10). Development-only diagnostics show that the v1
+ratio-of-Hoeffding-bounds certificate cannot pass at any realistic source
+count, and that v1 selection ignored certification slack. The
+[v2 design](superpowers/specs/2026-10-26-visa-joint-v2-design.md) changes
+three things and keeps every target:
+
+- **Certificate.** One empirical-Bernstein bound on the source-level excess
+  active harm `h - 0.1·a` (δ 0.025), plus policy harm ≤ 0.10 (δ 0.025) and
+  gain ≥ 0.01.
+- **Rule.** A penalised score `utility − λ·harm − margin` with an optional
+  resolution-only action set. λ = 0 with all actions reproduces v1.
+- **Selection.** Each cell must pass the certificate in ≥ 80% of source
+  bootstraps at the pre-declared `N_plan = 1500`. A nested source-fold
+  guard must keep the mean held-out pass probability at ≥ 0.60.
+
+```powershell
+py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
+  --plan outputs/visa_experiment_v1/plan.json `
+  --output outputs/visa_joint_v2 --authorize-training
+```
+
+This step reads only the development ledger and refuses an existing output
+directory. It has no collect or calibrate stage. A `DEVELOPMENT_NO_GO` exports
+no model. A `DEVELOPMENT_POLICY_FROZEN` bundle is still not certified: fresh
+certification needs an untouched population, and choosing one is an open
+decision recorded in the design. The v1 calibration and confirmation sources
+remain unusable for this purpose.
+
 ## What remains after classifiers finish
 
 1. Select and freeze a useful VOI method on the new development ledger.

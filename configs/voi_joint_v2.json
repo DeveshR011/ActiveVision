@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "experiment": "visa_joint_v2_certification_aware_development_selection",
+  "spec": "docs/superpowers/specs/2026-10-26-visa-joint-v2-design.md",
+  "ranker": {"max_leaf_nodes": 31, "l2_regularization": 1.0, "learning_rate": 0.06,
+             "max_iter": 120, "objective": "regression"},
+  "development_folds": 5,
+  "utility_margins": [0.0, 0.05, 0.1],
+  "predicted_harm_caps": [0.025, 0.05, 0.1],
+  "harm_penalties": [0.0, 1.0, 2.0],
+  "action_sets": {"all": null, "resolution_only": ["SET_RESOLUTION"]},
+  "certificate": {
+    "method": "source_empirical_bernstein_excess_active_harm_and_policy_harm",
+    "active_harm_limit": 0.1,
+    "max_policy_harm": 0.1,
+    "delta_active": 0.025,
+    "delta_policy": 0.025,
+    "minimum_gain": 0.01,
+    "no_refit": true,
+    "no_threshold_search": true
+  },
+  "n_plan": 1500,
+  "projection_sizes": [1080, 1500, 2000, 3000],
+  "bootstrap_draws": 2000,
+  "bootstrap_seed": 20261026,
+  "minimum_pass_probability": 0.8,
+  "guard_folds": 5,
+  "minimum_guard_pass_probability": 0.6,
+  "calibration_outcomes_permitted": false,
+  "confirmation_permitted": false,
+  "selection_scores_are_not_certification": true
+}
