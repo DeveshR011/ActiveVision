@@ -317,9 +317,7 @@ a final confirmatory claim requires newly frozen external or untouched data.
 - **No deployable VOI policy is claimed.** A fitted safety-gated estimator now
   exists, but it does not beat the paired cascade or pass every category fold.
   The separate abstention/deployment gate also remains unsupported.
-
 ## 11. Provenance
-
 - 509 tests pass, 1 skipped. Ruff and package builds pass locally.
 - The §11.4 regression guard is **armed** (4 passed, 0 skipped). It had been
   was disarmed: `_find_reference` returned the first file in directory
