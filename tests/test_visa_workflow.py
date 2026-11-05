@@ -1,3 +1,4 @@
+import json
 import zipfile
 from pathlib import Path
 import shutil
@@ -123,3 +124,61 @@ def test_confirmation_preparation_same_category_immutable_and_no_evaluation(tmp_
     checkpoint.write_bytes(b"changed")
     with pytest.raises(ValueError, match="receipt mismatch"):
         workflow.prepare_confirmation(plan_path, baselines, tmp_path / "new.json")
+
+
+def _release_archive(tmp_path, monkeypatch, tamper=False):
+    status = {"calibration": "CALIBRATION_PASS"}
+    monkeypatch.setattr(workflow, "verify_release", lambda directory: status)
+    source = tmp_path / "source"
+    source.mkdir()
+    files = {}
+    for name in workflow.RELEASE_FILES:
+        (source / name).write_text(name)
+        files[name] = sha256_file(source / name)
+    if tamper:
+        files["model.joblib"] = "0" * 64
+    archive = tmp_path / "release.zip"
+    with zipfile.ZipFile(archive, "w") as target:
+        for name in workflow.RELEASE_FILES:
+            target.write(source / name, name)
+        target.writestr("bundle_manifest.json", json.dumps(
+            {"schema": "visa_joint_release_v1", "status": status, "files": files}))
+    return archive
+
+
+def _acl(path):
+    listing = subprocess.run(["icacls", str(path)], capture_output=True, text=True, check=True).stdout
+    return {line.strip() for line in listing.replace(str(path), "").splitlines()}
+
+
+@pytest.mark.skipif(shutil.which("icacls") is None, reason="Windows ACLs only")
+def test_restored_bundle_keeps_destination_permissions(tmp_path, monkeypatch):
+    # An owner-only staging ACL must not survive the rename: it locks the bundle
+    # away from any other identity, including a later session of the same user.
+    archive = _release_archive(tmp_path, monkeypatch)
+    parent = tmp_path / "restored"
+    parent.mkdir()
+    # tmp_path is itself owner-only, so add an inheritable grant a staging ACL would lose.
+    subprocess.run(["icacls", str(parent), "/grant", "*S-1-5-32-545:(OI)(CI)(RX)"],
+                   capture_output=True, check=True)
+    (parent / "plain").mkdir()
+    workflow.restore_release(archive, parent / "bundle")
+    assert any("Users" in entry for entry in _acl(parent / "plain"))
+    assert _acl(parent / "bundle") == _acl(parent / "plain")
+
+
+def test_restore_leaves_nothing_behind_on_failure(tmp_path, monkeypatch):
+    archive = _release_archive(tmp_path, monkeypatch, tamper=True)
+    parent = tmp_path / "restored"
+    parent.mkdir()
+    with pytest.raises(ValueError, match="hash mismatch"):
+        workflow.restore_release(archive, parent / "bundle")
+    assert list(parent.iterdir()) == []
+
+
+def test_restore_succeeds_and_preserves_members(tmp_path, monkeypatch):
+    archive = _release_archive(tmp_path, monkeypatch)
+    output = tmp_path / "restored" / "bundle"
+    assert workflow.restore_release(archive, output) == {"calibration": "CALIBRATION_PASS"}
+    assert sorted(path.name for path in output.iterdir()) == sorted(workflow.RELEASE_FILES)
+    assert [path.name for path in output.parent.iterdir()] == ["bundle"]

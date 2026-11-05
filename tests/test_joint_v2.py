@@ -175,3 +175,155 @@ def test_guard_failure_exports_no_model(tmp_path, monkeypatch):
 def test_cli_requires_explicit_authorization():
     with pytest.raises(SystemExit):
         v2.main(["fit-freeze", "--plan", "missing", "--output", "missing"])
+
+
+def test_frozen_policy_applies_the_selected_penalty_and_action_set():
+    rows = _two_actions(groups=4)
+    policy = PenalisedJointPolicy(v2.RankerConfig(3, 1., max_iter=3), .01, 1., 2., ["RESOLUTION"]).fit(_ledger(groups=30))
+    harms = policy.harm_bound.predict_mean(v2.engineer_transfer_features(rows))
+    expected = select_penalised_actions(rows, policy.predict(rows), harms, .01, 1., 2., ("RESOLUTION",))
+    pd.testing.assert_frame_equal(policy.select(rows), expected)
+    assert "CROP" not in set(policy.select(rows).action_kind)
+
+
+def test_chunked_bootstrap_matches_each_draw_certified_alone():
+    design = v2.load_design()
+    rng = np.random.default_rng(5)
+    sources = _sources(rng.binomial(1, .04, 200) * 1., rng.binomial(1, .6, 200) * 1., rng.normal(.05, .01, 200))
+    n, draws = 3000, rng.integers(0, 200, (1400, 3000))
+    assert len(np.array_split(draws, len(draws) * n // 2_000_000)) > 1
+    expected = np.mean([v2.certify(sources.iloc[draw], design)["passed"] for draw in draws])
+    assert v2.pass_probability(sources, n, draws, design) == pytest.approx(expected)
+
+
+def test_choose_requires_action_then_breaks_ties_by_harm_then_margin():
+    cell = {"gain": .05, "action_rate": .5, "active_source_weighted_harm": .04, "pass_probability": .9, "margin": 0.}
+    assert v2.choose([dict(cell, action_rate=0., active_source_weighted_harm=None)], .8) is None
+    assert v2.choose([dict(cell, pass_probability=.79)], .8) is None
+    assert v2.choose([dict(cell, active_source_weighted_harm=.03), cell], .8)["active_source_weighted_harm"] == .03
+    assert v2.choose([cell, dict(cell, margin=.1)], .8)["margin"] == .1
+    assert v2.choose([cell, dict(cell, gain=.06, active_source_weighted_harm=.09)], .8)["gain"] == .06
+
+
+def test_source_outcomes_requires_paired_baseline_and_averages_within_source():
+    selected = pd.DataFrame({"sample_id": ["a", "a", "b"], "action_kind": ["STOP", "CROP", "STOP"],
+        v2.TARGET_COLUMN: [1., 0., 1.], "harmful_probability": [0., 1., 0.]})
+    sources = v2.source_outcomes(selected, pd.Series({"a": .25, "b": 1.}))
+    assert sources.loc["a"].to_dict() == {"h": .5, "a": .5, "g": .25}
+    assert sources.loc["b"].to_dict() == {"h": 0., "a": 0., "g": 0.}
+    with pytest.raises(ValueError, match="paired STOP"):
+        v2.source_outcomes(selected, pd.Series({"a": .25}))
+
+
+def test_oof_predictions_never_score_a_source_with_its_own_rows(monkeypatch):
+    seen = []
+    real = v2.fit_utility
+    def spy(training, config, seed):
+        seen.append(set(training.sample_id))
+        return real(training, config, seed)
+    monkeypatch.setattr(v2, "fit_utility", spy)
+    rows = _ledger(groups=9)
+    v2.oof_predictions(rows, v2.RankerConfig(3, 1., max_iter=3), 3)
+    assert len(seen) == 3
+    held_out = [set(rows.sample_id) - training for training in seen]
+    assert all(held_out) and set().union(*held_out) == set(rows.sample_id)
+    assert sum(map(len, held_out)) == rows.sample_id.nunique()
+
+
+def _rewrite_bound(output, name, document):
+    atomic_write_json(output / f"{name}.json", document)
+    audit = json.loads((output / "audit.json").read_text())
+    audit[f"{name}_sha256"] = v2.sha256_file(output / f"{name}.json")
+    atomic_write_json(output / "audit.json", audit)
+
+
+@pytest.mark.parametrize("field,value,message", [
+    ("certificate", {"minimum_gain": .001}, "implementation mismatch"),
+    ("scikit_learn_version", "0.0", "implementation mismatch"),
+    ("implementation_hashes", {}, "implementation mismatch"),
+    ("ranker", {"max_leaf_nodes": 4}, "decision rule mismatch"),
+    ("training_groups", ["other"], "decision rule mismatch")])
+def test_load_frozen_rejects_contract_drift(tmp_path, monkeypatch, field, value, message):
+    output, _ = _freeze(tmp_path, monkeypatch)
+    contract = json.loads((output / "contract.json").read_text())
+    _rewrite_bound(output, "contract", contract | {field: value})
+    with pytest.raises(ValueError, match=message):
+        v2.load_frozen(output)
+
+
+def test_load_frozen_rejects_a_selection_that_disagrees_with_the_model(tmp_path, monkeypatch):
+    output, _ = _freeze(tmp_path, monkeypatch)
+    selection = json.loads((output / "selection.json").read_text())
+    selection["chosen"]["penalty"] += 1.
+    _rewrite_bound(output, "selection", selection)
+    with pytest.raises(ValueError, match="decision rule mismatch"):
+        v2.load_frozen(output)
+
+
+def test_selection_never_authorizes_progression(tmp_path, monkeypatch):
+    output, _ = _freeze(tmp_path, monkeypatch)
+    selection = json.loads((output / "selection.json").read_text())
+    audit = json.loads((output / "audit.json").read_text())
+    assert (selection["ppo_authorized"], selection["deployment_authorized"]) == (False, False)
+    assert (selection["calibration_outcomes_used"], selection["confirmation_rows_used"]) == (0, 0)
+    assert audit["deployment_authorized"] is False
+    assert json.loads((output / "contract.json").read_text())["confirmation_authorized"] is False
+
+
+def test_contract_records_usage_and_withholds_authorization(tmp_path, monkeypatch):
+    output, _ = _freeze(tmp_path, monkeypatch)
+    contract = json.loads((output / "contract.json").read_text())
+    assert (contract["calibration_outcomes_used"], contract["confirmation_rows_used"]) == (0, 0)
+    assert (contract["ppo_authorized"], contract["deployment_authorized"]) == (False, False)
+
+
+def test_certify_records_kl_bound_without_gating():
+    design = v2.load_design()
+    clean = _sources(np.zeros(1500), np.full(1500, .6), np.full(1500, .05))
+    result = v2.certify(clean, design)
+    assert result["excess_active_harm"] < result["excess_active_harm_kl_upper_bound"] < 1
+    # EB passes this population and KL is looser; the verdict still follows EB alone.
+    assert result["excess_active_harm_kl_upper_bound"] > result["excess_active_harm_upper_bound"]
+    assert result["passed"]
+
+
+@pytest.mark.parametrize("name", ["plan.json", "ledger.csv", "design.json"])
+def test_load_frozen_rechecks_bound_inputs(tmp_path, monkeypatch, name):
+    output, _ = _freeze(tmp_path, monkeypatch)
+    assert v2.load_frozen(output)
+    path = tmp_path / name
+    path.write_text(path.read_text() + "\n")
+    with pytest.raises(ValueError, match="input hash mismatch"):
+        v2.load_frozen(output)
+
+
+def test_load_frozen_does_not_depend_on_working_directory(tmp_path, monkeypatch):
+    output, _ = _freeze(tmp_path, monkeypatch)
+    monkeypatch.chdir(tmp_path)
+    assert v2.load_frozen(output)[2]["status"] == "DEVELOPMENT_POLICY_FROZEN"
+
+
+def test_n80_is_the_smallest_passing_size_in_any_config_order(tmp_path):
+    design = v2.load_design(_design(tmp_path, projection_sizes=[3000, 1500]))
+    rows = _ledger()
+    scores = (rows.action_kind != "STOP").to_numpy(dtype=float)
+    candidates, _ = v2.evaluate_cells(rows, scores, np.zeros(len(rows)), design)
+    passing = [c for c in candidates if c["projected_pass_probability"]["1500"] >= .8]
+    assert passing and all(c["n80"] == 1500 for c in passing)
+
+
+def test_guard_reports_spread_and_final_cell_agreement(tmp_path, monkeypatch):
+    output, _ = _freeze(tmp_path, monkeypatch)
+    guard = json.loads((output / "selection.json").read_text())["guard"]
+    held_out = [f["held_out_pass_probability"] for f in guard["folds"]]
+    assert guard["minimum_held_out_pass_probability"] == min(held_out)
+    assert guard["folds_at_minimum_pass_probability"] == sum(p >= .8 for p in held_out)
+    assert 0 <= guard["folds_choosing_final_cell"] <= len(held_out)
+
+
+@pytest.mark.skipif(not Path("outputs/visa_joint_v2_1/audit.json").exists(), reason="local re-freeze absent")
+def test_local_frozen_bundle_still_matches_this_source():
+    # Editing a hash-bound module silently strands the frozen policy; fail here instead.
+    model, contract, audit = v2.load_frozen(Path("outputs/visa_joint_v2_1"))
+    assert audit["status"] == "DEVELOPMENT_POLICY_FROZEN"
+    assert contract["n_plan"] == 1500 and isinstance(model, PenalisedJointPolicy)

@@ -240,3 +240,26 @@ then still requires the sealed baselines and its own gate.
    - the guard blocks a fabricated over-fit grid
    - `require_new` refuses an existing output directory
 6. Docs: add a v2 section to `VOI_VISA_WORKFLOW.md` and refresh `RESUME.md`.
+
+## Implementation status (reviewed 2026-11-05)
+
+The first freeze at `outputs/visa_joint_v2` predates the fixes below and no longer
+loads, because they edit a hash-bound module. None of them changes the selection
+logic or seeds. The re-freeze at `outputs/visa_joint_v2_1` reproduced every candidate
+metric and guard fold, and its model behaves identically on the development rows.
+
+| Design says | The first freeze | Now |
+|---|---|---|
+| The contract records usage counts and false PPO and deployment flags | Held only `confirmation_authorized` | Recorded |
+| Chernoff-KL is recorded as a secondary statistic | Not implemented | `certify` records it without gating, and selection stores a descriptive certificate per cell |
+| Plan, development ledger and design are hash-bound | Recorded, not re-checked | `load_frozen` re-checks all three |
+| `N80` is the smallest passing size | First passing size in config order | Smallest, whatever the order |
+
+The certificate has no fresh-data caller until a certification stage exists, which
+depends on the open population decision.
+
+The guard passed at 0.607 with bimodal folds, as `RESUME.md` describes. That
+satisfies the pre-registered rule, but it is weak evidence of a stable selection.
+The rule stays on the mean, because tightening it after seeing this result would
+change a pre-registered gate. New runs also report the lowest fold, the folds at
+the pass threshold, and the folds choosing the final cell.

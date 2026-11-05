@@ -175,7 +175,7 @@ three things and keeps every target:
 ```powershell
 py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
   --plan outputs/visa_experiment_v1/plan.json `
-  --output outputs/visa_joint_v2 --authorize-training
+  --output outputs/visa_joint_v2_1 --authorize-training
 ```
 
 This step reads only the development ledger and refuses an existing output
@@ -185,14 +185,22 @@ certification needs an untouched population, and choosing one is an open
 decision recorded in the design. The v1 calibration and confirmation sources
 remain unusable for this purpose.
 
-## What remains after classifiers finish
+## What remains
 
-1. Select and freeze a useful VOI method on the new development ledger.
-2. Collect and calibrate against the policy-bound fresh outcomes once.
-3. Seal same-category VisA checkpoint mappings and predeclared fixed/cascade
-   baselines under a new protocol, with explicit selection rationales.
-4. Only after the appropriate gates pass, evaluate the untouched confirmation
-   images. PPO and deployment remain separately gated.
+Done: classifiers, development outcomes, the v1 freeze and its one calibration
+(`CALIBRATION_NO_GO`), preparation-only confirmation sealing, and the v2
+development freeze (`outputs/visa_joint_v2_1`). The earlier `outputs/visa_joint_v2`
+predates later edits to `voi_joint_v2.py` and no longer loads.
+
+1. Choose the fresh population for v2. This is an open owner decision, recorded
+   in the design, and every later step depends on it.
+2. Build the v2 collect and calibrate stages for that population, in new modules
+   so the re-frozen bundle keeps loading. Then collect and certify once.
+3. Replace the untuned reference baselines with development-tuned ones under a
+   new protocol, with explicit selection rationales.
+4. Build the joint-policy confirmation evaluation adapter. Only after the
+   appropriate gates pass, evaluate the untouched confirmation images. PPO and
+   deployment remain separately gated.
 
 The design creates an independent experimental opportunity; it does not promise
 that the 0.01 utility and 10% harm requirements will pass.

@@ -1,8 +1,58 @@
 # Resume: post-VOI safety-gate boundary
 
-State verified on 2026-08-31. The first authorized VOI fit is complete. PPO
-and the corrected Pareto sweep remain blocked by the frozen research gate and
-have not been authorized as reportable experiments.
+## Current boundary: VisA joint policy v2 (verified 2026-11-05)
+
+Nothing is certified. PPO, confirmation and deployment all remain unauthorized.
+The next step is a decision by the project owner, not more code: **which fresh
+population can certify v2**. Read the options in the
+[v2 design](docs/superpowers/specs/2026-10-26-visa-joint-v2-design.md) first.
+
+| Stage | State | Evidence |
+|---|---|---|
+| VisA classifiers and development outcomes | complete | `outputs/visa_experiment_v1` |
+| Joint policy v1 | `CALIBRATION_NO_GO` | gain 0.104, policy-harm bound 0.089, active-harm bound 0.145 against 0.10 |
+| Confirmation preparation | sealed, not evaluated | `outputs/visa_confirmation_preparation_v1.json`, untuned baselines |
+| Joint policy v2 | `DEVELOPMENT_POLICY_FROZEN` | `outputs/visa_joint_v2_1`, development data only |
+| v2 fresh certification | not started | needs the population decision |
+| Confirmation evaluation adapter | not built | needs a `CALIBRATION_PASS` to be useful |
+
+The frozen v2 cell is margin 0.05, predicted-harm cap 0.05, penalty 0, all
+actions. On out-of-fold development data it has gain 0.047, active harm 4.3% and
+an action rate of 27%. Its projected certificate pass probability is 0.94 at
+1,500 fresh sources but only 0.38 at 1,080, so a smaller collection is likely to
+waste the population. These are selection scores, not safety evidence.
+
+Treat that freeze with caution. Only 5 of 54 cells were eligible, and the
+winner's-curse guard passed narrowly at 0.607 against 0.60. Its folds are
+bimodal: three score about 1.0 and two score under 0.04. No outer fold chose the
+final cell.
+
+Before spending fresh evidence:
+
+- Use `outputs/visa_joint_v2_1`. The original `outputs/visa_joint_v2` predates the
+  2026-11-05 edits to `voi_joint_v2.py` and refuses to load; keep it as the record
+  of that run. The re-freeze reproduced all 54 candidate metrics and every guard
+  fold, and its model gives identical predictions and selections on all 16,200
+  development rows. The `model.joblib` hashes differ, so only the new bundle's
+  hash is valid for any later lock.
+- A frozen bundle hash-binds `voi_joint_v2.py`, `eb_risk.py`, `kl_risk.py`,
+  `joint_policy_v2.py` and their dependencies. Editing any of them makes it refuse
+  to load, and `test_local_frozen_bundle_still_matches_this_source` fails. Add new
+  behavior in a new module, or re-freeze to a new directory.
+- The v1 calibration population is exposed, and `collect` locks reject policy
+  substitution. Do not reuse it as evidence for v2.
+- Known gaps against the design are listed in its "Implementation status" section.
+- `outputs/visa_joint_restored_v1` was restored before the permission fix and may
+  be unreadable from another session. Its source archive is intact: restore to a
+  new directory instead of repairing it.
+
+The sections below record the MVTec study and were last verified on 2026-08-31.
+
+## MVTec boundary
+
+The first authorized VOI fit is complete. PPO and the corrected Pareto sweep
+remain blocked by the frozen research gate and have not been authorized as
+reportable experiments.
 
 ## Current evidence
 
