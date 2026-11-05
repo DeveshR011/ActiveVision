@@ -255,11 +255,49 @@ metric and guard fold, and its model behaves identically on the development rows
 | Plan, development ledger and design are hash-bound | Recorded, not re-checked | `load_frozen` re-checks all three |
 | `N80` is the smallest passing size | First passing size in config order | Smallest, whatever the order |
 
-The certificate has no fresh-data caller until a certification stage exists, which
-depends on the open population decision.
+The certificate still has no fresh-data caller, because the re-split below produced
+no policy to certify.
 
 The guard passed at 0.607 with bimodal folds, as `RESUME.md` describes. That
 satisfies the pre-registered rule, but it is weak evidence of a stable selection.
 The rule stays on the mean, because tightening it after seeing this result would
 change a pre-registered gate. New runs also report the lowest fold, the folds at
 the pass threshold, and the folds choosing the final cell.
+
+## Re-split outcome (2026-11-05)
+
+The project owner chose option 2 above. `experiments/visa_resplit.py` reserved 1,512
+fresh sources (1,008 normal, 504 anomalous), and every classifier was retrained at
+clean commit `f88a23a`. Each category's classifier training set now holds 31 anomalies
+instead of 40, and its validation set holds 7 instead of 10. Of the 31, 30 are exposed
+v1 calibration images, used for training only. The frozen v2 method was then
+re-executed unchanged on the regenerated development ledger.
+
+**Result: `DEVELOPMENT_NO_GO`.** 0 of 54 cells were eligible, the best pass probability
+was 0.069, and the guard scored 0.0. No model was exported. No fresh-image outcome
+was generated, so that population remains unspent.
+
+| cell (margin, cap, λ, actions) | ledger | gain | active harm | action rate | `P` @1,500 | `P` @3,000 |
+|---|---|---|---|---|---|---|
+| 0.05, 0.05, 0, all (the `outputs/visa_joint_v2_1` choice) | v1 classifiers | 0.047 | 4.3% | 27% | 0.94 | 1.00 |
+| | re-split | 0.026 | 7.5% | 21% | 0.00 | 0.06 |
+| 0, 0.05, 0, all | v1 classifiers | 0.044 | 4.3% | 33% | 1.00 | 1.00 |
+| | re-split | 0.022 | 6.8% | 29% | 0.03 | 0.80 |
+| 0, 0.10, 0, resolution only (highest re-split `P`) | v1 classifiers | 0.087 | 6.6% | 51% | 0.50 | 0.99 |
+| | re-split | 0.042 | 7.5% | 47% | 0.07 | 0.72 |
+
+Twenty-seven cells still have gain at least 0.01 with active harm below 10% as point
+estimates, so the failure is the certificate's margin at the available sample size. A
+larger collection cannot close that gap: train and validation held only 600 anomalies,
+which caps a 2:1 population at 1,800 sources even with none left for those splits.
+
+Mean final classifier validation AUROC fell from 0.925 to 0.904. That comparison uses
+different validation sets, a small anomaly count and one seed. The change is consistent
+with fewer training anomalies, but this experiment does not establish that as the cause.
+
+The project owner accepted this as the VisA result on 2026-11-05.
+
+The earlier `outputs/visa_joint_v2_1` policy cannot use these images: its classifiers
+trained or validated on them. Any further attempt needs a new design, pre-registered
+before it reads the fresh images, and a new frozen method must not be tuned toward
+this result while being reported as the same pre-registered selection.

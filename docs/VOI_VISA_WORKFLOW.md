@@ -180,27 +180,46 @@ py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
 
 This step reads only the development ledger and refuses an existing output
 directory. It has no collect or calibrate stage. A `DEVELOPMENT_NO_GO` exports
-no model. A `DEVELOPMENT_POLICY_FROZEN` bundle is still not certified: fresh
-certification needs an untouched population, and choosing one is an open
-decision recorded in the design. The v1 calibration and confirmation sources
-remain unusable for this purpose.
+no model. A `DEVELOPMENT_POLICY_FROZEN` bundle is still not certified. The v1
+calibration and confirmation sources remain unusable for certifying it.
+
+## Re-split experiment
+
+To leave a fresh population, `visa_resplit` reserves 1,512 sources at the development
+2:1 ratio and moves the exposed v1 calibration images into classifier training only.
+It keeps the same 540 development images and retrains every classifier.
+
+```powershell
+py -3.14 -m activevision.experiments.visa_resplit prepare
+py -3.14 -m activevision.experiments.visa_resplit verify
+py -3.14 -m activevision.experiments.visa_resplit run --authorize-training
+py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
+  --plan outputs/visa_experiment_v2/plan.json `
+  --output outputs/visa_joint_v2_resplit --authorize-training
+```
+
+The selection ended `DEVELOPMENT_NO_GO`: 0 of 54 cells were eligible and the guard
+scored 0.0. No model was exported, and no outcome was collected for the fresh images.
 
 ## What remains
 
 Done: classifiers, development outcomes, the v1 freeze and its one calibration
-(`CALIBRATION_NO_GO`), preparation-only confirmation sealing, and the v2
-development freeze (`outputs/visa_joint_v2_1`). The earlier `outputs/visa_joint_v2`
-predates later edits to `voi_joint_v2.py` and no longer loads.
+(`CALIBRATION_NO_GO`), preparation-only confirmation sealing, the v2 development
+freeze (`outputs/visa_joint_v2_1`), and the re-split with its `DEVELOPMENT_NO_GO`
+(`outputs/visa_joint_v2_resplit`). The earlier `outputs/visa_joint_v2` predates later
+edits to `voi_joint_v2.py` and no longer loads.
 
-1. Choose the fresh population for v2. This is an open owner decision, recorded
-   in the design, and every later step depends on it.
-2. Build the v2 collect and calibrate stages for that population, in new modules
-   so the re-frozen bundle keeps loading. Then collect and certify once.
-3. Replace the untuned reference baselines with development-tuned ones under a
-   new protocol, with explicit selection rationales.
-4. Build the joint-policy confirmation evaluation adapter. Only after the
-   appropriate gates pass, evaluate the untouched confirmation images. PPO and
-   deployment remain separately gated.
+The project owner accepted this `DEVELOPMENT_NO_GO` as the VisA result on 2026-11-05,
+so nothing below is scheduled. A further attempt would be a separate study, with a new
+design pre-registered before it reads the fresh images, and would then need:
+
+1. Collect and calibrate stages in new modules, then one collection and certification
+   on the fresh images.
+2. Development-tuned baselines to replace the untuned references, under a new protocol
+   with explicit selection rationales.
+3. The joint-policy confirmation evaluation adapter. Only after the appropriate gates
+   pass, evaluate the untouched confirmation images. PPO and deployment remain
+   separately gated.
 
 The design creates an independent experimental opportunity; it does not promise
 that the 0.01 utility and 10% harm requirements will pass.
