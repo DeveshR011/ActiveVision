@@ -19,6 +19,7 @@ flatter either side.
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 import hashlib
 from pathlib import Path
 
@@ -59,18 +60,7 @@ def _env(
     manifest, predictor, env_config: EnvConfig, axis: str, severity: int
 ) -> InspectionEnv:
     """One env pinned to a specific degradation axis and severity."""
-    variant = EnvConfig(
-        max_steps=env_config.max_steps,
-        base_resolution=env_config.base_resolution,
-        resolution_levels=env_config.resolution_levels,
-        zoom_levels=env_config.zoom_levels,
-        min_crop_size=env_config.min_crop_size,
-        degrade_axis=axis,
-        degrade_severity=severity,
-        reward=env_config.reward,
-        tier_costs=env_config.tier_costs,
-        initial_resolution=env_config.initial_resolution,
-    )
+    variant = replace(env_config, degrade_axis=axis, degrade_severity=severity)
     return InspectionEnv(manifest.test, predictor, variant)
 
 

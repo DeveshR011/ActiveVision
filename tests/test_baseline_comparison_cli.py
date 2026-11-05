@@ -188,8 +188,6 @@ def test_env_pins_the_requested_axis_and_severity(monkeypatch):
     assert variant.degrade_axis == "noise" and variant.degrade_severity == 3
 
 
-@pytest.mark.xfail(strict=True, reason="_env rebuilds EnvConfig field by field and drops budget, risk, review, "
-                   "hardware, restorer and consistency settings, despite the module's matching-environment claim")
 def test_env_keeps_every_other_setting_of_the_agent_environment(monkeypatch):
     monkeypatch.setattr(compare_baselines, "InspectionEnv", lambda samples, predictor, variant: variant)
     original = _env_config()
