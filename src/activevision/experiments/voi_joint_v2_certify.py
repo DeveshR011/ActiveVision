@@ -9,6 +9,7 @@ the frozen certificate once; it never refits, searches thresholds or reselects.
 
 import argparse
 from argparse import Namespace
+from contextlib import nullcontext
 import json
 from pathlib import Path
 import shutil
@@ -17,6 +18,7 @@ import pandas as pd
 
 from activevision.artifacts import atomic_write_json, sha256_file
 from activevision.decision.model import TARGET_COLUMN, TARGET_ONLY_COLUMNS
+from activevision.experiments import visa_ensemble
 from activevision.experiments import voi_joint_v2 as v2
 from activevision.experiments.run_liveness import run_heartbeat
 from activevision.experiments.visa_experiment import collect_calibration_locked
@@ -28,6 +30,9 @@ from activevision.experiments.voi_joint_lifecycle import require_new, verified_l
 LOCK = "joint_v2_lifecycle_lock.json"
 # Any of these means the population already belongs to another lifecycle.
 FOREIGN_LOCKS = ("calibration_lock.json", "joint_lifecycle_lock.json")
+# An ensemble plan shares the re-split's fresh population. Its reservation sits in the
+# re-split directory under the collector lock's name, so every other collector refuses.
+RESERVATION = "calibration_lock.json"
 BUNDLE_FILES = ("model.joblib", "contract.json", "selection.json", "audit.json")
 
 
@@ -36,19 +41,41 @@ def binding(frozen):
     model, contract, audit = v2.load_frozen(frozen)
     plan_path = Path(contract["plan_path"])
     # Cheap check first: the v1 plan's calibration images are already exposed.
-    if json.loads(plan_path.read_text()).get("experiment_variant") != VARIANT:
+    variant = json.loads(plan_path.read_text()).get("experiment_variant")
+    if variant not in (VARIANT, visa_ensemble.VARIANT):
         raise ValueError("fresh certification needs a re-split plan; v1 calibration is exposed")
     lock = {"model_sha256": audit["model_sha256"], "contract_sha256": audit["contract_sha256"],
         "selection_sha256": audit["selection_sha256"], "plan_sha256": contract["plan_sha256"],
         "implementation_hashes": contract["implementation_hashes"], "certificate": contract["certificate"],
-        "n_plan": contract["n_plan"], "certifier_sha256": sha256_file(Path(__file__))}
+        "n_plan": contract["n_plan"], "certifier_sha256": sha256_file(Path(__file__)), "plan_variant": variant}
+    if variant == visa_ensemble.VARIANT:
+        lock["ensemble_runner_sha256"] = sha256_file(Path(visa_ensemble.__file__))
     return model, contract, audit, plan_path, lock
+
+
+def _population_root(plan_path, lock):
+    """Directory owning the fresh population: the re-split plan's own directory."""
+    if lock["plan_variant"] == visa_ensemble.VARIANT:
+        return visa_ensemble.population_root(json.loads(plan_path.read_text()))
+    return plan_path.parent
+
+
+def _reservation(lock):
+    return {**lock, "purpose": "fresh_population_reserved_for_ensemble_plan"}
+
+
+def _exposed(directory):
+    return (any((directory / name).exists() for name in FOREIGN_LOCKS)
+            or bool(list(directory.glob("outcomes_calibration_*.csv"))))
 
 
 def collect(frozen):
     _, contract, _, plan_path, lock = binding(frozen)
-    with run_heartbeat(plan_path.parent):
-        plan = verify_resplit(plan_path)
+    root = _population_root(plan_path, lock)
+    shared = root != plan_path.parent
+    with run_heartbeat(plan_path.parent), (run_heartbeat(root) if shared else nullcontext()):
+        verify = visa_ensemble.verify_ensemble if shared else verify_resplit
+        plan = verify(plan_path)
         fresh = sum(len(splits["calibration"]) for splits in plan["categories"].values())
         if fresh < contract["n_plan"]:
             raise ValueError("fresh population is smaller than the pre-declared N_plan")
@@ -56,14 +83,20 @@ def collect(frozen):
         if lock_path.exists():
             if json.loads(lock_path.read_text()) != lock:
                 raise ValueError("fresh population already belongs to another policy")
-        elif (any((plan_path.parent / name).exists() for name in FOREIGN_LOCKS)
-                or list(plan_path.parent.glob("outcomes_calibration_*.csv"))):
+            if shared and json.loads((root / RESERVATION).read_text()) != _reservation(lock):
+                raise ValueError("fresh population reserved by another plan")
+        elif _exposed(plan_path.parent) or (shared and (_exposed(root) or (root / LOCK).exists())):
             raise ValueError("fresh population already exposed outside this lifecycle")
         else:
+            if shared:
+                atomic_write_json(root / RESERVATION, _reservation(lock))
             atomic_write_json(lock_path, lock)
         # The collector checks the model, groups and checkpoints, then writes its own policy lock.
-        collect_calibration_locked(Namespace(plan=plan_path, frozen_model=frozen / "model.joblib",
-                                             authorize_calibration=True))
+        if shared:
+            visa_ensemble.collect_fresh(plan_path, frozen / "model.joblib")
+        else:
+            collect_calibration_locked(Namespace(plan=plan_path, frozen_model=frozen / "model.joblib",
+                                                 authorize_calibration=True))
 
 
 def calibrate(frozen, output):
@@ -78,6 +111,12 @@ def calibrate(frozen, output):
     if collector["checkpoints"] != {category: sha256_file(plan_path.parent / f"baseline_{category}_s0.pt")
                                     for category in plan["categories"]}:
         raise ValueError("classifier changed after calibration lock")
+    root = _population_root(plan_path, lock)
+    if root != plan_path.parent:
+        if json.loads((root / RESERVATION).read_text()) != _reservation(lock):
+            raise ValueError("fresh population reserved by another plan")
+        if collector.get("ensemble_checkpoints") != visa_ensemble.member_hashes(plan_path.parent, plan):
+            raise ValueError("classifier changed after calibration lock")
     if set(rows.sample_id) & model.harm_bound.training_groups:
         raise ValueError("calibration overlaps model training")
     if rows.sample_id.nunique() < contract["n_plan"]:
