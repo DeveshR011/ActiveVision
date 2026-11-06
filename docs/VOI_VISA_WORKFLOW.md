@@ -247,14 +247,18 @@ py -3.14 -m activevision.experiments.voi_joint_v2_certify calibrate `
 
 `outputs/visa_joint_v3` is the only bundle that qualifies: `outputs/visa_joint_v2_resplit`
 exported no model, and `outputs/visa_joint_v2_1` was frozen on the exposed v1 plan.
-What remains:
+Closed out on 2026-11-06:
 
 1. ~~One collection and certification on the fresh images.~~ Done: `CALIBRATION_PASS`.
-2. Development-tuned baselines to replace the untuned references, under a new protocol
-   with explicit selection rationales.
-3. The joint-policy confirmation evaluation adapter. Only after the appropriate gates
-   pass, evaluate the untouched confirmation images. PPO and deployment remain
-   separately gated.
+2. ~~Development-tuned baselines.~~ Done: `visa_joint_confirmation tune`, recorded in
+   `configs/visa_confirmation_baselines_v3.json`.
+3. Confirmation adapter: built (`visa_joint_confirmation seal` and
+   `confirm --authorize-confirmation`), but not run. On the fresh images the policy
+   trails the tuned cascade by 0.091 against a required +0.005, so the owner kept the
+   120 confirmation images unspent for a future design. PPO and deployment stay blocked.
+
+A future attempt needs a new pre-registered design. Its likely direction is a harm
+limit near the cascade's 10%, or a policy built on the cascade instead of on STOP.
 
 The design creates an independent experimental opportunity; it does not promise
 that the 0.01 utility and 10% harm requirements will pass.

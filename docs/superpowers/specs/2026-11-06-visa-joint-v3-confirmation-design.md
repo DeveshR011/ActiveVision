@@ -109,3 +109,11 @@ Tuned from commit `5d1ab5d` on development only, and recorded in
 The certified policy is much safer than the cascade, but it gains only about a fifth
 as much. On 1,512 fresh sources it misses the cascade margin by 0.096. The 120-source
 confirmation would almost certainly end `NO_GO`. Whether to spend it is the owner's call.
+
+## Close-out (2026-11-06)
+
+The owner chose not to run the confirmation. Nothing was sealed, no exposure attempt
+was reserved, and no confirmation label or outcome was read. The 120 sources remain
+a first sealed population for a future, newly pre-registered design. The VisA result:
+the certified policy is safe (harm 1.0% on the fresh images) but does not beat a
+tuned cascade, so the joint-policy approach does not meet its research claim here.

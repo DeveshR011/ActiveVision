@@ -1,13 +1,15 @@
 # Resume: post-VOI safety-gate boundary
 
-## Current boundary: VisA joint policy v2 (verified 2026-11-05)
+## Current boundary: VisA closed out (2026-11-06)
 
-Nothing is certified. PPO, confirmation and deployment all remain unauthorized.
-The re-split path ended `DEVELOPMENT_NO_GO`, so no policy is exported and the 1,512
-fresh images stay unused. The project owner accepted this as the VisA result on
-2026-11-05. Any further attempt is a separate study with a new pre-registered design.
-Read the re-split outcome in the
-[v2 design](docs/superpowers/specs/2026-10-26-visa-joint-v2-design.md) first.
+**VisA is closed.** The v3 three-seed ensemble policy passed fresh certification on
+1,512 images (`CALIBRATION_PASS`), but it loses to a development-tuned cascade:
+gain 0.024 against 0.115 on the fresh images, below the confirmation margin by 0.096.
+The project owner chose on 2026-11-06 not to spend the 120 sealed confirmation images.
+They stay untouched: no seal, no outcome, no registry attempt. PPO and deployment
+remain unauthorized. Read the
+[v3 confirmation design](docs/superpowers/specs/2026-11-06-visa-joint-v3-confirmation-design.md)
+first.
 
 | Stage | State | Evidence |
 |---|---|---|
@@ -20,7 +22,8 @@ Read the re-split outcome in the
 | Three-seed ensemble classifiers and development outcomes (v3) | complete, clean provenance at `6dfd3d7` | `outputs/visa_experiment_v3` |
 | Joint policy v3, ensemble classifiers | `DEVELOPMENT_POLICY_FROZEN` | `outputs/visa_joint_v3`: gain 0.026, active harm 2.5%, guard 0.619 against 0.60 |
 | Joint policy v3, fresh certification | **`CALIBRATION_PASS`** | `outputs/visa_joint_v3_certified`: 1,512 fresh sources, gain 0.024, policy-harm bound 0.021, excess active-harm bound −0.011 |
-| Confirmation evaluation adapter | not built | needs a `CALIBRATION_PASS` to be useful |
+| Development-tuned baselines (v3) | complete | `configs/visa_confirmation_baselines_v3.json`: cascade STOP → `resolution:128` at 0.95 |
+| Confirmation evaluation adapter | built and tested, not sealed or run | `visa_joint_confirmation`; closed out by the owner, 120 images unspent |
 
 On the re-split ledger, the cell frozen in `outputs/visa_joint_v2_1` falls from gain
 0.047 and active harm 4.3% to gain 0.026 and active harm 7.5%. Mean final classifier
