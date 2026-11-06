@@ -108,4 +108,24 @@ folds at 1.00, 0.45, 0.14, 1.00 and 0.51. Four of five folds chose the final cel
 The in-sample 1.00 and the weak folds disagree, so the fresh certificate is a real
 test, not a formality.
 
-Per the decision rule, the one-shot fresh collection waits for the owner's approval.
+## Fresh certification (2026-11-06)
+
+The owner approved the one-shot collection. Run from clean commit `d1391a6`, it wrote
+36 blocks of 2,520 rows for the 1,512 fresh sources, reserved in
+`outputs/visa_experiment_v2`. Certificate A was applied once, with no refit.
+**Result: `CALIBRATION_PASS`** in `outputs/visa_joint_v3_certified`.
+
+| measure | fresh | limit | development |
+|---|---|---|---|
+| sources | 1,512 | ≥ 1,500 | 540 |
+| action rate | 32.4% (968 sources act) | > 0 | 34.3% |
+| gain over STOP | 0.024 | ≥ 0.01 | 0.026 |
+| active harm | 2.9% | — | 2.5% |
+| excess active-harm EB upper bound | −0.011 | ≤ 0 | +0.003 |
+| excess active-harm KL upper bound (reported) | −0.002 | — | +0.011 |
+| policy-harm upper bound | 0.021 | ≤ 0.10 | 0.035 |
+
+Fresh results sit close to development, so the narrow guard did not turn into a
+large optimism gap. A pass certifies this ensemble policy on held-out VisA sources
+only. The sealed confirmation still needs development-tuned baselines and the
+confirmation adapter. PPO and deployment stay separately gated.

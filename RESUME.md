@@ -19,7 +19,7 @@ Read the re-split outcome in the
 | Joint policy v2, re-split classifiers | `DEVELOPMENT_NO_GO` | `outputs/visa_joint_v2_resplit`: 0 of 54 cells eligible, best pass probability 0.069, guard 0.0 |
 | Three-seed ensemble classifiers and development outcomes (v3) | complete, clean provenance at `6dfd3d7` | `outputs/visa_experiment_v3` |
 | Joint policy v3, ensemble classifiers | `DEVELOPMENT_POLICY_FROZEN` | `outputs/visa_joint_v3`: gain 0.026, active harm 2.5%, guard 0.619 against 0.60 |
-| v2/v3 fresh certification | not run, awaiting owner approval | `voi_joint_v2_certify`; one-shot collection of the 1,512 fresh sources for `outputs/visa_joint_v3` |
+| Joint policy v3, fresh certification | **`CALIBRATION_PASS`** | `outputs/visa_joint_v3_certified`: 1,512 fresh sources, gain 0.024, policy-harm bound 0.021, excess active-harm bound −0.011 |
 | Confirmation evaluation adapter | not built | needs a `CALIBRATION_PASS` to be useful |
 
 On the re-split ledger, the cell frozen in `outputs/visa_joint_v2_1` falls from gain

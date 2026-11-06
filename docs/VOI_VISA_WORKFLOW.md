@@ -215,9 +215,11 @@ py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
   --output outputs/visa_joint_v3 --authorize-training
 ```
 
-The selection ended `DEVELOPMENT_POLICY_FROZEN` on 2026-11-06 (see the v3 design for
-the numbers). The bundle is not certified. Its one fresh collection waits for the
-project owner's approval.
+The selection ended `DEVELOPMENT_POLICY_FROZEN` on 2026-11-06. With the owner's
+approval, the one fresh collection and certification followed the same day:
+**`CALIBRATION_PASS`** in `outputs/visa_joint_v3_certified` (numbers in the v3 design).
+This certifies the policy on fresh VisA sources. It is not confirmation, PPO or
+deployment authorization.
 
 ## What remains
 
@@ -247,7 +249,7 @@ py -3.14 -m activevision.experiments.voi_joint_v2_certify calibrate `
 exported no model, and `outputs/visa_joint_v2_1` was frozen on the exposed v1 plan.
 What remains:
 
-1. One collection and certification on the fresh images.
+1. ~~One collection and certification on the fresh images.~~ Done: `CALIBRATION_PASS`.
 2. Development-tuned baselines to replace the untuned references, under a new protocol
    with explicit selection rationales.
 3. The joint-policy confirmation evaluation adapter. Only after the appropriate gates
