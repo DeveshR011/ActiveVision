@@ -255,8 +255,8 @@ metric and guard fold, and its model behaves identically on the development rows
 | Plan, development ledger and design are hash-bound | Recorded, not re-checked | `load_frozen` re-checks all three |
 | `N80` is the smallest passing size | First passing size in config order | Smallest, whatever the order |
 
-The certificate still has no fresh-data caller, because the re-split below produced
-no policy to certify.
+The certificate's fresh-data caller is `experiments/voi_joint_v2_certify.py`. It has
+never run, because the re-split below produced no policy to certify.
 
 The guard passed at 0.607 with bimodal folds, as `RESUME.md` describes. That
 satisfies the pre-registered rule, but it is weak evidence of a stable selection.

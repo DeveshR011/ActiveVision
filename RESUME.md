@@ -17,7 +17,7 @@ Read the re-split outcome in the
 | Joint policy v2, v1 classifiers | `DEVELOPMENT_POLICY_FROZEN`, no usable fresh population | `outputs/visa_joint_v2_1`, development data only |
 | Re-split classifiers and development outcomes | complete, clean provenance at `f88a23a` | `outputs/visa_experiment_v2` |
 | Joint policy v2, re-split classifiers | `DEVELOPMENT_NO_GO` | `outputs/visa_joint_v2_resplit`: 0 of 54 cells eligible, best pass probability 0.069, guard 0.0 |
-| v2 fresh certification | not run | no policy to certify; fresh collection has not started |
+| v2 fresh certification | stages built, not run | `voi_joint_v2_certify`; no policy to certify, and fresh collection has not started |
 | Confirmation evaluation adapter | not built | needs a `CALIBRATION_PASS` to be useful |
 
 On the re-split ledger, the cell frozen in `outputs/visa_joint_v2_1` falls from gain

@@ -211,10 +211,26 @@ edits to `voi_joint_v2.py` and no longer loads.
 
 The project owner accepted this `DEVELOPMENT_NO_GO` as the VisA result on 2026-11-05,
 so nothing below is scheduled. A further attempt would be a separate study, with a new
-design pre-registered before it reads the fresh images, and would then need:
+design pre-registered before it reads the fresh images.
 
-1. Collect and calibrate stages in new modules, then one collection and certification
-   on the fresh images.
+The v2 collect and calibrate stages exist in `voi_joint_v2_certify`, kept apart so
+frozen v2 bundles keep loading. They accept only a `DEVELOPMENT_POLICY_FROZEN` bundle
+on a re-split plan. Collection refuses a population that another lifecycle already
+exposed, or one smaller than `N_plan`. Its lock binds the policy before any outcome
+exists, and certification applies certificate A once, without refitting:
+
+```powershell
+py -3.14 -m activevision.experiments.voi_joint_v2_certify collect `
+  --frozen <frozen v2 bundle> --authorize-calibration
+py -3.14 -m activevision.experiments.voi_joint_v2_certify calibrate `
+  --frozen <frozen v2 bundle> --output <new certified directory>
+```
+
+No bundle qualifies today: `outputs/visa_joint_v2_resplit` exported no model, and
+`outputs/visa_joint_v2_1` was frozen on the exposed v1 plan. A further study would
+then need:
+
+1. One collection and certification on the fresh images.
 2. Development-tuned baselines to replace the untuned references, under a new protocol
    with explicit selection rationales.
 3. The joint-policy confirmation evaluation adapter. Only after the appropriate gates
