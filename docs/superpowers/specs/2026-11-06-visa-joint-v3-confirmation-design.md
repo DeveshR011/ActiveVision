@@ -90,3 +90,22 @@ category-held-out and test-risk evidence as missing. PPO stays blocked.
 
 There is no second confirmation on these 120 sources. With 120 sources, a real
 advantage smaller than about 0.01 may not show.
+
+## Tuning result (2026-11-06, before sealing)
+
+Tuned from commit `5d1ab5d` on development only, and recorded in
+`configs/visa_confirmation_baselines_v3.json`. The tuned cascade is STOP, then
+`resolution:128` at confidence 0.95. The best fixed action is `resolution:128`.
+
+| source-mean value | development (in-sample) | fresh 1,512 (report only) |
+|---|---|---|
+| certified policy | 0.057 | 0.024 |
+| tuned cascade | 0.107 | 0.115 |
+| always `resolution:128` | 0.102 | 0.109 |
+| gain over the cascade (needs ≥ 0.005) | −0.050 | −0.091 |
+| policy harm / cascade harm | 0.002 / 0.093 | 0.010 / 0.100 |
+| accuracy: STOP / policy / cascade | 0.672 / — / 0.825 | 0.665 / 0.702 / 0.826 |
+
+The certified policy is much safer than the cascade, but it gains only about a fifth
+as much. On 1,512 fresh sources it misses the cascade margin by 0.096. The 120-source
+confirmation would almost certainly end `NO_GO`. Whether to spend it is the owner's call.
