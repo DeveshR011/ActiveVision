@@ -346,3 +346,7 @@ The evidence includes positive and negative results:
 For the exact measurements, limitations, and provenance, read
 [RESULTS.md](RESULTS.md). For the next reproducible steps and the local-artifact
 inventory, read [RESUME.md](RESUME.md).
+
+A separate supervised VisA experiment extends the decision layer. Its joint policy
+v1 failed fresh calibration, and v2 is frozen on development data only, so neither
+is certified. See [the VisA workflow](docs/VOI_VISA_WORKFLOW.md).

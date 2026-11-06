@@ -7,7 +7,8 @@ does not include licensed images or classifier weights and does not authorize us
 import argparse
 import json
 from pathlib import Path
-import tempfile
+import shutil
+import uuid
 import zipfile
 
 import pandas as pd
@@ -42,9 +43,10 @@ def restore_release(archive, output):
     if output.exists():
         raise FileExistsError("restore requires a new directory")
     output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=output.parent) as temporary:
-        staging = Path(temporary) / "release"
-        staging.mkdir()
+    # Not TemporaryDirectory: its owner-only Windows ACL would survive the rename.
+    staging = output.with_name(f".{output.name}.{uuid.uuid4().hex}.staging")
+    staging.mkdir()
+    try:
         with zipfile.ZipFile(archive) as source:
             names = source.namelist()
             expected = {*RELEASE_FILES, "bundle_manifest.json"}
@@ -63,6 +65,8 @@ def restore_release(archive, output):
         if status != manifest["status"]:
             raise ValueError("release status mismatch")
         staging.rename(output)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
     return status
 
 

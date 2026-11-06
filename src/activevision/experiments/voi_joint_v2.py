@@ -19,13 +19,14 @@ from sklearn.model_selection import GroupKFold, KFold
 from activevision.artifacts import atomic_write_json, sha256_file
 from activevision.decision.eb_risk import eb_upper, sample_eb_upper
 from activevision.decision.joint_policy_v2 import PenalisedJointPolicy, select_penalised_actions
+from activevision.decision.kl_risk import kl_upper
 from activevision.decision.model import TARGET_COLUMN
 from activevision.decision.ranking import RankerConfig, _regressor, engineer_transfer_features, fit_utility
 from activevision.decision.readiness_v5 import validate_outcomes
 from activevision.experiments.voi_active_harm import policy_metrics
 
 
-DESIGN_PATH = Path("configs/voi_joint_v2.json")
+DESIGN_PATH = Path(__file__).resolve().parents[3] / "configs" / "voi_joint_v2.json"
 FROZEN_TARGETS = {"active_harm_limit": .1, "max_policy_harm": .1, "delta_active": .025,
     "delta_policy": .025, "minimum_gain": .01, "no_refit": True, "no_threshold_search": True}
 
@@ -51,10 +52,10 @@ def load_design(path=DESIGN_PATH):
 
 
 def implementation_hashes():
-    from activevision.decision import eb_risk, joint_policy_v2, model, ranking, ranking_safety, readiness_v5
+    from activevision.decision import eb_risk, joint_policy_v2, kl_risk, model, ranking, ranking_safety, readiness_v5
     from activevision.experiments import visa_experiment, voi_active_harm, voi_joint_lifecycle
     return {Path(module.__file__).name: sha256_file(Path(module.__file__))
-            for module in (eb_risk, joint_policy_v2, model, ranking, ranking_safety, readiness_v5,
+            for module in (eb_risk, joint_policy_v2, kl_risk, model, ranking, ranking_safety, readiness_v5,
                            visa_experiment, voi_active_harm, voi_joint_lifecycle)} | {
                 "voi_joint_v2.py": sha256_file(Path(__file__))}
 
@@ -96,8 +97,12 @@ def certify(sources, design):
     harm_upper = sample_eb_upper(sources.h, delta=c["delta_policy"], value_range=1.)
     gain = float(sources.g.mean())
     passed = z_upper < 0 and harm_upper <= c["max_policy_harm"] and gain >= c["minimum_gain"]
+    # Secondary and non-gating: Chernoff-KL on Z rescaled from [-tau, 1] to [0, 1].
+    rescaled = min(1., max(0., float((z.mean() + tau) / (1 + tau))))
+    z_kl_upper = kl_upper(rescaled, len(sources), delta=c["delta_active"], policy_count=1) * (1 + tau) - tau
     return {"source_count": len(sources), "excess_active_harm": float(z.mean()),
-            "excess_active_harm_upper_bound": z_upper, "policy_harm_upper_bound": harm_upper,
+            "excess_active_harm_upper_bound": z_upper, "excess_active_harm_kl_upper_bound": z_kl_upper,
+            "policy_harm_upper_bound": harm_upper,
             "gain": gain, "passed": bool(passed)}
 
 
@@ -142,9 +147,11 @@ def evaluate_cells(development, scores, harms, design):
         sources = source_outcomes(selected, baseline)
         # Common random numbers: every cell is scored on the same bootstrap indices.
         projected = {str(n): pass_probability(sources, n, draws[n], design) for n in design["projection_sizes"]}
-        n80 = next((int(n) for n, p in projected.items() if p >= design["minimum_pass_probability"]), None)
+        n80 = min((int(n) for n, p in projected.items() if p >= design["minimum_pass_probability"]), default=None)
         candidates.append({**cell, **policy_metrics(selected, baseline),
             "excess_active_harm": float((sources.h - design["certificate"]["active_harm_limit"] * sources.a).mean()),
+            # Descriptive on reused development sources; never gates selection.
+            "development_certificate": certify(sources, design),
             "pass_probability": projected[str(design["n_plan"])], "projected_pass_probability": projected,
             "n80": n80})
         outcomes.append(sources)
@@ -176,8 +183,12 @@ def selection_guard(candidates, outcomes, design):
         folds.append({"fold": fold, "chosen": {k: chosen[k] for k in
                 ("margin", "harm_cap", "penalty", "action_set")},
             "held_out_pass_probability": pass_probability(outcomes[index].iloc[held], n, held_draws, design)})
-    mean = float(np.mean([f["held_out_pass_probability"] for f in folds]))
+    held_out = [f["held_out_pass_probability"] for f in folds]
+    mean = float(np.mean(held_out))
+    # The pre-registered rule stays on the mean; the spread is reported so it cannot hide.
     return {"folds": folds, "mean_held_out_pass_probability": mean,
+            "minimum_held_out_pass_probability": float(min(held_out)),
+            "folds_at_minimum_pass_probability": sum(p >= minimum for p in held_out),
             "passed": mean >= design["minimum_guard_pass_probability"],
             "interpretation": "nests grid selection over fixed out-of-fold predictions; heads are not refit"}
 
@@ -190,6 +201,9 @@ def screen(development, config, design):
     candidates, outcomes = evaluate_cells(development, scores, harms, design)
     guard = selection_guard(candidates, outcomes, design)
     best = choose(candidates, design["minimum_pass_probability"])
+    if best is not None:
+        guard["folds_choosing_final_cell"] = sum(f["chosen"] is not None
+            and all(f["chosen"][key] == best[key] for key in f["chosen"]) for f in guard.get("folds", []))
     chosen = best if best is not None and guard["passed"] else None
     return {"status": "DEVELOPMENT_CANDIDATE" if chosen else "DEVELOPMENT_NO_GO", "chosen": chosen,
         "best_without_guard": best, "guard": guard, "candidates": candidates,
@@ -213,13 +227,17 @@ def freeze(plan_path, output, design_path=DESIGN_PATH):
     config = RankerConfig(**design["ranker"])
     output.mkdir(parents=True)
     contract = {"schema": "visa_joint_v2", "plan_path": str(Path(plan_path).resolve()),
-        "plan_sha256": sha256_file(plan_path), "development_sha256": sha256_file(ledger),
-        "design": design, "design_sha256": sha256_file(design_path), "ranker": asdict(config),
+        "plan_sha256": sha256_file(plan_path), "development_path": str(Path(ledger).resolve()),
+        "development_sha256": sha256_file(ledger), "design": design,
+        "design_path": str(Path(design_path).resolve()), "design_sha256": sha256_file(design_path),
+        "ranker": asdict(config),
         "certificate": design["certificate"], "n_plan": design["n_plan"],
         "training_groups": sorted(development.sample_id.unique()),
         "hardware_profiles": sorted(development.hardware_profile.unique()),
         "scikit_learn_version": version("scikit-learn"),
-        "implementation_hashes": implementation_hashes(), "confirmation_authorized": False}
+        "implementation_hashes": implementation_hashes(), "calibration_outcomes_used": 0,
+        "confirmation_rows_used": 0, "confirmation_authorized": False, "ppo_authorized": False,
+        "deployment_authorized": False}
     atomic_write_json(output / "contract.json", contract)
     selection = screen(development, config, design)
     atomic_write_json(output / "selection.json", selection)
@@ -247,9 +265,13 @@ def load_frozen(directory):
         if sha256_file(directory / (name + suffix)) != audit[name + "_sha256"]:
             raise ValueError("frozen bundle hash mismatch")
     contract = json.loads((directory / "contract.json").read_text())
-    if (contract["certificate"] != load_design(DESIGN_PATH)["certificate"]
-            or contract["scikit_learn_version"] != version("scikit-learn")
+    if (contract["scikit_learn_version"] != version("scikit-learn")
             or contract["implementation_hashes"] != implementation_hashes()):
+        raise ValueError("frozen rule/implementation mismatch")
+    for name in ("plan", "development", "design"):
+        if sha256_file(Path(contract[name + "_path"])) != contract[name + "_sha256"]:
+            raise ValueError("frozen input hash mismatch")
+    if contract["certificate"] != load_design(contract["design_path"])["certificate"]:
         raise ValueError("frozen rule/implementation mismatch")
     model = joblib.load(directory / "model.joblib")
     chosen = json.loads((directory / "selection.json").read_text())["chosen"]

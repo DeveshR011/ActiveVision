@@ -1,0 +1,193 @@
+{
+  "baseline_rationale": "Development-tuned: every non-STOP fixed action, and the cascade with the highest development source-mean value over the pre-registered grid of STOP then 1-3 distinct actions and eight confidence thresholds. Tuned on the 540 v3 development sources only.",
+  "best_fixed_action_key": "resolution:128",
+  "cascade_action_keys": [
+    "stop",
+    "resolution:128"
+  ],
+  "cascade_confidence": 0.95,
+  "cost_weight": 0.05,
+  "development_ledger_sha256": "2bf9627718aea304bbeaf03c910427f66d74fa6f949f3d5b1c1b14d1eba98cdb",
+  "fixed_action_keys": [
+    "crop:0",
+    "crop:1",
+    "crop:2",
+    "crop:3",
+    "crop:4",
+    "crop:5",
+    "crop:6",
+    "crop:7",
+    "resolution:128"
+  ],
+  "plan_sha256": "530fb16f7eb44d63dc933f702e4565a979c22d1814d2cb79edb017aa9f2b0392",
+  "report_only_references": {
+    "development_in_sample": {
+      "action_rate": 0.34382716049382717,
+      "cascade": 0.10663580246913654,
+      "cascade_cost": 0.9166666666666671,
+      "fixed:crop:0": -0.04645061728395056,
+      "fixed:crop:1": -0.11003086419753123,
+      "fixed:crop:2": 0.00046296296296297436,
+      "fixed:crop:3": -0.0921296296296298,
+      "fixed:crop:4": -0.07114197530864201,
+      "fixed:crop:5": -0.11929012345679048,
+      "fixed:crop:6": -0.021141975308641904,
+      "fixed:crop:7": -0.0594135802469136,
+      "fixed:resolution:128": 0.10185185185185262,
+      "gain_over_best_fixed": -0.04525462962963041,
+      "gain_over_cascade": -0.05003858024691432,
+      "gain_over_stop": 0.056597222222222215,
+      "harm": 0.001851851851851852,
+      "risk_unit": "source_image_mean",
+      "sources": 540,
+      "states": 1620,
+      "stop": 0.0,
+      "voi": 0.056597222222222215
+    },
+    "fresh_calibration": {
+      "action_rate": 0.32407407407407407,
+      "cascade": 0.11500220458553702,
+      "cascade_cost": 0.9186507936507939,
+      "fixed:crop:0": -0.034104938271605385,
+      "fixed:crop:1": -0.09671516754850004,
+      "fixed:crop:2": 0.002050264550264597,
+      "fixed:crop:3": -0.09120370370370291,
+      "fixed:crop:4": -0.06981922398589076,
+      "fixed:crop:5": -0.11479276895943416,
+      "fixed:crop:6": -0.008531746031745849,
+      "fixed:crop:7": -0.07136243386243406,
+      "fixed:resolution:128": 0.10939153439153342,
+      "gain_over_best_fixed": -0.08506117724867629,
+      "gain_over_cascade": -0.09067184744267989,
+      "gain_over_stop": 0.024330357142857133,
+      "harm": 0.009479717813051151,
+      "risk_unit": "source_image_mean",
+      "sources": 1512,
+      "states": 4536,
+      "stop": 0.0,
+      "voi": 0.024330357142857133
+    }
+  },
+  "schema": "visa_confirmation_baselines_v3",
+  "severities": [
+    0,
+    2,
+    4
+  ],
+  "tuner_sha256": "58ace0f71d5ec92d35df036ff34373f2807b4301c6fdd08091b0d46b1ffad573",
+  "tuning": {
+    "cascade_grid_size": 4680,
+    "fixed_values": {
+      "crop:0": -0.04645061728395059,
+      "crop:1": -0.11003086419753083,
+      "crop:2": 0.00046296296296299914,
+      "crop:3": -0.0921296296296296,
+      "crop:4": -0.07114197530864193,
+      "crop:5": -0.11929012345679008,
+      "crop:6": -0.021141975308641953,
+      "crop:7": -0.05941358024691356,
+      "resolution:128": 0.10185185185185182
+    },
+    "sources": 540,
+    "stop_value": 0.0,
+    "top_cascades": [
+      {
+        "cascade_action_keys": [
+          "stop",
+          "resolution:128"
+        ],
+        "cascade_confidence": 0.95,
+        "mean_cost": 0.9166666666666666,
+        "value": 0.10663580246913577
+      },
+      {
+        "cascade_action_keys": [
+          "stop",
+          "resolution:128"
+        ],
+        "cascade_confidence": 0.99,
+        "mean_cost": 0.9709876543209875,
+        "value": 0.10330246913580243
+      },
+      {
+        "cascade_action_keys": [
+          "stop",
+          "resolution:128"
+        ],
+        "cascade_confidence": 0.9,
+        "mean_cost": 0.8580246913580247,
+        "value": 0.10216049382716046
+      },
+      {
+        "cascade_action_keys": [
+          "stop",
+          "resolution:128"
+        ],
+        "cascade_confidence": 1.0,
+        "mean_cost": 1.0,
+        "value": 0.10185185185185182
+      },
+      {
+        "cascade_action_keys": [
+          "stop",
+          "crop:2",
+          "resolution:128"
+        ],
+        "cascade_confidence": 0.95,
+        "mean_cost": 1.1063271604938272,
+        "value": 0.09715277777777778
+      },
+      {
+        "cascade_action_keys": [
+          "stop",
+          "crop:5",
+          "resolution:128"
+        ],
+        "cascade_confidence": 0.95,
+        "mean_cost": 1.1081790123456792,
+        "value": 0.0970601851851852
+      },
+      {
+        "cascade_action_keys": [
+          "stop",
+          "crop:0",
+          "resolution:128"
+        ],
+        "cascade_confidence": 0.95,
+        "mean_cost": 1.1075617283950618,
+        "value": 0.09647376543209878
+      },
+      {
+        "cascade_action_keys": [
+          "stop",
+          "crop:7",
+          "resolution:128"
+        ],
+        "cascade_confidence": 0.95,
+        "mean_cost": 1.1162037037037038,
+        "value": 0.09604166666666666
+      },
+      {
+        "cascade_action_keys": [
+          "stop",
+          "crop:4",
+          "resolution:128"
+        ],
+        "cascade_confidence": 0.95,
+        "mean_cost": 1.111882716049383,
+        "value": 0.09564043209876544
+      },
+      {
+        "cascade_action_keys": [
+          "stop",
+          "crop:7",
+          "resolution:128"
+        ],
+        "cascade_confidence": 0.9,
+        "mean_cost": 1.0046296296296295,
+        "value": 0.09544753086419754
+      }
+    ]
+  },
+  "uses_confirmation_outcomes_for_selection": false
+}

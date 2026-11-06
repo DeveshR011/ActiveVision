@@ -175,24 +175,96 @@ three things and keeps every target:
 ```powershell
 py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
   --plan outputs/visa_experiment_v1/plan.json `
-  --output outputs/visa_joint_v2 --authorize-training
+  --output outputs/visa_joint_v2_1 --authorize-training
 ```
 
 This step reads only the development ledger and refuses an existing output
 directory. It has no collect or calibrate stage. A `DEVELOPMENT_NO_GO` exports
-no model. A `DEVELOPMENT_POLICY_FROZEN` bundle is still not certified: fresh
-certification needs an untouched population, and choosing one is an open
-decision recorded in the design. The v1 calibration and confirmation sources
-remain unusable for this purpose.
+no model. A `DEVELOPMENT_POLICY_FROZEN` bundle is still not certified. The v1
+calibration and confirmation sources remain unusable for certifying it.
 
-## What remains after classifiers finish
+## Re-split experiment
 
-1. Select and freeze a useful VOI method on the new development ledger.
-2. Collect and calibrate against the policy-bound fresh outcomes once.
-3. Seal same-category VisA checkpoint mappings and predeclared fixed/cascade
-   baselines under a new protocol, with explicit selection rationales.
-4. Only after the appropriate gates pass, evaluate the untouched confirmation
-   images. PPO and deployment remain separately gated.
+To leave a fresh population, `visa_resplit` reserves 1,512 sources at the development
+2:1 ratio and moves the exposed v1 calibration images into classifier training only.
+It keeps the same 540 development images and retrains every classifier.
+
+```powershell
+py -3.14 -m activevision.experiments.visa_resplit prepare
+py -3.14 -m activevision.experiments.visa_resplit verify
+py -3.14 -m activevision.experiments.visa_resplit run --authorize-training
+py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
+  --plan outputs/visa_experiment_v2/plan.json `
+  --output outputs/visa_joint_v2_resplit --authorize-training
+```
+
+The selection ended `DEVELOPMENT_NO_GO`: 0 of 54 cells were eligible and the guard
+scored 0.0. No model was exported, and no outcome was collected for the fresh images.
+
+## Ensemble experiment (v3)
+
+Pre-registered in [the v3 design](superpowers/specs/2026-11-06-visa-joint-v3-ensemble-design.md)
+after the re-split `DEVELOPMENT_NO_GO`. Each category gets three classifier seeds; the
+re-split seed 0 is reused, and the plan shares the re-split's fresh population.
+
+```powershell
+py -3.14 -m activevision.experiments.visa_ensemble prepare
+py -3.14 -m activevision.experiments.visa_ensemble run --authorize-training
+py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
+  --plan outputs/visa_experiment_v3/plan.json `
+  --output outputs/visa_joint_v3 --authorize-training
+```
+
+The selection ended `DEVELOPMENT_POLICY_FROZEN` on 2026-11-06. With the owner's
+approval, the one fresh collection and certification followed the same day:
+**`CALIBRATION_PASS`** in `outputs/visa_joint_v3_certified` (numbers in the v3 design).
+This certifies the policy on fresh VisA sources. It is not confirmation, PPO or
+deployment authorization.
+
+## What remains
+
+Done: classifiers, development outcomes, the v1 freeze and its one calibration
+(`CALIBRATION_NO_GO`), preparation-only confirmation sealing, the v2 development
+freeze (`outputs/visa_joint_v2_1`), and the re-split with its `DEVELOPMENT_NO_GO`
+(`outputs/visa_joint_v2_resplit`). The earlier `outputs/visa_joint_v2` predates later
+edits to `voi_joint_v2.py` and no longer loads.
+
+The project owner accepted the re-split `DEVELOPMENT_NO_GO` on 2026-11-05 and then
+chose the pre-registered v3 ensemble, which froze `outputs/visa_joint_v3`.
+
+The v2 collect and calibrate stages exist in `voi_joint_v2_certify`, kept apart so
+frozen v2 bundles keep loading. They accept only a `DEVELOPMENT_POLICY_FROZEN` bundle
+on a re-split plan. Collection refuses a population that another lifecycle already
+exposed, or one smaller than `N_plan`. Its lock binds the policy before any outcome
+exists, and certification applies certificate A once, without refitting:
+
+```powershell
+py -3.14 -m activevision.experiments.voi_joint_v2_certify collect `
+  --frozen <frozen v2 bundle> --authorize-calibration
+py -3.14 -m activevision.experiments.voi_joint_v2_certify calibrate `
+  --frozen <frozen v2 bundle> --output <new certified directory>
+```
+
+`outputs/visa_joint_v3` is the only bundle that qualifies: `outputs/visa_joint_v2_resplit`
+exported no model, and `outputs/visa_joint_v2_1` was frozen on the exposed v1 plan.
+Finished on 2026-11-06:
+
+1. ~~One collection and certification on the fresh images.~~ Done: `CALIBRATION_PASS`.
+2. ~~Development-tuned baselines.~~ Done: `configs/visa_confirmation_baselines_v3.json`.
+3. The v3 policy's confirmation was not run, because it trailed the cascade on the
+   fresh images.
+4. The v4 per-category × severity threshold rule
+   ([design](superpowers/specs/2026-11-06-visa-v4-threshold-policy-design.md)) used the
+   120 confirmation sources once:
+
+```powershell
+py -3.14 -m activevision.experiments.visa_v4_threshold fit
+py -3.14 -m activevision.experiments.visa_v4_threshold seal
+py -3.14 -m activevision.experiments.visa_v4_threshold confirm --authorize-confirmation
+```
+
+   Result: `NO_GO`. It beat the cascade by +0.026, but harm was 10.56% against 10%.
+   No untouched VisA population remains. PPO and deployment stay blocked.
 
 The design creates an independent experimental opportunity; it does not promise
 that the 0.01 utility and 10% harm requirements will pass.

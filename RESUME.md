@@ -1,8 +1,80 @@
 # Resume: post-VOI safety-gate boundary
 
-State verified on 2026-08-31. The first authorized VOI fit is complete. PPO
-and the corrected Pareto sweep remain blocked by the frozen research gate and
-have not been authorized as reportable experiments.
+## Current boundary: VisA finished, research goal not met (2026-11-06)
+
+**VisA is finished, and the research goal is not met.** The last untouched population,
+120 sealed confirmation sources, was spent on the pre-registered v4 rule, with one
+re-check threshold per category and severity. It was a first sealed evaluation.
+- Passed: gain over STOP 0.055, and gain over the tuned global cascade +0.026 against
+  ≥ 0.005.
+- Failed: harm 10.56% against the 10% limit, so the verdict is `NO_GO`.
+
+The cascade's harm on the same sources was 13.6%. No untouched VisA images remain,
+and there is no second confirmation. PPO and deployment remain unauthorized.
+Restoration, sequential and category-held-out evidence would be missing even on a
+pass. Read the [v4 design](docs/superpowers/specs/2026-11-06-visa-v4-threshold-policy-design.md)
+first.
+
+| Stage | State | Evidence |
+|---|---|---|
+| VisA classifiers and development outcomes, v1 split | complete | `outputs/visa_experiment_v1` |
+| Joint policy v1 | `CALIBRATION_NO_GO` | gain 0.104, policy-harm bound 0.089, active-harm bound 0.145 against 0.10 |
+| Confirmation preparation | sealed, not evaluated | `outputs/visa_confirmation_preparation_v1.json`, untuned baselines |
+| Joint policy v2, v1 classifiers | `DEVELOPMENT_POLICY_FROZEN`, no usable fresh population | `outputs/visa_joint_v2_1`, development data only |
+| Re-split classifiers and development outcomes | complete, clean provenance at `6b6c5c1` | `outputs/visa_experiment_v2` |
+| Joint policy v2, re-split classifiers | `DEVELOPMENT_NO_GO` | `outputs/visa_joint_v2_resplit`: 0 of 54 cells eligible, best pass probability 0.069, guard 0.0 |
+| Three-seed ensemble classifiers and development outcomes (v3) | complete, clean provenance at `6984d40` | `outputs/visa_experiment_v3` |
+| Joint policy v3, ensemble classifiers | `DEVELOPMENT_POLICY_FROZEN` | `outputs/visa_joint_v3`: gain 0.026, active harm 2.5%, guard 0.619 against 0.60 |
+| Joint policy v3, fresh certification | **`CALIBRATION_PASS`** | `outputs/visa_joint_v3_certified`: 1,512 fresh sources, gain 0.024, policy-harm bound 0.021, excess active-harm bound −0.011 |
+| Development-tuned baselines (v3) | complete | `configs/visa_confirmation_baselines_v3.json`: cascade STOP → `resolution:128` at 0.95 |
+| Confirmation evaluation adapter (v3 policy) | built and tested, not run | `visa_joint_confirmation`; the v3 policy trailed the cascade on fresh images |
+| v4 threshold rule | fitted on 2,052 used sources, sealed | `outputs/visa_policy_v4`, `outputs/visa_confirmation_seal_v4.json` |
+| v4 sealed confirmation, 120 sources | **`NO_GO`**, first sealed | `artifacts/visa_confirmation_v4_result.json`: gain over cascade +0.026 (pass), harm 10.56% against 10% (fail) |
+| Restoration r1, 10 unused MVTec categories | pre-registered, code tested, not run | [r1 design](docs/superpowers/specs/2026-11-06-mvtec-restoration-r1-design.md): gated classical and Real-ESRGAN restoration, 300 never-scored hold-out sources; runs after VisA v5 |
+
+Commit hashes changed on 2026-11-07, when Claude co-author trailers were removed from
+history. Trees, authors and dates are unchanged. Hashes above are the new ones. Run
+provenance under `outputs/` (for example `training_provenance.json`) still records the
+old hashes; [the hash map](artifacts/commit_hash_map_2026-11-07.json) translates them.
+
+On the re-split ledger, the cell frozen in `outputs/visa_joint_v2_1` falls from gain
+0.047 and active harm 4.3% to gain 0.026 and active harm 7.5%. Mean final classifier
+validation AUROC is 0.904 against 0.925 for v1, measured on different validation
+sets. No later collect stage should run against this result: a retry on the fresh
+images would need a new design, pre-registered before it sees them.
+
+The `outputs/visa_joint_v2_1` policy cannot use those images instead. Its classifiers
+trained or validated on them, so their outcomes would not be fresh for that policy.
+
+Earlier v2 records:
+
+- That frozen cell is margin 0.05, predicted-harm cap 0.05, penalty 0, all actions.
+  Its development scores are selection scores, not safety evidence. Only 5 of 54
+  cells were eligible, and the winner's-curse guard passed narrowly at 0.607 against
+  0.60, with bimodal folds and no outer fold choosing the final cell.
+- The original `outputs/visa_joint_v2` predates the 2026-11-05 edits to
+  `voi_joint_v2.py` and refuses to load; keep it as the record of that run. The
+  re-freeze reproduced all 54 candidate metrics and every guard fold, and its model
+  gives identical predictions and selections on all 16,200 development rows. The
+  `model.joblib` hashes differ, so only the new bundle's hash is valid.
+- A frozen bundle hash-binds `voi_joint_v2.py`, `eb_risk.py`, `kl_risk.py`,
+  `joint_policy_v2.py` and their dependencies. Editing any of them makes it refuse
+  to load, and `test_local_frozen_bundle_still_matches_this_source` fails. Add new
+  behavior in a new module, or re-freeze to a new directory.
+- The v1 calibration population is exposed, and `collect` locks reject policy
+  substitution. Do not reuse it as evidence for v2.
+- Known gaps against the design are listed in its "Implementation status" section.
+- `outputs/visa_joint_restored_v1` was restored before the permission fix and may
+  be unreadable from another session. Its source archive is intact: restore to a
+  new directory instead of repairing it.
+
+The sections below record the MVTec study and were last verified on 2026-08-31.
+
+## MVTec boundary
+
+The first authorized VOI fit is complete. PPO and the corrected Pareto sweep
+remain blocked by the frozen research gate and have not been authorized as
+reportable experiments.
 
 ## Current evidence
 
