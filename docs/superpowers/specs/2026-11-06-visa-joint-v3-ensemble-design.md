@@ -89,7 +89,7 @@ py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
 
 ## Selection outcome (2026-11-06)
 
-Run from clean commit `6dfd3d7`: 540 development sources, 32,400 outcome rows.
+Run from clean commit `6984d40`: 540 development sources, 32,400 outcome rows.
 **Result: `DEVELOPMENT_POLICY_FROZEN`** in `outputs/visa_joint_v3`, model sha256
 `264b1441…b7f4b`. No fresh or confirmation outcome was read.
 
@@ -110,7 +110,7 @@ test, not a formality.
 
 ## Fresh certification (2026-11-06)
 
-The owner approved the one-shot collection. Run from clean commit `d1391a6`, it wrote
+The owner approved the one-shot collection. Run from clean commit `773c1c6`, it wrote
 36 blocks of 2,520 rows for the 1,512 fresh sources, reserved in
 `outputs/visa_experiment_v2`. Certificate A was applied once, with no refit.
 **Result: `CALIBRATION_PASS`** in `outputs/visa_joint_v3_certified`.

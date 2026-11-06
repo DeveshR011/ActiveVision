@@ -21,15 +21,20 @@ first.
 | Joint policy v1 | `CALIBRATION_NO_GO` | gain 0.104, policy-harm bound 0.089, active-harm bound 0.145 against 0.10 |
 | Confirmation preparation | sealed, not evaluated | `outputs/visa_confirmation_preparation_v1.json`, untuned baselines |
 | Joint policy v2, v1 classifiers | `DEVELOPMENT_POLICY_FROZEN`, no usable fresh population | `outputs/visa_joint_v2_1`, development data only |
-| Re-split classifiers and development outcomes | complete, clean provenance at `f88a23a` | `outputs/visa_experiment_v2` |
+| Re-split classifiers and development outcomes | complete, clean provenance at `6b6c5c1` | `outputs/visa_experiment_v2` |
 | Joint policy v2, re-split classifiers | `DEVELOPMENT_NO_GO` | `outputs/visa_joint_v2_resplit`: 0 of 54 cells eligible, best pass probability 0.069, guard 0.0 |
-| Three-seed ensemble classifiers and development outcomes (v3) | complete, clean provenance at `6dfd3d7` | `outputs/visa_experiment_v3` |
+| Three-seed ensemble classifiers and development outcomes (v3) | complete, clean provenance at `6984d40` | `outputs/visa_experiment_v3` |
 | Joint policy v3, ensemble classifiers | `DEVELOPMENT_POLICY_FROZEN` | `outputs/visa_joint_v3`: gain 0.026, active harm 2.5%, guard 0.619 against 0.60 |
 | Joint policy v3, fresh certification | **`CALIBRATION_PASS`** | `outputs/visa_joint_v3_certified`: 1,512 fresh sources, gain 0.024, policy-harm bound 0.021, excess active-harm bound −0.011 |
 | Development-tuned baselines (v3) | complete | `configs/visa_confirmation_baselines_v3.json`: cascade STOP → `resolution:128` at 0.95 |
 | Confirmation evaluation adapter (v3 policy) | built and tested, not run | `visa_joint_confirmation`; the v3 policy trailed the cascade on fresh images |
 | v4 threshold rule | fitted on 2,052 used sources, sealed | `outputs/visa_policy_v4`, `outputs/visa_confirmation_seal_v4.json` |
 | v4 sealed confirmation, 120 sources | **`NO_GO`**, first sealed | `artifacts/visa_confirmation_v4_result.json`: gain over cascade +0.026 (pass), harm 10.56% against 10% (fail) |
+
+Commit hashes changed on 2026-11-07, when Claude co-author trailers were removed from
+history. Trees, authors and dates are unchanged. Hashes above are the new ones. Run
+provenance under `outputs/` (for example `training_provenance.json`) still records the
+old hashes; [the hash map](artifacts/commit_hash_map_2026-11-07.json) translates them.
 
 On the re-split ledger, the cell frozen in `outputs/visa_joint_v2_1` falls from gain
 0.047 and active harm 4.3% to gain 0.026 and active harm 7.5%. Mean final classifier

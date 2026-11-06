@@ -93,7 +93,7 @@ advantage smaller than about 0.01 may not show.
 
 ## Tuning result (2026-11-06, before sealing)
 
-Tuned from commit `5d1ab5d` on development only, and recorded in
+Tuned from commit `7292838` on development only, and recorded in
 `configs/visa_confirmation_baselines_v3.json`. The tuned cascade is STOP, then
 `resolution:128` at confidence 0.95. The best fixed action is `resolution:128`.
 

@@ -268,7 +268,7 @@ the pass threshold, and the folds choosing the final cell.
 
 The project owner chose option 2 above. `experiments/visa_resplit.py` reserved 1,512
 fresh sources (1,008 normal, 504 anomalous), and every classifier was retrained at
-clean commit `f88a23a`. Each category's classifier training set now holds 31 anomalies
+clean commit `6b6c5c1`. Each category's classifier training set now holds 31 anomalies
 instead of 40, and its validation set holds 7 instead of 10. Of the 31, 30 are exposed
 v1 calibration images, used for training only. The frozen v2 method was then
 re-executed unchanged on the regenerated development ledger.

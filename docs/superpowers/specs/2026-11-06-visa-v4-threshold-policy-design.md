@@ -91,7 +91,7 @@ Limits that apply even on a pass:
 
 ## Fit and seal (2026-11-06)
 
-The rule was fitted from clean commit `a23f66b` on 2,052 sources, and its 36
+The rule was fitted from clean commit `382a79d` on 2,052 sources, and its 36
 thresholds match the exploration exactly. Rule: `outputs/visa_policy_v4/rule.json`
 (sha256 `4d5e4e666112…`). In sample, which is not evidence: value 0.154 against the cascade's
 0.113 (+0.041), harm 5.5%, re-checks 47%.
