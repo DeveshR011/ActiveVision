@@ -88,3 +88,15 @@ Limits that apply even on a pass:
 - The full research gate still lacks restoration, sequential-oracle, category-held-out
   and test-risk evidence. PPO and deployment stay blocked.
 - There is no second confirmation on these 120 sources.
+
+## Fit and seal (2026-11-06)
+
+The rule was fitted from clean commit `a23f66b` on 2,052 sources, and its 36
+thresholds match the exploration exactly. Rule: `outputs/visa_policy_v4/rule.json`
+(sha256 `4d5e4e666112…`). In sample, which is not evidence: value 0.154 against the cascade's
+0.113 (+0.041), harm 5.5%, re-checks 47%.
+
+Seal: `outputs/visa_confirmation_seal_v4.json` (sha256 `92110878…`). It binds the
+rule, the 120 sources, the exposure record, the labels file, the v3 baselines (cascade
+STOP → `resolution:128` at 0.95), all 36 ensemble members and 12 rules, and both runner
+hashes. No confirmation label or outcome has been read, and the registry has no attempts.
