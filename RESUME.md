@@ -30,6 +30,7 @@ first.
 | Confirmation evaluation adapter (v3 policy) | built and tested, not run | `visa_joint_confirmation`; the v3 policy trailed the cascade on fresh images |
 | v4 threshold rule | fitted on 2,052 used sources, sealed | `outputs/visa_policy_v4`, `outputs/visa_confirmation_seal_v4.json` |
 | v4 sealed confirmation, 120 sources | **`NO_GO`**, first sealed | `artifacts/visa_confirmation_v4_result.json`: gain over cascade +0.026 (pass), harm 10.56% against 10% (fail) |
+| Restoration r1, 10 unused MVTec categories | pre-registered, code tested, not run | [r1 design](docs/superpowers/specs/2026-11-06-mvtec-restoration-r1-design.md): gated classical and Real-ESRGAN restoration, 300 never-scored hold-out sources; runs after VisA v5 |
 
 Commit hashes changed on 2026-11-07, when Claude co-author trailers were removed from
 history. Trees, authors and dates are unchanged. Hashes above are the new ones. Run
