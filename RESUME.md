@@ -1,14 +1,18 @@
 # Resume: post-VOI safety-gate boundary
 
-## Current boundary: VisA closed out (2026-11-06)
+## Current boundary: VisA finished, research goal not met (2026-11-06)
 
-**VisA is closed.** The v3 three-seed ensemble policy passed fresh certification on
-1,512 images (`CALIBRATION_PASS`), but it loses to a development-tuned cascade:
-gain 0.024 against 0.115 on the fresh images, below the confirmation margin by 0.096.
-The project owner chose on 2026-11-06 not to spend the 120 sealed confirmation images.
-They stay untouched: no seal, no outcome, no registry attempt. PPO and deployment
-remain unauthorized. Read the
-[v3 confirmation design](docs/superpowers/specs/2026-11-06-visa-joint-v3-confirmation-design.md)
+**VisA is finished, and the research goal is not met.** The last untouched population,
+120 sealed confirmation sources, was spent on the pre-registered v4 rule, with one
+re-check threshold per category and severity. It was a first sealed evaluation.
+- Passed: gain over STOP 0.055, and gain over the tuned global cascade +0.026 against
+  ≥ 0.005.
+- Failed: harm 10.56% against the 10% limit, so the verdict is `NO_GO`.
+
+The cascade's harm on the same sources was 13.6%. No untouched VisA images remain,
+and there is no second confirmation. PPO and deployment remain unauthorized.
+Restoration, sequential and category-held-out evidence would be missing even on a
+pass. Read the [v4 design](docs/superpowers/specs/2026-11-06-visa-v4-threshold-policy-design.md)
 first.
 
 | Stage | State | Evidence |
@@ -23,7 +27,9 @@ first.
 | Joint policy v3, ensemble classifiers | `DEVELOPMENT_POLICY_FROZEN` | `outputs/visa_joint_v3`: gain 0.026, active harm 2.5%, guard 0.619 against 0.60 |
 | Joint policy v3, fresh certification | **`CALIBRATION_PASS`** | `outputs/visa_joint_v3_certified`: 1,512 fresh sources, gain 0.024, policy-harm bound 0.021, excess active-harm bound −0.011 |
 | Development-tuned baselines (v3) | complete | `configs/visa_confirmation_baselines_v3.json`: cascade STOP → `resolution:128` at 0.95 |
-| Confirmation evaluation adapter | built and tested, not sealed or run | `visa_joint_confirmation`; closed out by the owner, 120 images unspent |
+| Confirmation evaluation adapter (v3 policy) | built and tested, not run | `visa_joint_confirmation`; the v3 policy trailed the cascade on fresh images |
+| v4 threshold rule | fitted on 2,052 used sources, sealed | `outputs/visa_policy_v4`, `outputs/visa_confirmation_seal_v4.json` |
+| v4 sealed confirmation, 120 sources | **`NO_GO`**, first sealed | `artifacts/visa_confirmation_v4_result.json`: gain over cascade +0.026 (pass), harm 10.56% against 10% (fail) |
 
 On the re-split ledger, the cell frozen in `outputs/visa_joint_v2_1` falls from gain
 0.047 and active harm 4.3% to gain 0.026 and active harm 7.5%. Mean final classifier

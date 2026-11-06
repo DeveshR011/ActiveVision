@@ -247,18 +247,24 @@ py -3.14 -m activevision.experiments.voi_joint_v2_certify calibrate `
 
 `outputs/visa_joint_v3` is the only bundle that qualifies: `outputs/visa_joint_v2_resplit`
 exported no model, and `outputs/visa_joint_v2_1` was frozen on the exposed v1 plan.
-Closed out on 2026-11-06:
+Finished on 2026-11-06:
 
 1. ~~One collection and certification on the fresh images.~~ Done: `CALIBRATION_PASS`.
-2. ~~Development-tuned baselines.~~ Done: `visa_joint_confirmation tune`, recorded in
-   `configs/visa_confirmation_baselines_v3.json`.
-3. Confirmation adapter: built (`visa_joint_confirmation seal` and
-   `confirm --authorize-confirmation`), but not run. On the fresh images the policy
-   trails the tuned cascade by 0.091 against a required +0.005, so the owner kept the
-   120 confirmation images unspent for a future design. PPO and deployment stay blocked.
+2. ~~Development-tuned baselines.~~ Done: `configs/visa_confirmation_baselines_v3.json`.
+3. The v3 policy's confirmation was not run, because it trailed the cascade on the
+   fresh images.
+4. The v4 per-category × severity threshold rule
+   ([design](superpowers/specs/2026-11-06-visa-v4-threshold-policy-design.md)) used the
+   120 confirmation sources once:
 
-A future attempt needs a new pre-registered design. Its likely direction is a harm
-limit near the cascade's 10%, or a policy built on the cascade instead of on STOP.
+```powershell
+py -3.14 -m activevision.experiments.visa_v4_threshold fit
+py -3.14 -m activevision.experiments.visa_v4_threshold seal
+py -3.14 -m activevision.experiments.visa_v4_threshold confirm --authorize-confirmation
+```
+
+   Result: `NO_GO`. It beat the cascade by +0.026, but harm was 10.56% against 10%.
+   No untouched VisA population remains. PPO and deployment stay blocked.
 
 The design creates an independent experimental opportunity; it does not promise
 that the 0.01 utility and 10% harm requirements will pass.

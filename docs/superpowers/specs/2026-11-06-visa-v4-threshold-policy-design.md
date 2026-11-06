@@ -100,3 +100,35 @@ Seal: `outputs/visa_confirmation_seal_v4.json` (sha256 `92110878…`). It binds 
 rule, the 120 sources, the exposure record, the labels file, the v3 baselines (cascade
 STOP → `resolution:128` at 0.95), all 36 ensemble members and 12 rules, and both runner
 hashes. No confirmation label or outcome has been read, and the registry has no attempts.
+
+## Confirmation result (2026-11-06): `NO_GO`
+
+The owner authorized the one run. Registry attempts 1 (generation) and 2 (evaluation)
+were reserved before outcomes. Context: **first sealed evaluation**. There were 120
+sources and 360 states, with no refit and no retuning. The record is in
+`artifacts/visa_confirmation_v4_result.json`.
+
+| check | actual | required | result |
+|---|---|---|---|
+| gain over STOP | 0.055 | ≥ 0.01 | pass |
+| gain over the global tuned cascade | **+0.026** | ≥ 0.005 | pass |
+| policy harmful-action rate | **10.56%** | ≤ 10% | **fail** |
+| sources | 120 | ≥ 120 | pass |
+
+| on the 120 sources | STOP | global cascade | v4 rule |
+|---|---|---|---|
+| utility | 0 | 0.029 | 0.055 |
+| accuracy | 66.9% | 74.4% | 75.0% |
+| harmful-action rate | 0 | 13.6% | 10.6% |
+| re-checks | 0% | — | 51% |
+
+Report-only bootstrap 95% intervals: gain over the cascade −0.008 to +0.061, and gain
+over STOP −0.021 to +0.135.
+
+The rule beat the tuned cascade by more than the margin. It was also more accurate
+and less harmful than the cascade, but its harm was 0.56 points over the fixed limit,
+so the verdict is `NO_GO`. The confirmation set is class-balanced, with 5 anomalous
+sources of 10 per category against about 1 in 3 in fitting. Harm and utility both
+shifted there: the cascade's value fell from 0.113 to 0.029. Under the pre-registration,
+VisA has no untouched images left and there is no second confirmation.
+
