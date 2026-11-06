@@ -187,7 +187,10 @@ def test_gpu_stages_require_authorization(tmp_path):
         r1.describe_diffusion(tmp_path / "plan.json", tmp_path / "seal.json", authorize=False)
 
 
-def test_cost_arithmetic_rules_out_diffusion_and_almost_rules_out_gan():
-    prices = r1.costs()
+def test_cost_arithmetic_rules_out_diffusion_and_almost_rules_out_gan(tmp_path):
+    # The resident prices in outputs/mvtec/tier_costs.json, which CI does not have.
+    path = tmp_path / "tier_costs.json"
+    path.write_text(json.dumps({"tier_costs": {"CLASSICAL": 0.1568, "SUPER_RESOLUTION": 11.7735, "GENERATIVE": 541.673}}))
+    prices = r1.costs(path)
     assert 1 - r1.COST_WEIGHT * prices["esrgan"] < .4
     assert r1.COST_WEIGHT * prices["classical:default"] < .06
