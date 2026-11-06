@@ -86,3 +86,26 @@ py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
   --plan outputs/visa_experiment_v3/plan.json `
   --output outputs/visa_joint_v3 --authorize-training
 ```
+
+## Selection outcome (2026-11-06)
+
+Run from clean commit `6dfd3d7`: 540 development sources, 32,400 outcome rows.
+**Result: `DEVELOPMENT_POLICY_FROZEN`** in `outputs/visa_joint_v3`, model sha256
+`264b1441…b7f4b`. No fresh or confirmation outcome was read.
+
+| chosen cell | value |
+|---|---|
+| margin, harm cap, penalty, actions | 0, 0.05, 0, all |
+| action rate | 34.3% of states (351 of 540 sources act) |
+| gain over STOP | 0.026 |
+| active harm | 2.5% (same cell on the re-split ledger: 7.5%) |
+| policy source mean harm | 0.009 |
+| development pass probability at `N_plan` | 1.00 (in-sample, optimistic) |
+| development certificate on 540 sources | not passed: active-harm bound 0.0032 > 0, gain 0.026 |
+
+The guard passed narrowly: mean held-out pass probability 0.619 against 0.60, with
+folds at 1.00, 0.45, 0.14, 1.00 and 0.51. Four of five folds chose the final cell.
+The in-sample 1.00 and the weak folds disagree, so the fresh certificate is a real
+test, not a formality.
+
+Per the decision rule, the one-shot fresh collection waits for the owner's approval.

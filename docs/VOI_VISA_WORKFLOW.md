@@ -201,6 +201,24 @@ py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
 The selection ended `DEVELOPMENT_NO_GO`: 0 of 54 cells were eligible and the guard
 scored 0.0. No model was exported, and no outcome was collected for the fresh images.
 
+## Ensemble experiment (v3)
+
+Pre-registered in [the v3 design](superpowers/specs/2026-11-06-visa-joint-v3-ensemble-design.md)
+after the re-split `DEVELOPMENT_NO_GO`. Each category gets three classifier seeds; the
+re-split seed 0 is reused, and the plan shares the re-split's fresh population.
+
+```powershell
+py -3.14 -m activevision.experiments.visa_ensemble prepare
+py -3.14 -m activevision.experiments.visa_ensemble run --authorize-training
+py -3.14 -m activevision.experiments.voi_joint_v2 fit-freeze `
+  --plan outputs/visa_experiment_v3/plan.json `
+  --output outputs/visa_joint_v3 --authorize-training
+```
+
+The selection ended `DEVELOPMENT_POLICY_FROZEN` on 2026-11-06 (see the v3 design for
+the numbers). The bundle is not certified. Its one fresh collection waits for the
+project owner's approval.
+
 ## What remains
 
 Done: classifiers, development outcomes, the v1 freeze and its one calibration
@@ -209,9 +227,8 @@ freeze (`outputs/visa_joint_v2_1`), and the re-split with its `DEVELOPMENT_NO_GO
 (`outputs/visa_joint_v2_resplit`). The earlier `outputs/visa_joint_v2` predates later
 edits to `voi_joint_v2.py` and no longer loads.
 
-The project owner accepted this `DEVELOPMENT_NO_GO` as the VisA result on 2026-11-05,
-so nothing below is scheduled. A further attempt would be a separate study, with a new
-design pre-registered before it reads the fresh images.
+The project owner accepted the re-split `DEVELOPMENT_NO_GO` on 2026-11-05 and then
+chose the pre-registered v3 ensemble, which froze `outputs/visa_joint_v3`.
 
 The v2 collect and calibrate stages exist in `voi_joint_v2_certify`, kept apart so
 frozen v2 bundles keep loading. They accept only a `DEVELOPMENT_POLICY_FROZEN` bundle
@@ -226,9 +243,9 @@ py -3.14 -m activevision.experiments.voi_joint_v2_certify calibrate `
   --frozen <frozen v2 bundle> --output <new certified directory>
 ```
 
-No bundle qualifies today: `outputs/visa_joint_v2_resplit` exported no model, and
-`outputs/visa_joint_v2_1` was frozen on the exposed v1 plan. A further study would
-then need:
+`outputs/visa_joint_v3` is the only bundle that qualifies: `outputs/visa_joint_v2_resplit`
+exported no model, and `outputs/visa_joint_v2_1` was frozen on the exposed v1 plan.
+What remains:
 
 1. One collection and certification on the fresh images.
 2. Development-tuned baselines to replace the untuned references, under a new protocol
