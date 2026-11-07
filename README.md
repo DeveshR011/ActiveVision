@@ -5,6 +5,11 @@ decides where to look, whether to invoke restoration (classical, GAN, or
 diffusion), and when to stop. It trades accuracy against compute and flags its
 own predictions as unreliable when restoration changes the answer.
 
+> **Status, 2026-11-07.** This describes the design, not what was established.
+> Selective re-inspection passed a sealed test on held-out VisA images. Restoration,
+> transfer to unseen categories and deployment safety did not pass, so the RL agent
+> was never authorized for training. [REPORT.md](REPORT.md) gives the evidence.
+
 ## Environment
 
 Use `py -3.14` for everything. It is the only interpreter here with CUDA torch;
