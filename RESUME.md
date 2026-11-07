@@ -1,6 +1,30 @@
 # Resume: post-VOI safety-gate boundary
 
-## Current boundary: VisA v5 passed its sealed confirmation; restoration r1 stopped in development (2026-11-07)
+## Current boundary: MPDD m1 stopped in development (2026-11-07)
+
+**MPDD m1 ended `DEVELOPMENT_NO_GO`.** m1 was pre-registered on MPDD, six metal-part
+categories this project had never read, to measure every research and deployment
+check rather than mark it missing. On 285 development sources (3,135 states), no λ
+met the development rules:
+- **Cascade.** Gain over the cascade at the hold-out's 28.3% anomalous mix was
+  −0.0004 to −0.0068, against +0.015 required.
+- **Restoration.** The restore-first gate's picks did not pay: they helped 4–6% of
+  states and harmed 3–6%.
+- **Category folds.** Held-out gain was negative in four of six categories.
+
+The per-category ResNet-18s are weak: STOP is right on 71.8% of states and finds
+40.7% of anomalies. Re-inspection at 128 px adds 2.7 points, which is less than its
+cost, so the cascade never re-inspects. CLAHE and the default classical variant
+lower accuracy. As pre-registered, nothing is sealed, no calibration outcome exists,
+and the 297 hold-out sources stay unread.
+
+Before the outcome was read, a checkout's line-ending rewrite was undone, and
+`.gitattributes` now pins line endings. Records:
+`artifacts/mpdd_m1_development_result.json` and
+`artifacts/mpdd_m1_contract_amendment.json`. Read the
+[m1 design](docs/superpowers/specs/2026-11-07-mpdd-m1-design.md).
+
+## Earlier boundary: VisA v5 passed its sealed confirmation; restoration r1 stopped in development (2026-11-07)
 
 **VisA v5 passed all four inspection checks on its sealed confirmation.** v5
 retrained a three-seed ensemble without 252 never-scored sources (8 anomalous and
@@ -73,6 +97,7 @@ first.
 | v5 harm-penalised threshold rule | `DEVELOPMENT_RULE_CHOSEN`, sealed | `artifacts/visa_v5_development_result.json`: λ = 1, out-of-fold harm 4.0% at 50% anomalous, gain over cascade +0.0195 at 38% |
 | v5 sealed confirmation, 252 sources | **`VISA_V5_CONFIRMATION_PASS`**, first sealed | `artifacts/visa_confirmation_v5_result.json`: gain over cascade +0.016 (95% bootstrap −0.013 to +0.043), harm 3.7% |
 | Restoration r1, 10 unused MVTec categories | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/restoration_r1_development_result.json`: best gain at the hold-out mix 0.008 against 0.015; the 300 hold-out sources stay unread ([r1 design](docs/superpowers/specs/2026-11-06-mvtec-restoration-r1-design.md)) |
+| MPDD m1, 6 new categories, restore-first gate and exact review bound | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/mpdd_m1_development_result.json`: best gain over the cascade −0.0004 against +0.015; held-out gain negative in 4 of 6 categories; the 297 hold-out sources stay unread ([m1 design](docs/superpowers/specs/2026-11-07-mpdd-m1-design.md)) |
 
 Commit hashes changed on 2026-11-07, when Claude co-author trailers were removed from
 history. Trees, authors and dates are unchanged. Hashes above are the new ones. Run

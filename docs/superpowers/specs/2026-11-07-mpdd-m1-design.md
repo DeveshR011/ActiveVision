@@ -184,6 +184,37 @@ reported, not gated. The confirmation is one-shot, and a `NO_GO` is final for MP
 | choosing λ, fitting and sealing | about 15 min |
 | confirmation on 297 sources | about 10 min, after the owner's approval |
 
+## Development outcome (2026-11-07): `DEVELOPMENT_NO_GO`
+
+No λ qualified. At every λ, harm, harm reduction and restoration rate met their
+rules, and three failed:
+- gain over the cascade stayed below zero;
+- the selected restorations did not pay;
+- category-held-out gain was negative in four of six categories.
+
+| λ | gain over cascade at 28.3% mix | harm at 50% mix | restoration rate | helped / harmed | net restoration utility | categories ≥ 0.01 held out |
+|---|---|---|---|---|---|---|
+| 0 | −0.0039 | 0.049 | 74% | 5.9% / 5.6% | −0.0053 | 0 of 6 |
+| 0.5 | −0.0068 | 0.043 | 70% | 4.9% / 5.1% | −0.0092 | 0 of 6 |
+| 1 | −0.0053 | 0.039 | 67% | 4.7% / 4.7% | −0.0074 | 0 of 6 |
+| 2 | −0.0013 | 0.029 | 62% | 4.3% / 3.7% | −0.0017 | 0 of 6 |
+| 3 | −0.0004 | 0.025 | 58% | 4.2% / 3.4% | −0.0002 | 0 of 6 |
+
+The 0.015 margin over the cascade had to come from restoration, as section E says.
+Neither step produced it:
+- **STOP.** The unrestored 64 px look is right on 71.8% of development states: 82.3%
+  of normal ones and 40.7% of anomalous ones.
+- **Re-inspection.** At 128 px correctness rises only to 74.5%, below the 0.05 utility
+  charge. τ therefore re-inspects nothing, and the cascade equals STOP.
+- **Restoration.** CLAHE and the default variant lower 64 px correctness to 63%,
+  unsharp to 70.5%, and bilateral lifts it to 72.3%. The gate cannot pick out the
+  states where restoration helps from the five image statistics.
+
+The hindsight oracle over the 10 outcomes sits about 0.19 above every policy. The
+headroom exists, but these classifiers and features cannot reach it. As section F
+requires, nothing is sealed, no calibration outcome is generated, and the 297
+hold-out sources stay unread. The record is `artifacts/mpdd_m1_development_result.json`.
+
 ## Changes after pre-registration
 
 **Line endings, 2026-11-07, before any development outcome was read.** A checkout at
