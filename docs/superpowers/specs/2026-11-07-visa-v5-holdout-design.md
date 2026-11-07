@@ -142,3 +142,22 @@ The confirmation is one-shot. A `NO_GO` is final for VisA.
 is report-only, gain over STOP is 0.111, gain over the cascade 0.021, and harm 2.3%.
 The seal is `artifacts/visa_confirmation_seal_v5.json`. Its 252 sources share none
 with the 120 v4 confirmation sources. No hold-out outcome exists yet.
+
+## Confirmation outcome (2026-11-07): `VISA_V5_CONFIRMATION_PASS`
+
+The owner approved the run. Attempts 3 (generation) and 4 (evaluation) in
+`artifacts/voi_confirmation_attempts_v5` are both `first_sealed_evaluation` under
+seal `534b100a…`. The rule was applied once, with no refit and no retuning.
+
+| check | result | required | 95% source bootstrap, not gated |
+|---|---|---|---|
+| gain over STOP | 0.081 | ≥ 0.01 | 0.044 to 0.120 |
+| gain over the tuned cascade | +0.016 | ≥ 0.005 | −0.013 to +0.043 |
+| harmful-action rate | 3.7% | ≤ 0.10 | |
+| sources | 252 | ≥ 250 | |
+
+Accuracy rose from 66.8% under STOP to 76.6%, and the rule acted in 33% of states.
+The interval for gain over the cascade includes zero: the rule met the pre-registered
+threshold, but 252 sources do not show it beats the cascade. Research and deployment
+gates remain `BLOCKED_MISSING_EVIDENCE`, as section "What this can and cannot
+establish" said they would. The record is `artifacts/visa_confirmation_v5_result.json`.

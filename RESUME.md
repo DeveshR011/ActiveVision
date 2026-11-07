@@ -1,17 +1,34 @@
 # Resume: post-VOI safety-gate boundary
 
-## Current boundary: VisA v5 sealed, restoration r1 stopped in development (2026-11-07)
+## Current boundary: VisA v5 passed its sealed confirmation; restoration r1 stopped in development (2026-11-07)
 
-**VisA v5 is fitted and sealed, and its confirmation has not run.** v5 retrained a
-three-seed ensemble without 252 never-scored sources (8 anomalous and 13 normal per
-category). Out-of-fold on the 1,908 fitting sources, the pre-registered rule chose
-penalty λ = 1:
-- harm 4.0% at a 50% anomalous mix, against the 5% limit;
-- gain over the tuned cascade +0.0195 at the hold-out's 38% mix, against 0.015.
+**VisA v5 passed all four inspection checks on its sealed confirmation.** v5
+retrained a three-seed ensemble without 252 never-scored sources (8 anomalous and
+13 normal per category). It then fitted the pre-registered threshold rule on 1,908
+other sources, choosing penalty λ = 1 out of fold, and sealed it. The owner
+approved the one-shot run. It was a first sealed evaluation of these sources
+(`artifacts/visa_confirmation_v5_result.json`).
 
-The seal is committed as `artifacts/visa_confirmation_seal_v5.json`. The one-shot
-confirmation on the 252 sources waits for the owner's approval. A `NO_GO` there is
-final for VisA. Read the [v5 design](docs/superpowers/specs/2026-11-07-visa-v5-holdout-design.md).
+| check | result | required |
+|---|---|---|
+| gain over STOP | 0.081 | ≥ 0.01 |
+| gain over the tuned cascade | +0.016 | ≥ 0.005 |
+| harmful-action rate | 3.7% | ≤ 10% |
+| sources | 252 | ≥ 250 |
+
+Accuracy rose from 66.8% under STOP to 76.6%. Read the result with three limits:
+- **Bootstrap intervals were reported, not gated.** The 95% source bootstrap for
+  gain over the cascade is [−0.013, +0.043], which includes zero. So 252 sources do
+  not establish that the rule beats the cascade, only that it met the pre-registered
+  threshold. Gain over STOP, [0.044, 0.120], excludes zero.
+- **This is VisA's second sealed confirmation.** v4 failed its own 120 sources on
+  harm, and v5 was designed after that failure. The two populations share no source.
+- **Scope is held-out VisA, not transfer to an unseen dataset.** The research and
+  deployment gates stay `BLOCKED_MISSING_EVIDENCE`: restoration, sequential headroom,
+  category-held-out folds and selective risk are missing. PPO, deployment and
+  publication claims are not authorized.
+
+Read the [v5 design](docs/superpowers/specs/2026-11-07-visa-v5-holdout-design.md).
 
 **Restoration r1 ended `DEVELOPMENT_NO_GO`.** Every λ in its grid kept gated harm
 under 4% and cut harm against ungated restoration by up to 60%. None reached the
@@ -54,7 +71,7 @@ first.
 | v4 sealed confirmation, 120 sources | **`NO_GO`**, first sealed | `artifacts/visa_confirmation_v4_result.json`: gain over cascade +0.026 (pass), harm 10.56% against 10% (fail) |
 | v5 ensemble retrained without a 252-source hold-out, outcomes on 1,908 fitting sources | complete | `outputs/visa_experiment_v5`: 82,080 fitting rows from 1,368 sources, plus 540 development sources |
 | v5 harm-penalised threshold rule | `DEVELOPMENT_RULE_CHOSEN`, sealed | `artifacts/visa_v5_development_result.json`: λ = 1, out-of-fold harm 4.0% at 50% anomalous, gain over cascade +0.0195 at 38% |
-| v5 sealed confirmation, 252 sources | not run, waits for the owner's approval | `artifacts/visa_confirmation_seal_v5.json` |
+| v5 sealed confirmation, 252 sources | **`VISA_V5_CONFIRMATION_PASS`**, first sealed | `artifacts/visa_confirmation_v5_result.json`: gain over cascade +0.016 (95% bootstrap −0.013 to +0.043), harm 3.7% |
 | Restoration r1, 10 unused MVTec categories | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/restoration_r1_development_result.json`: best gain at the hold-out mix 0.008 against 0.015; the 300 hold-out sources stay unread ([r1 design](docs/superpowers/specs/2026-11-06-mvtec-restoration-r1-design.md)) |
 
 Commit hashes changed on 2026-11-07, when Claude co-author trailers were removed from
