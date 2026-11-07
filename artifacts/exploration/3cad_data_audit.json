@@ -1,0 +1,813 @@
+{
+ "purpose": "3CAD data audit before the g1 population was frozen. Reads file hashes, image sizes, 16x16 difference hashes and folder labels only; no image was scored by any classifier.",
+ "date": "2026-11-07",
+ "archive": {
+  "file": "3CAD.zip",
+  "bytes": 2001197847,
+  "entries": 38654,
+  "zip_test": "passed",
+  "images_excluding_masks": 27039,
+  "format": "png"
+ },
+ "finding_size_carries_label": "Within several categories the image size distribution differs between normal and anomalous images (e.g. Aluminum_Ipad 1024x352: 531 normal, none among the three most common anomalous sizes). Resizing every image to one square size would leave a geometry cue to the label.",
+ "sizes_by_label": {
+  "Aluminum_Camera_Cover": {
+   "normal": {
+    "images": 1153,
+    "square_share": 0.739,
+    "distinct_sizes": 9,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      852
+     ],
+     [
+      [
+       880,
+       1024
+      ],
+      72
+     ],
+     [
+      [
+       952,
+       576
+      ],
+      65
+     ]
+    ]
+   },
+   "anomalous": {
+    "images": 1077,
+    "square_share": 0.558,
+    "distinct_sizes": 12,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      597
+     ],
+     [
+      [
+       952,
+       576
+      ],
+      253
+     ],
+     [
+      [
+       950,
+       800
+      ],
+      61
+     ]
+    ]
+   }
+  },
+  "Aluminum_Ipad": {
+   "normal": {
+    "images": 3009,
+    "square_share": 0.794,
+    "distinct_sizes": 6,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      2390
+     ],
+     [
+      [
+       1024,
+       352
+      ],
+      531
+     ],
+     [
+      [
+       676,
+       1024
+      ],
+      35
+     ]
+    ]
+   },
+   "anomalous": {
+    "images": 1134,
+    "square_share": 0.568,
+    "distinct_sizes": 17,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      644
+     ],
+     [
+      [
+       1024,
+       760
+      ],
+      131
+     ],
+     [
+      [
+       640,
+       1024
+      ],
+      71
+     ]
+    ]
+   }
+  },
+  "Aluminum_Middle_Frame": {
+   "normal": {
+    "images": 2279,
+    "square_share": 0.0,
+    "distinct_sizes": 5,
+    "most_common_sizes_wh": [
+     [
+      [
+       800,
+       1024
+      ],
+      1609
+     ],
+     [
+      [
+       800,
+       952
+      ],
+      523
+     ],
+     [
+      [
+       950,
+       1024
+      ],
+      141
+     ]
+    ]
+   },
+   "anomalous": {
+    "images": 748,
+    "square_share": 0.0,
+    "distinct_sizes": 4,
+    "most_common_sizes_wh": [
+     [
+      [
+       800,
+       1024
+      ],
+      462
+     ],
+     [
+      [
+       950,
+       1024
+      ],
+      115
+     ],
+     [
+      [
+       800,
+       680
+      ],
+      101
+     ]
+    ]
+   }
+  },
+  "Aluminum_New_Ipad": {
+   "normal": {
+    "images": 3232,
+    "square_share": 0.736,
+    "distinct_sizes": 17,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      2379
+     ],
+     [
+      [
+       1024,
+       628
+      ],
+      198
+     ],
+     [
+      [
+       1024,
+       910
+      ],
+      195
+     ]
+    ]
+   },
+   "anomalous": {
+    "images": 3937,
+    "square_share": 0.802,
+    "distinct_sizes": 16,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      3158
+     ],
+     [
+      [
+       1024,
+       910
+      ],
+      347
+     ],
+     [
+      [
+       1024,
+       900
+      ],
+      120
+     ]
+    ]
+   }
+  },
+  "Aluminum_New_Middle_Frame": {
+   "normal": {
+    "images": 1742,
+    "square_share": 0.025,
+    "distinct_sizes": 72,
+    "most_common_sizes_wh": [
+     [
+      [
+       500,
+       1024
+      ],
+      243
+     ],
+     [
+      [
+       800,
+       1024
+      ],
+      182
+     ],
+     [
+      [
+       1024,
+       700
+      ],
+      136
+     ]
+    ]
+   },
+   "anomalous": {
+    "images": 736,
+    "square_share": 0.029,
+    "distinct_sizes": 82,
+    "most_common_sizes_wh": [
+     [
+      [
+       500,
+       1024
+      ],
+      152
+     ],
+     [
+      [
+       800,
+       1024
+      ],
+      85
+     ],
+     [
+      [
+       600,
+       1024
+      ],
+      48
+     ]
+    ]
+   }
+  },
+  "Aluminum_Pc": {
+   "normal": {
+    "images": 2609,
+    "square_share": 0.724,
+    "distinct_sizes": 27,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      1890
+     ],
+     [
+      [
+       352,
+       1024
+      ],
+      250
+     ],
+     [
+      [
+       480,
+       1024
+      ],
+      112
+     ]
+    ]
+   },
+   "anomalous": {
+    "images": 2250,
+    "square_share": 0.644,
+    "distinct_sizes": 43,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      1433
+     ],
+     [
+      [
+       824,
+       1024
+      ],
+      154
+     ],
+     [
+      [
+       760,
+       1024
+      ],
+      144
+     ]
+    ]
+   }
+  },
+  "Copper_Stator": {
+   "normal": {
+    "images": 605,
+    "square_share": 1.0,
+    "distinct_sizes": 1,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      605
+     ]
+    ]
+   },
+   "anomalous": {
+    "images": 763,
+    "square_share": 1.0,
+    "distinct_sizes": 1,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      763
+     ]
+    ]
+   }
+  },
+  "Iron_Stator": {
+   "normal": {
+    "images": 948,
+    "square_share": 1.0,
+    "distinct_sizes": 1,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      948
+     ]
+    ]
+   },
+   "anomalous": {
+    "images": 817,
+    "square_share": 1.0,
+    "distinct_sizes": 1,
+    "most_common_sizes_wh": [
+     [
+      [
+       1024,
+       1024
+      ],
+      817
+     ]
+    ]
+   }
+  }
+ },
+ "byte_identical_duplicates": {
+  "hashes": 120,
+  "files": 250,
+  "note": "mostly Copper_Stator vs Iron_Stator, often with conflicting labels"
+ },
+ "difference_hash_collisions": {
+  "groups": 815,
+  "files": 3300,
+  "kinds": [
+   [
+    [
+     "Aluminum_Middle_Frame/0"
+    ],
+    168
+   ],
+   [
+    [
+     "Aluminum_Pc/0"
+    ],
+    113
+   ],
+   [
+    [
+     "Aluminum_New_Ipad/1"
+    ],
+    82
+   ],
+   [
+    [
+     "Aluminum_New_Ipad/0"
+    ],
+    80
+   ],
+   [
+    [
+     "Aluminum_New_Ipad/0",
+     "Aluminum_New_Ipad/1"
+    ],
+    62
+   ],
+   [
+    [
+     "Aluminum_Pc/0",
+     "Aluminum_Pc/1"
+    ],
+    46
+   ],
+   [
+    [
+     "Aluminum_Pc/1"
+    ],
+    40
+   ],
+   [
+    [
+     "Copper_Stator/1",
+     "Iron_Stator/1"
+    ],
+    35
+   ],
+   [
+    [
+     "Aluminum_Middle_Frame/0",
+     "Aluminum_Middle_Frame/1"
+    ],
+    31
+   ],
+   [
+    [
+     "Copper_Stator/0",
+     "Iron_Stator/1"
+    ],
+    30
+   ],
+   [
+    [
+     "Copper_Stator/0",
+     "Iron_Stator/0"
+    ],
+    30
+   ],
+   [
+    [
+     "Aluminum_New_Middle_Frame/0"
+    ],
+    23
+   ],
+   [
+    [
+     "Aluminum_Middle_Frame/1"
+    ],
+    16
+   ],
+   [
+    [
+     "Copper_Stator/1",
+     "Iron_Stator/0"
+    ],
+    14
+   ],
+   [
+    [
+     "Aluminum_Camera_Cover/0"
+    ],
+    10
+   ],
+   [
+    [
+     "Aluminum_New_Middle_Frame/0",
+     "Aluminum_New_Middle_Frame/1"
+    ],
+    9
+   ],
+   [
+    [
+     "Aluminum_Ipad/0"
+    ],
+    7
+   ],
+   [
+    [
+     "Aluminum_New_Middle_Frame/1"
+    ],
+    5
+   ],
+   [
+    [
+     "Aluminum_Ipad/0",
+     "Aluminum_Pc/1"
+    ],
+    4
+   ],
+   [
+    [
+     "Aluminum_Camera_Cover/0",
+     "Aluminum_Camera_Cover/1"
+    ],
+    2
+   ]
+  ]
+ },
+ "g1_rule": "one size per category (its most common); exclude byte duplicates and exact difference-hash collisions anywhere in the dataset; Aluminum_New_Middle_Frame not used",
+ "counts_after_exclusion_and_pools": {
+  "Aluminum_Camera_Cover": {
+   "0": {
+    "kept": 827,
+    "other_size": 292,
+    "duplicate_content": 30,
+    "near_duplicate": 4
+   },
+   "1": {
+    "kept": 591,
+    "other_size": 480,
+    "near_duplicate": 6
+   },
+   "pools": {
+    "holdout": [
+     100,
+     50
+    ],
+    "calibration": [
+     80,
+     40
+    ],
+    "development": [
+     120,
+     60
+    ],
+    "train": [
+     422,
+     353
+    ],
+    "val": [
+     105,
+     88
+    ]
+   }
+  },
+  "Aluminum_Ipad": {
+   "0": {
+    "kept": 2347,
+    "other_size": 617,
+    "near_duplicate": 45
+   },
+   "1": {
+    "kept": 644,
+    "other_size": 490
+   },
+   "pools": {
+    "holdout": [
+     100,
+     50
+    ],
+    "calibration": [
+     80,
+     40
+    ],
+    "development": [
+     120,
+     60
+    ],
+    "train": [
+     1897,
+     396
+    ],
+    "val": [
+     150,
+     98
+    ]
+   }
+  },
+  "Aluminum_Middle_Frame": {
+   "0": {
+    "kept": 984,
+    "near_duplicate": 837,
+    "other_size": 458
+   },
+   "1": {
+    "kept": 394,
+    "other_size": 250,
+    "near_duplicate": 104
+   },
+   "pools": {
+    "holdout": [
+     100,
+     50
+    ],
+    "calibration": [
+     80,
+     40
+    ],
+    "development": [
+     120,
+     60
+    ],
+    "train": [
+     548,
+     196
+    ],
+    "val": [
+     136,
+     48
+    ]
+   }
+  },
+  "Aluminum_New_Ipad": {
+   "0": {
+    "kept": 1961,
+    "other_size": 795,
+    "near_duplicate": 476
+   },
+   "1": {
+    "kept": 2776,
+    "other_size": 764,
+    "near_duplicate": 395,
+    "duplicate_content": 2
+   },
+   "pools": {
+    "holdout": [
+     100,
+     50
+    ],
+    "calibration": [
+     80,
+     40
+    ],
+    "development": [
+     120,
+     60
+    ],
+    "train": [
+     1511,
+     2476
+    ],
+    "val": [
+     150,
+     150
+    ]
+   }
+  },
+  "Aluminum_New_Middle_Frame": {
+   "0": {
+    "category_not_used": 1639,
+    "near_duplicate": 103
+   },
+   "1": {
+    "category_not_used": 707,
+    "near_duplicate": 29
+   }
+  },
+  "Aluminum_Pc": {
+   "0": {
+    "near_duplicate": 699,
+    "kept": 1392,
+    "other_size": 518
+   },
+   "1": {
+    "kept": 1292,
+    "near_duplicate": 350,
+    "other_size": 608
+   },
+   "pools": {
+    "holdout": [
+     100,
+     50
+    ],
+    "calibration": [
+     80,
+     40
+    ],
+    "development": [
+     120,
+     60
+    ],
+    "train": [
+     942,
+     992
+    ],
+    "val": [
+     150,
+     150
+    ]
+   }
+  },
+  "Copper_Stator": {
+   "0": {
+    "kept": 545,
+    "duplicate_content": 60
+   },
+   "1": {
+    "kept": 714,
+    "duplicate_content": 49
+   },
+   "pools": {
+    "holdout": [
+     100,
+     50
+    ],
+    "calibration": [
+     80,
+     40
+    ],
+    "development": [
+     120,
+     60
+    ],
+    "train": [
+     196,
+     452
+    ],
+    "val": [
+     49,
+     112
+    ]
+   }
+  },
+  "Iron_Stator": {
+   "0": {
+    "kept": 904,
+    "duplicate_content": 44
+   },
+   "1": {
+    "kept": 750,
+    "duplicate_content": 65,
+    "near_duplicate": 2
+   },
+   "pools": {
+    "holdout": [
+     100,
+     50
+    ],
+    "calibration": [
+     80,
+     40
+    ],
+    "development": [
+     120,
+     60
+    ],
+    "train": [
+     484,
+     480
+    ],
+    "val": [
+     120,
+     120
+    ]
+   }
+  }
+ }
+}
