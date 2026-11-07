@@ -1,0 +1,346 @@
+{
+  "0.0": {
+    "candle": {
+      "gain_over_stop": 0.041928721174004195,
+      "gain_over_cascade": -0.003459119496855338,
+      "harm": 0.05660377358490566,
+      "act_rate": 0.6289308176100629,
+      "cascade_threshold": 0.8
+    },
+    "capsules": {
+      "gain_over_stop": 0.044549266247379454,
+      "gain_over_cascade": -0.0529350104821803,
+      "harm": 0.1069182389937107,
+      "act_rate": 0.5345911949685535,
+      "cascade_threshold": 0.7
+    },
+    "cashew": {
+      "gain_over_stop": 0.027044025157232702,
+      "gain_over_cascade": -0.003459119496855345,
+      "harm": 0.014675052410901468,
+      "act_rate": 0.129979035639413,
+      "cascade_threshold": 0.8
+    },
+    "chewinggum": {
+      "gain_over_stop": 0.1131027253668763,
+      "gain_over_cascade": -0.005031446540880544,
+      "harm": 0.039832285115303984,
+      "act_rate": 0.6729559748427673,
+      "cascade_threshold": 0.8
+    },
+    "fryum": {
+      "gain_over_stop": 0.01949685534591194,
+      "gain_over_cascade": -0.0018867924528301883,
+      "harm": 0.031446540880503145,
+      "act_rate": 0.5744234800838575,
+      "cascade_threshold": 0.8
+    },
+    "macaroni1": {
+      "gain_over_stop": 0.43595387840670863,
+      "gain_over_cascade": -0.04056603773584905,
+      "harm": 0.12159329140461216,
+      "act_rate": 0.8406708595387841,
+      "cascade_threshold": 0.7
+    },
+    "macaroni2": {
+      "gain_over_stop": -0.005974842767295612,
+      "gain_over_cascade": -0.006394129979035637,
+      "harm": 0.07547169811320754,
+      "act_rate": 0.8322851153039832,
+      "cascade_threshold": 0.8
+    },
+    "pcb1": {
+      "gain_over_stop": 0.028301886792452824,
+      "gain_over_cascade": 0.007442348008385755,
+      "harm": 0.008385744234800839,
+      "act_rate": 0.5660377358490566,
+      "cascade_threshold": 0.8
+    },
+    "pcb2": {
+      "gain_over_stop": -0.010482180293501049,
+      "gain_over_cascade": -0.006079664570230608,
+      "harm": 0.0,
+      "act_rate": 0.4612159329140461,
+      "cascade_threshold": 0.8
+    },
+    "pcb3": {
+      "gain_over_stop": 0.005136268343815527,
+      "gain_over_cascade": 0.015618448637316578,
+      "harm": 0.027253668763102725,
+      "act_rate": 0.6939203354297694,
+      "cascade_threshold": 0.8
+    },
+    "pcb4": {
+      "gain_over_stop": -0.06771488469601679,
+      "gain_over_cascade": -0.020230607966457016,
+      "harm": 0.08176100628930817,
+      "act_rate": 0.5576519916142557,
+      "cascade_threshold": 0.8
+    },
+    "pipe_fryum": {
+      "gain_over_stop": 0.2523060796645703,
+      "gain_over_cascade": -0.015303983228511453,
+      "harm": 0.025157232704402517,
+      "act_rate": 0.5723270440251572,
+      "cascade_threshold": 0.7
+    }
+  },
+  "0.5": {
+    "candle": {
+      "gain_over_stop": 0.04737945492662472,
+      "gain_over_cascade": 0.0019916142557651895,
+      "harm": 0.04612159329140461,
+      "act_rate": 0.4779874213836478,
+      "cascade_threshold": 0.8
+    },
+    "capsules": {
+      "gain_over_stop": 0.04171907756813415,
+      "gain_over_cascade": -0.0557651991614256,
+      "harm": 0.09014675052410902,
+      "act_rate": 0.46540880503144655,
+      "cascade_threshold": 0.7
+    },
+    "cashew": {
+      "gain_over_stop": 0.02368972746331237,
+      "gain_over_cascade": -0.006813417190775679,
+      "harm": 0.012578616352201259,
+      "act_rate": 0.11320754716981132,
+      "cascade_threshold": 0.8
+    },
+    "chewinggum": {
+      "gain_over_stop": 0.11048218029350104,
+      "gain_over_cascade": -0.007651991614255796,
+      "harm": 0.03563941299790356,
+      "act_rate": 0.59958071278826,
+      "cascade_threshold": 0.8
+    },
+    "fryum": {
+      "gain_over_stop": 0.020754716981132064,
+      "gain_over_cascade": -0.0006289308176100628,
+      "harm": 0.023060796645702306,
+      "act_rate": 0.42348008385744235,
+      "cascade_threshold": 0.8
+    },
+    "macaroni1": {
+      "gain_over_stop": 0.40199161425576524,
+      "gain_over_cascade": -0.07452830188679244,
+      "harm": 0.1069182389937107,
+      "act_rate": 0.7651991614255765,
+      "cascade_threshold": 0.7
+    },
+    "macaroni2": {
+      "gain_over_stop": -0.005450733752620559,
+      "gain_over_cascade": -0.0058700209643605845,
+      "harm": 0.07127882599580712,
+      "act_rate": 0.7379454926624738,
+      "cascade_threshold": 0.8
+    },
+    "pcb1": {
+      "gain_over_stop": 0.03312368972746331,
+      "gain_over_cascade": 0.012264150943396241,
+      "harm": 0.006289308176100629,
+      "act_rate": 0.5115303983228512,
+      "cascade_threshold": 0.8
+    },
+    "pcb2": {
+      "gain_over_stop": -0.006918238993710691,
+      "gain_over_cascade": -0.00251572327044025,
+      "harm": 0.0,
+      "act_rate": 0.389937106918239,
+      "cascade_threshold": 0.8
+    },
+    "pcb3": {
+      "gain_over_stop": 0.018867924528301893,
+      "gain_over_cascade": 0.029350104821802947,
+      "harm": 0.018867924528301886,
+      "act_rate": 0.5870020964360587,
+      "cascade_threshold": 0.8
+    },
+    "pcb4": {
+      "gain_over_stop": -0.06729559748427674,
+      "gain_over_cascade": -0.01981132075471697,
+      "harm": 0.07756813417190776,
+      "act_rate": 0.46540880503144655,
+      "cascade_threshold": 0.8
+    },
+    "pipe_fryum": {
+      "gain_over_stop": 0.229454926624738,
+      "gain_over_cascade": -0.03815513626834377,
+      "harm": 0.016771488469601678,
+      "act_rate": 0.48427672955974843,
+      "cascade_threshold": 0.7
+    }
+  },
+  "1.0": {
+    "candle": {
+      "gain_over_stop": 0.048322851153039824,
+      "gain_over_cascade": 0.0029350104821802905,
+      "harm": 0.041928721174004195,
+      "act_rate": 0.4171907756813417,
+      "cascade_threshold": 0.8
+    },
+    "capsules": {
+      "gain_over_stop": 0.03857442348008384,
+      "gain_over_cascade": -0.05890985324947592,
+      "harm": 0.07756813417190776,
+      "act_rate": 0.4025157232704403,
+      "cascade_threshold": 0.7
+    },
+    "cashew": {
+      "gain_over_stop": 0.022222222222222223,
+      "gain_over_cascade": -0.008280922431865824,
+      "harm": 0.012578616352201259,
+      "act_rate": 0.10062893081761007,
+      "cascade_threshold": 0.8
+    },
+    "chewinggum": {
+      "gain_over_stop": 0.10178197064989519,
+      "gain_over_cascade": -0.016352201257861645,
+      "harm": 0.029350104821802937,
+      "act_rate": 0.5220125786163522,
+      "cascade_threshold": 0.8
+    },
+    "fryum": {
+      "gain_over_stop": 0.020859538784067076,
+      "gain_over_cascade": -0.0005241090146750511,
+      "harm": 0.023060796645702306,
+      "act_rate": 0.37945492662473795,
+      "cascade_threshold": 0.8
+    },
+    "macaroni1": {
+      "gain_over_stop": 0.35073375262054507,
+      "gain_over_cascade": -0.1257861635220126,
+      "harm": 0.09224318658280922,
+      "act_rate": 0.6582809224318659,
+      "cascade_threshold": 0.7
+    },
+    "macaroni2": {
+      "gain_over_stop": 0.003983228511530392,
+      "gain_over_cascade": 0.0035639412997903663,
+      "harm": 0.05870020964360587,
+      "act_rate": 0.6331236897274634,
+      "cascade_threshold": 0.8
+    },
+    "pcb1": {
+      "gain_over_stop": 0.03291404612159328,
+      "gain_over_cascade": 0.012054507337526211,
+      "harm": 0.006289308176100629,
+      "act_rate": 0.47379454926624737,
+      "cascade_threshold": 0.8
+    },
+    "pcb2": {
+      "gain_over_stop": -0.003039832285115305,
+      "gain_over_cascade": 0.0013626834381551358,
+      "harm": 0.0,
+      "act_rate": 0.31236897274633124,
+      "cascade_threshold": 0.8
+    },
+    "pcb3": {
+      "gain_over_stop": 0.01394129979035639,
+      "gain_over_cascade": 0.024423480083857443,
+      "harm": 0.018867924528301886,
+      "act_rate": 0.5178197064989518,
+      "cascade_threshold": 0.8
+    },
+    "pcb4": {
+      "gain_over_stop": -0.06509433962264152,
+      "gain_over_cascade": -0.01761006289308175,
+      "harm": 0.07547169811320754,
+      "act_rate": 0.42138364779874216,
+      "cascade_threshold": 0.8
+    },
+    "pipe_fryum": {
+      "gain_over_stop": 0.20534591194968557,
+      "gain_over_cascade": -0.062264150943396185,
+      "harm": 0.010482180293501049,
+      "act_rate": 0.42138364779874216,
+      "cascade_threshold": 0.7
+    }
+  },
+  "2.0": {
+    "candle": {
+      "gain_over_stop": 0.040985324947589094,
+      "gain_over_cascade": -0.004402515723270439,
+      "harm": 0.033542976939203356,
+      "act_rate": 0.27044025157232704,
+      "cascade_threshold": 0.8
+    },
+    "capsules": {
+      "gain_over_stop": 0.03364779874213836,
+      "gain_over_cascade": -0.0638364779874214,
+      "harm": 0.06289308176100629,
+      "act_rate": 0.3333333333333333,
+      "cascade_threshold": 0.7
+    },
+    "cashew": {
+      "gain_over_stop": 0.014465408805031443,
+      "gain_over_cascade": -0.016037735849056604,
+      "harm": 0.012578616352201259,
+      "act_rate": 0.0880503144654088,
+      "cascade_threshold": 0.8
+    },
+    "chewinggum": {
+      "gain_over_stop": 0.08689727463312369,
+      "gain_over_cascade": -0.03123689727463315,
+      "harm": 0.018867924528301886,
+      "act_rate": 0.40041928721174,
+      "cascade_threshold": 0.8
+    },
+    "fryum": {
+      "gain_over_stop": 0.01970649895178196,
+      "gain_over_cascade": -0.001677148846960165,
+      "harm": 0.023060796645702306,
+      "act_rate": 0.31865828092243187,
+      "cascade_threshold": 0.8
+    },
+    "macaroni1": {
+      "gain_over_stop": 0.21142557651991614,
+      "gain_over_cascade": -0.2650943396226415,
+      "harm": 0.0649895178197065,
+      "act_rate": 0.42557651991614254,
+      "cascade_threshold": 0.7
+    },
+    "macaroni2": {
+      "gain_over_stop": 0.010272536687631017,
+      "gain_over_cascade": 0.009853249475890991,
+      "harm": 0.04821802935010482,
+      "act_rate": 0.549266247379455,
+      "cascade_threshold": 0.8
+    },
+    "pcb1": {
+      "gain_over_stop": 0.022955974842767287,
+      "gain_over_cascade": 0.0020964360587002184,
+      "harm": 0.006289308176100629,
+      "act_rate": 0.42138364779874216,
+      "cascade_threshold": 0.8
+    },
+    "pcb2": {
+      "gain_over_stop": -0.003983228511530399,
+      "gain_over_cascade": 0.0004192872117400421,
+      "harm": 0.0,
+      "act_rate": 0.24737945492662475,
+      "cascade_threshold": 0.8
+    },
+    "pcb3": {
+      "gain_over_stop": 0.012264150943396225,
+      "gain_over_cascade": 0.022746331236897278,
+      "harm": 0.014675052410901468,
+      "act_rate": 0.42557651991614254,
+      "cascade_threshold": 0.8
+    },
+    "pcb4": {
+      "gain_over_stop": -0.055974842767295606,
+      "gain_over_cascade": -0.008490566037735833,
+      "harm": 0.06918238993710692,
+      "act_rate": 0.3228511530398323,
+      "cascade_threshold": 0.8
+    },
+    "pipe_fryum": {
+      "gain_over_stop": 0.14339622641509436,
+      "gain_over_cascade": -0.1242138364779874,
+      "harm": 0.0,
+      "act_rate": 0.27672955974842767,
+      "cascade_threshold": 0.7
+    }
+  }
+}
