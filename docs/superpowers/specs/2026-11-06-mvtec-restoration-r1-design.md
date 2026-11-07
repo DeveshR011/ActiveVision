@@ -173,3 +173,22 @@ and a `NO_GO` is final for r1.
 | fitting, choosing λ, sealing | about 10 min |
 | confirmation on 300 sources | about 10 min, after the owner's approval |
 | descriptive diffusion arm | about 70 min, after the seal |
+
+## Development outcome (2026-11-07): `DEVELOPMENT_NO_GO`
+
+No λ qualified. Harm and usefulness held at every λ. Gain over STOP, reweighted to the
+hold-out's 26.7% anomalous mix, stayed under the 0.015 threshold.
+
+| λ | gain at 26.7% mix | harm at 50% mix | restoration rate | harm reduction |
+|---|---|---|---|---|
+| 0 | −0.006 | 0.039 | 41% | 0.05 |
+| 0.5 | −0.0003 | 0.029 | 35% | 0.22 |
+| 1 | 0.005 | 0.021 | 31% | 0.36 |
+| 2 | 0.008 | 0.013 | 25% | 0.55 |
+| 3 | 0.008 | 0.010 | 22% | 0.60 |
+
+Out of fold, accuracy rose from 74.5% under STOP to about 77%. The 0.058 utility
+charge per classical restoration took most of that gain. Real-ESRGAN was chosen in
+at most 1 of 6,600 states. As section E requires, nothing is sealed, the 300 hold-out
+sources stay unread, and the descriptive diffusion arm does not run. The record is
+`artifacts/restoration_r1_development_result.json`.

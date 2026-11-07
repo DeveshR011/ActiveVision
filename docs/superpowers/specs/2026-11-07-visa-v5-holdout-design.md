@@ -127,3 +127,18 @@ The confirmation is one-shot. A `NO_GO` is final for VisA.
 | outcomes on 1,908 sources | about 20 min |
 | tuning, choosing λ, fitting, sealing | about 15 min |
 | confirmation on 252 sources | about 10 min, after the owner's approval |
+
+## Development outcome (2026-11-07): `DEVELOPMENT_RULE_CHOSEN`, sealed
+
+| λ | H(λ), harm at 50% | G(λ), gain over cascade at 38% | action rate |
+|---|---|---|---|
+| 0 | 0.064 | 0.022 | 47% |
+| 0.5 | 0.051 | 0.022 | 39% |
+| **1** | **0.040** | **0.0195** | 34% |
+| 2 | 0.026 | 0.012 | 27% |
+| 3 | 0.018 | 0.003 | 23% |
+
+λ = 1 is the smallest λ that qualifies. In sample on the 1,908 fitting sources, which
+is report-only, gain over STOP is 0.111, gain over the cascade 0.021, and harm 2.3%.
+The seal is `artifacts/visa_confirmation_seal_v5.json`. Its 252 sources share none
+with the 120 v4 confirmation sources. No hold-out outcome exists yet.

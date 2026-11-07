@@ -1,6 +1,28 @@
 # Resume: post-VOI safety-gate boundary
 
-## Current boundary: VisA finished, research goal not met (2026-11-06)
+## Current boundary: VisA v5 sealed, restoration r1 stopped in development (2026-11-07)
+
+**VisA v5 is fitted and sealed, and its confirmation has not run.** v5 retrained a
+three-seed ensemble without 252 never-scored sources (8 anomalous and 13 normal per
+category). Out-of-fold on the 1,908 fitting sources, the pre-registered rule chose
+penalty λ = 1:
+- harm 4.0% at a 50% anomalous mix, against the 5% limit;
+- gain over the tuned cascade +0.0195 at the hold-out's 38% mix, against 0.015.
+
+The seal is committed as `artifacts/visa_confirmation_seal_v5.json`. The one-shot
+confirmation on the 252 sources waits for the owner's approval. A `NO_GO` there is
+final for VisA. Read the [v5 design](docs/superpowers/specs/2026-11-07-visa-v5-holdout-design.md).
+
+**Restoration r1 ended `DEVELOPMENT_NO_GO`.** Every λ in its grid kept gated harm
+under 4% and cut harm against ungated restoration by up to 60%. None reached the
+pre-registered gain of 0.015 over STOP at the hold-out's 26.7% anomalous mix; the
+best was 0.008 at λ = 3. Classical restoration raised accuracy from 74.5% to about
+77%, but at a 0.058 utility charge per restoration the price took most of that gain.
+Real-ESRGAN was chosen in at most 1 of 6,600 states. As pre-registered, nothing
+is sealed, the 300 hold-out sources stay unread, and the descriptive diffusion arm
+does not run. Details are in `artifacts/restoration_r1_development_result.json`.
+
+## Earlier boundary: v4 confirmation failed on harm (2026-11-06)
 
 **VisA is finished, and the research goal is not met.** The last untouched population,
 120 sealed confirmation sources, was spent on the pre-registered v4 rule, with one
@@ -30,7 +52,10 @@ first.
 | Confirmation evaluation adapter (v3 policy) | built and tested, not run | `visa_joint_confirmation`; the v3 policy trailed the cascade on fresh images |
 | v4 threshold rule | fitted on 2,052 used sources, sealed | `outputs/visa_policy_v4`, `outputs/visa_confirmation_seal_v4.json` |
 | v4 sealed confirmation, 120 sources | **`NO_GO`**, first sealed | `artifacts/visa_confirmation_v4_result.json`: gain over cascade +0.026 (pass), harm 10.56% against 10% (fail) |
-| Restoration r1, 10 unused MVTec categories | pre-registered, code tested, not run | [r1 design](docs/superpowers/specs/2026-11-06-mvtec-restoration-r1-design.md): gated classical and Real-ESRGAN restoration, 300 never-scored hold-out sources; runs after VisA v5 |
+| v5 ensemble retrained without a 252-source hold-out, outcomes on 1,908 fitting sources | complete | `outputs/visa_experiment_v5`: 82,080 fitting rows from 1,368 sources, plus 540 development sources |
+| v5 harm-penalised threshold rule | `DEVELOPMENT_RULE_CHOSEN`, sealed | `artifacts/visa_v5_development_result.json`: λ = 1, out-of-fold harm 4.0% at 50% anomalous, gain over cascade +0.0195 at 38% |
+| v5 sealed confirmation, 252 sources | not run, waits for the owner's approval | `artifacts/visa_confirmation_seal_v5.json` |
+| Restoration r1, 10 unused MVTec categories | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/restoration_r1_development_result.json`: best gain at the hold-out mix 0.008 against 0.015; the 300 hold-out sources stay unread ([r1 design](docs/superpowers/specs/2026-11-06-mvtec-restoration-r1-design.md)) |
 
 Commit hashes changed on 2026-11-07, when Claude co-author trailers were removed from
 history. Trees, authors and dates are unchanged. Hashes above are the new ones. Run
