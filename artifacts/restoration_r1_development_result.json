@@ -1,0 +1,200 @@
+{
+  "schema": "restoration_r1_development_record_v1",
+  "recorded_on": "2026-11-07",
+  "status": "DEVELOPMENT_NO_GO",
+  "gate": {
+    "ledger_sha256": "03ffd15aeb5bb3f2d86aa080a325d232eca6d69209bbb94a25bcbfcefa7054e0",
+    "plan_sha256": "4fda9a4a50fc038858c946ebd1a1666747d156bfa5e4bebd7af352ff2f278678",
+    "schema": "restoration_r1_gate_v1",
+    "status": "DEVELOPMENT_NO_GO"
+  },
+  "selection": {
+    "chosen": null,
+    "folds": 5,
+    "lambdas": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      3.0
+    ],
+    "records": [
+      {
+        "accuracy": {
+          "gate": 0.7693939393939394,
+          "stop": 0.7453030303030304
+        },
+        "actions": {
+          "classical:bilateral": 451,
+          "classical:clahe": 647,
+          "classical:default": 955,
+          "classical:unsharp": 649,
+          "esrgan": 1,
+          "stop": 3897
+        },
+        "baseline_restoration_harmful_rate": 0.1013939393939394,
+        "gain_at_holdout_mix": -0.005631618787878788,
+        "gain_over_stop": 0.00031479469696969595,
+        "harm_at_half_anomalous": 0.038863636363636364,
+        "harmful_action_rate": 0.03939393939393939,
+        "lambda": 0.0,
+        "min_restorations_per_category": 202,
+        "qualifies": false,
+        "restoration_harm_reduction": 0.051329697427246024,
+        "restoration_rate": 0.40954545454545455,
+        "selected_restoration_harmful_rate": 0.09618941916389197,
+        "selected_restoration_helpful_rate": 0.15501294857565667,
+        "selected_restoration_net_utility": 0.0007686440991490793,
+        "sources": 600,
+        "states": 6600,
+        "useful": true
+      },
+      {
+        "accuracy": {
+          "gate": 0.7698484848484849,
+          "stop": 0.7453030303030304
+        },
+        "actions": {
+          "classical:bilateral": 425,
+          "classical:clahe": 507,
+          "classical:default": 770,
+          "classical:unsharp": 611,
+          "esrgan": 1,
+          "stop": 4286
+        },
+        "baseline_restoration_harmful_rate": 0.1013939393939394,
+        "gain_at_holdout_mix": -0.00025948787878787676,
+        "gain_over_stop": 0.004178394696969694,
+        "harm_at_half_anomalous": 0.028636363636363633,
+        "harmful_action_rate": 0.027878787878787878,
+        "lambda": 0.5,
+        "min_restorations_per_category": 175,
+        "qualifies": false,
+        "restoration_harm_reduction": 0.21577176995351988,
+        "restoration_rate": 0.3506060606060606,
+        "selected_restoration_harmful_rate": 0.07951598962834917,
+        "selected_restoration_helpful_rate": 0.1495246326707001,
+        "selected_restoration_net_utility": 0.01191763396715643,
+        "sources": 600,
+        "states": 6600,
+        "useful": true
+      },
+      {
+        "accuracy": {
+          "gate": 0.7715151515151515,
+          "stop": 0.7453030303030304
+        },
+        "actions": {
+          "classical:bilateral": 380,
+          "classical:clahe": 424,
+          "classical:default": 653,
+          "classical:unsharp": 596,
+          "stop": 4547
+        },
+        "baseline_restoration_harmful_rate": 0.1013939393939394,
+        "gain_at_holdout_mix": 0.0046648496969697,
+        "gain_over_stop": 0.008220375757575758,
+        "harm_at_half_anomalous": 0.021363636363636366,
+        "harmful_action_rate": 0.020151515151515153,
+        "lambda": 1.0,
+        "min_restorations_per_category": 137,
+        "qualifies": false,
+        "restoration_harm_reduction": 0.36107380361833996,
+        "restoration_rate": 0.31106060606060604,
+        "selected_restoration_harmful_rate": 0.06478324403312226,
+        "selected_restoration_helpful_rate": 0.14905017048222113,
+        "selected_restoration_net_utility": 0.026426926449098855,
+        "sources": 600,
+        "states": 6600,
+        "useful": true
+      },
+      {
+        "accuracy": {
+          "gate": 0.7706060606060606,
+          "stop": 0.7453030303030304
+        },
+        "actions": {
+          "classical:bilateral": 314,
+          "classical:clahe": 334,
+          "classical:default": 487,
+          "classical:unsharp": 536,
+          "stop": 4929
+        },
+        "baseline_restoration_harmful_rate": 0.1013939393939394,
+        "gain_at_holdout_mix": 0.007832376969696969,
+        "gain_over_stop": 0.01065899393939394,
+        "harm_at_half_anomalous": 0.012727272727272726,
+        "harmful_action_rate": 0.011666666666666667,
+        "lambda": 2.0,
+        "min_restorations_per_category": 104,
+        "qualifies": false,
+        "restoration_harm_reduction": 0.5455330784312253,
+        "restoration_rate": 0.2531818181818182,
+        "selected_restoration_harmful_rate": 0.04608019150209455,
+        "selected_restoration_helpful_rate": 0.14602034709754638,
+        "selected_restoration_net_utility": 0.0421001555954518,
+        "sources": 600,
+        "states": 6600,
+        "useful": true
+      },
+      {
+        "accuracy": {
+          "gate": 0.7681818181818182,
+          "stop": 0.7453030303030304
+        },
+        "actions": {
+          "classical:bilateral": 280,
+          "classical:clahe": 262,
+          "classical:default": 384,
+          "classical:unsharp": 494,
+          "stop": 5180
+        },
+        "baseline_restoration_harmful_rate": 0.1013939393939394,
+        "gain_at_holdout_mix": 0.00799561212121212,
+        "gain_over_stop": 0.010434424242424242,
+        "harm_at_half_anomalous": 0.009545454545454546,
+        "harmful_action_rate": 0.008636363636363636,
+        "lambda": 3.0,
+        "min_restorations_per_category": 85,
+        "qualifies": false,
+        "restoration_harm_reduction": 0.6041100157429935,
+        "restoration_rate": 0.21515151515151515,
+        "selected_restoration_harmful_rate": 0.04014084507042254,
+        "selected_restoration_helpful_rate": 0.14647887323943662,
+        "selected_restoration_net_utility": 0.04849802816901407,
+        "sources": 600,
+        "states": 6600,
+        "useful": true
+      }
+    ],
+    "rules": {
+      "holdout_anomaly_share": 0.26666666666666666,
+      "max_harm_at_half_anomalous": 0.05,
+      "min_gain_at_holdout_mix": 0.015,
+      "min_restoration_rate": 0.05
+    }
+  },
+  "development_run_status": {
+    "classifiers": {
+      "bottle": "a465b653673492717a716e19594529be69aea760f27966b49f12ba35ce173e9c",
+      "cable": "314924e2268bb7bde39e3dcff84b017614814a383454fcc82a373c0a04067ed9",
+      "capsule": "a53438cd618e9ac579dd70fe6a22bb119b894468f14f909af2f7b41ecf835d83",
+      "carpet": "0dad4f4124f8059da6cfa2b59a444226c7f5646e57ad37bcdc45552c4b225bb9",
+      "grid": "547f75241b89d927a38d8a8b0799896a81e0a8affc7b868d0526705af6f314c7",
+      "hazelnut": "fd77ef668325da6477e7e232b4aaa7413bab6424ed38c13dd0f4154413d81413",
+      "leather": "8b1ab0dad1fb6a7f387146e877eaaf1930d9ceefba72de10a9db5d5d850bd16b",
+      "metal_nut": "85a6da2bbad806aee77c1af78717c515273071f41b3fec1340874500a7dd233a",
+      "transistor": "c70773ab2077b8ee92b37ca0ca10c0ca3afeb6de4d0d3efa2e1261e958a2c66a",
+      "wood": "f118583445ab2d66991ba410ab5959e0c4d04f29988b2e97bbb6a37fae5ab6a0"
+    },
+    "confirmation_evaluated": false,
+    "ledger_sha256": "03ffd15aeb5bb3f2d86aa080a325d232eca6d69209bbb94a25bcbfcefa7054e0",
+    "plan_sha256": "4fda9a4a50fc038858c946ebd1a1666747d156bfa5e4bebd7af352ff2f278678",
+    "states": 6600,
+    "status": "R1_DEVELOPMENT_READY"
+  },
+  "sealed": false,
+  "holdout_outcomes_generated": false,
+  "confirmation_evaluated": false,
+  "diffusion_arm_run": false
+}

@@ -1,0 +1,306 @@
+{
+  "schema": "visa_v5_development_record_v1",
+  "recorded_on": "2026-11-07",
+  "status": "DEVELOPMENT_RULE_CHOSEN",
+  "selection": {
+    "candidates": [
+      {
+        "action_rate": 0.4718728162124389,
+        "gain_at_holdout_mix": 0.021803969801045823,
+        "gain_natural": 0.018422431865828096,
+        "harm_at_half_anomalous": 0.06444119558154646,
+        "harm_natural": 0.040705800139762396,
+        "penalty": 0.0
+      },
+      {
+        "action_rate": 0.39343116701607267,
+        "gain_at_holdout_mix": 0.02185954856276494,
+        "gain_natural": 0.016055206149545777,
+        "harm_at_half_anomalous": 0.05082033788174139,
+        "harm_natural": 0.03162124388539483,
+        "penalty": 0.5
+      },
+      {
+        "action_rate": 0.34189378057302583,
+        "gain_at_holdout_mix": 0.019508068009530005,
+        "gain_natural": 0.011119846261355704,
+        "harm_at_half_anomalous": 0.039839181286549695,
+        "harm_natural": 0.024982529699510835,
+        "penalty": 1.0
+      },
+      {
+        "action_rate": 0.27393431167016075,
+        "gain_at_holdout_mix": 0.011930250007735394,
+        "gain_natural": -0.0010307477288609222,
+        "harm_at_half_anomalous": 0.025836582196231316,
+        "harm_natural": 0.01642208245981831,
+        "penalty": 2.0
+      },
+      {
+        "action_rate": 0.22693920335429768,
+        "gain_at_holdout_mix": 0.0031809461926421132,
+        "gain_natural": -0.012482529699510813,
+        "harm_at_half_anomalous": 0.018063677712800513,
+        "harm_natural": 0.011705101327742835,
+        "penalty": 3.0
+      }
+    ],
+    "chosen": {
+      "action_rate": 0.34189378057302583,
+      "gain_at_holdout_mix": 0.019508068009530005,
+      "gain_natural": 0.011119846261355704,
+      "harm_at_half_anomalous": 0.039839181286549695,
+      "harm_natural": 0.024982529699510835,
+      "penalty": 1.0
+    },
+    "folds": 5,
+    "holdout_anomaly_share": 0.38095238095238093,
+    "holdout_rows_used": 0,
+    "max_harm_at_half_anomalous": 0.05,
+    "min_gain_at_holdout_mix": 0.015,
+    "status": "DEVELOPMENT_RULE_CHOSEN"
+  },
+  "rule": {
+    "action": "resolution:128",
+    "baselines_sha256": "bda13a49f391aa50d70bb826b80658b2ae528b36a46e4bd69d0223c99ce03783",
+    "deployment_authorized": false,
+    "fitter_sha256": "1aeb927c4d2d642660df0a292c0fdf3bde216d8bbbee94700e04251f55a3d05c",
+    "fitting_ledgers": {
+      "calibration": "9643ed7c667daf9c03239a23e3187415dfb6f442d233b63c753f629434ee6551",
+      "development": "492e2a5313bf1a53f79534587fbf21d963c452c4463de1c7fa213855c6b772db"
+    },
+    "fitting_sources": 1908,
+    "grid": [
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      0.95,
+      0.99,
+      1.0
+    ],
+    "holdout_rows_used": 0,
+    "penalty": 1.0,
+    "plan_path": "D:\\Activition\\outputs\\visa_experiment_v5\\plan.json",
+    "plan_sha256": "b09d0542836904063ac96ce2b2404c1dc61a5259636e00d1586a4d3fc00c352e",
+    "ppo_authorized": false,
+    "report_only_in_sample": {
+      "action_rate": 0.34503843466107614,
+      "cascade": 0.09023410202655373,
+      "cascade_cost": 0.7424877707896573,
+      "fixed:crop:0": 0.01702480782669438,
+      "fixed:crop:1": -0.07382075471698069,
+      "fixed:crop:2": 0.01422955974842745,
+      "fixed:crop:3": -0.04569357092942037,
+      "fixed:crop:4": -0.06892907058001392,
+      "fixed:crop:5": -0.10841194968553339,
+      "fixed:crop:6": -0.023506289308176158,
+      "fixed:crop:7": -0.07556778476589754,
+      "fixed:resolution:128": 0.08487071977637879,
+      "gain_over_best_fixed": 0.02645877009084574,
+      "gain_over_cascade": 0.021095387840670804,
+      "gain_over_stop": 0.11132948986722453,
+      "harm": 0.023060796645702302,
+      "risk_unit": "source_image_mean",
+      "sources": 1908,
+      "states": 5724,
+      "stop": 0.0,
+      "voi": 0.11132948986722453
+    },
+    "risk_certificate": null,
+    "schema": "visa_v5_rule_v1",
+    "selection_sha256": "9eeef5fe963f5ec0f2d993b03f1b849fc5f766bcbe7e588d0aa416a1bd4f6f20",
+    "thresholds": {
+      "candle/0": 0.7,
+      "candle/2": 0.7,
+      "candle/4": 0.5,
+      "capsules/0": 0.6,
+      "capsules/2": 0.6,
+      "capsules/4": 0.8,
+      "cashew/0": 0.9,
+      "cashew/2": 0.5,
+      "cashew/4": 0.95,
+      "chewinggum/0": 0.7,
+      "chewinggum/2": 0.6,
+      "chewinggum/4": 0.5,
+      "fryum/0": 0.6,
+      "fryum/2": 0.6,
+      "fryum/4": 0.5,
+      "macaroni1/0": 0.7,
+      "macaroni1/2": 0.7,
+      "macaroni1/4": 0.7,
+      "macaroni2/0": 0.7,
+      "macaroni2/2": 0.5,
+      "macaroni2/4": 0.5,
+      "pcb1/0": 0.7,
+      "pcb1/2": 0.7,
+      "pcb1/4": 0.5,
+      "pcb2/0": 0.9,
+      "pcb2/2": 0.5,
+      "pcb2/4": 0.5,
+      "pcb3/0": 0.7,
+      "pcb3/2": 0.5,
+      "pcb3/4": 0.5,
+      "pcb4/0": 0.7,
+      "pcb4/2": 0.8,
+      "pcb4/4": 0.5,
+      "pipe_fryum/0": 1.0,
+      "pipe_fryum/2": 1.0,
+      "pipe_fryum/4": 0.95
+    }
+  },
+  "baselines": {
+    "best_fixed_action_key": "resolution:128",
+    "cascade_action_keys": [
+      "stop",
+      "resolution:128"
+    ],
+    "cascade_confidence": 0.8,
+    "cost_weight": 0.05,
+    "fixed_action_keys": [
+      "crop:0",
+      "crop:1",
+      "crop:2",
+      "crop:3",
+      "crop:4",
+      "crop:5",
+      "crop:6",
+      "crop:7",
+      "resolution:128"
+    ],
+    "severities": [
+      0,
+      2,
+      4
+    ],
+    "tuned_on": "v5 development and fitting sources",
+    "tuning": {
+      "cascade_grid_size": 4680,
+      "fixed_values": {
+        "crop:0": 0.01702480782669465,
+        "crop:1": -0.0738207547169811,
+        "crop:2": 0.01422955974842771,
+        "crop:3": -0.04569357092941995,
+        "crop:4": -0.06892907058001393,
+        "crop:5": -0.10841194968553454,
+        "crop:6": -0.023506289308176064,
+        "crop:7": -0.07556778476589794,
+        "resolution:128": 0.08487071977638012
+      },
+      "sources": 1908,
+      "stop_value": 0.0,
+      "top_cascades": [
+        {
+          "cascade_action_keys": [
+            "stop",
+            "resolution:128"
+          ],
+          "cascade_confidence": 0.8,
+          "mean_cost": 0.7424877707896577,
+          "value": 0.09023410202655482
+        },
+        {
+          "cascade_action_keys": [
+            "stop",
+            "resolution:128"
+          ],
+          "cascade_confidence": 0.7,
+          "mean_cost": 0.5627183787561145,
+          "value": 0.08926450034940599
+        },
+        {
+          "cascade_action_keys": [
+            "stop",
+            "resolution:128"
+          ],
+          "cascade_confidence": 0.9,
+          "mean_cost": 0.8431167016072676,
+          "value": 0.08782320055904959
+        },
+        {
+          "cascade_action_keys": [
+            "stop",
+            "resolution:128"
+          ],
+          "cascade_confidence": 0.95,
+          "mean_cost": 0.9089797344514325,
+          "value": 0.08662648497554154
+        },
+        {
+          "cascade_action_keys": [
+            "stop",
+            "resolution:128"
+          ],
+          "cascade_confidence": 0.99,
+          "mean_cost": 0.9676799440950384,
+          "value": 0.08561320754716978
+        },
+        {
+          "cascade_action_keys": [
+            "stop",
+            "crop:0",
+            "resolution:128"
+          ],
+          "cascade_confidence": 0.8,
+          "mean_cost": 0.7963836477987422,
+          "value": 0.08491876310272536
+        },
+        {
+          "cascade_action_keys": [
+            "stop",
+            "resolution:128"
+          ],
+          "cascade_confidence": 1.0,
+          "mean_cost": 0.9998252969951082,
+          "value": 0.0848794549266247
+        },
+        {
+          "cascade_action_keys": [
+            "stop",
+            "crop:2",
+            "resolution:128"
+          ],
+          "cascade_confidence": 0.8,
+          "mean_cost": 0.7932389937106918,
+          "value": 0.08053371767994409
+        },
+        {
+          "cascade_action_keys": [
+            "stop",
+            "crop:1",
+            "resolution:128"
+          ],
+          "cascade_confidence": 0.8,
+          "mean_cost": 0.8079140461215933,
+          "value": 0.07979996505939901
+        },
+        {
+          "cascade_action_keys": [
+            "stop",
+            "crop:0",
+            "resolution:128"
+          ],
+          "cascade_confidence": 0.9,
+          "mean_cost": 0.9871593291404612,
+          "value": 0.07904874213836477
+        }
+      ]
+    },
+    "uses_holdout_outcomes_for_selection": false
+  },
+  "outcome_run_status": {
+    "calibration_outcomes_generated": true,
+    "confirmation_evaluated": false,
+    "deployment_authorized": false,
+    "ledger_sha256": "9643ed7c667daf9c03239a23e3187415dfb6f442d233b63c753f629434ee6551",
+    "plan_sha256": "b09d0542836904063ac96ce2b2404c1dc61a5259636e00d1586a4d3fc00c352e",
+    "ppo_authorized": false,
+    "rows": 82080,
+    "sources": 1368,
+    "status": "VISA_CALIBRATION_READY"
+  },
+  "seal_sha256": "534b100a7c60b130332dac09b1583208a70298eb4f0c200a5209ea06c33832af",
+  "holdout_outcomes_generated": false,
+  "confirmation_evaluated": false
+}
