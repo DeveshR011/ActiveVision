@@ -1,0 +1,236 @@
+{
+  "classical_and_esrgan": [
+    {
+      "lambda": 0.0,
+      "gain_natural": 0.01766067878787879,
+      "gain_at_holdout_mix": 0.01134112484848485,
+      "harm_at_half": 0.04590909090909091,
+      "harm_natural": 0.045454545454545456,
+      "restore_rate": 0.7428787878787879,
+      "harm_reduction": 0.3965415614017742,
+      "min_per_category": 425,
+      "useful": true,
+      "accuracy": {
+        "stop": 0.7453030303030304,
+        "gate": 0.7687878787878788
+      },
+      "actions": {
+        "stop": 1697,
+        "classical:unsharp": 1439,
+        "classical:default": 1298,
+        "classical:clahe": 1102,
+        "classical:bilateral": 1064
+      },
+      "qualifies_r1_rules": false
+    },
+    {
+      "lambda": 0.5,
+      "gain_natural": 0.019259927272727274,
+      "gain_at_holdout_mix": 0.014344356363636361,
+      "harm_at_half": 0.035,
+      "harm_natural": 0.03378787878787879,
+      "restore_rate": 0.6548484848484849,
+      "harm_reduction": 0.4911285288047944,
+      "min_per_category": 350,
+      "useful": true,
+      "accuracy": {
+        "stop": 0.7453030303030304,
+        "gate": 0.7696969696969697
+      },
+      "actions": {
+        "stop": 2278,
+        "classical:unsharp": 1442,
+        "classical:default": 1081,
+        "classical:clahe": 904,
+        "classical:bilateral": 895
+      },
+      "qualifies_r1_rules": false
+    },
+    {
+      "lambda": 1.0,
+      "gain_natural": 0.020092751515151518,
+      "gain_at_holdout_mix": 0.01625032484848485,
+      "harm_at_half": 0.02761363636363636,
+      "harm_natural": 0.026060606060606062,
+      "restore_rate": 0.5872727272727273,
+      "harm_reduction": 0.5623442065661323,
+      "min_per_category": 292,
+      "useful": true,
+      "accuracy": {
+        "stop": 0.7453030303030304,
+        "gate": 0.77
+      },
+      "actions": {
+        "stop": 2724,
+        "classical:unsharp": 1453,
+        "classical:default": 911,
+        "classical:clahe": 761,
+        "classical:bilateral": 751
+      },
+      "qualifies_r1_rules": true
+    },
+    {
+      "lambda": 2.0,
+      "gain_natural": 0.01697418181818182,
+      "gain_at_holdout_mix": 0.013870734545454549,
+      "harm_at_half": 0.021022727272727273,
+      "harm_natural": 0.019545454545454546,
+      "restore_rate": 0.4825757575757576,
+      "harm_reduction": 0.600544618049528,
+      "min_per_category": 193,
+      "useful": true,
+      "accuracy": {
+        "stop": 0.7453030303030304,
+        "gate": 0.7660606060606061
+      },
+      "actions": {
+        "stop": 3415,
+        "classical:unsharp": 1339,
+        "classical:default": 714,
+        "classical:bilateral": 567,
+        "classical:clahe": 565
+      },
+      "qualifies_r1_rules": false
+    },
+    {
+      "lambda": 3.0,
+      "gain_natural": 0.013639418181818184,
+      "gain_at_holdout_mix": 0.011637636363636364,
+      "harm_at_half": 0.015909090909090907,
+      "harm_natural": 0.014545454545454545,
+      "restore_rate": 0.40545454545454546,
+      "harm_reduction": 0.6461875366879402,
+      "min_per_category": 132,
+      "useful": true,
+      "accuracy": {
+        "stop": 0.7453030303030304,
+        "gate": 0.7621212121212121
+      },
+      "actions": {
+        "stop": 3924,
+        "classical:unsharp": 1232,
+        "classical:default": 570,
+        "classical:clahe": 446,
+        "classical:bilateral": 428
+      },
+      "qualifies_r1_rules": false
+    }
+  ],
+  "classical_only": [
+    {
+      "lambda": 0.0,
+      "gain_natural": 0.01766067878787879,
+      "gain_at_holdout_mix": 0.01134112484848485,
+      "harm_at_half": 0.04590909090909091,
+      "harm_natural": 0.045454545454545456,
+      "restore_rate": 0.7428787878787879,
+      "harm_reduction": 0.41956969154159873,
+      "min_per_category": 425,
+      "useful": true,
+      "accuracy": {
+        "stop": 0.7453030303030304,
+        "gate": 0.7687878787878788
+      },
+      "actions": {
+        "stop": 1697,
+        "classical:unsharp": 1439,
+        "classical:default": 1298,
+        "classical:clahe": 1102,
+        "classical:bilateral": 1064
+      },
+      "qualifies_r1_rules": false
+    },
+    {
+      "lambda": 0.5,
+      "gain_natural": 0.019259927272727274,
+      "gain_at_holdout_mix": 0.014344356363636361,
+      "harm_at_half": 0.035,
+      "harm_natural": 0.03378787878787879,
+      "restore_rate": 0.6548484848484849,
+      "harm_reduction": 0.5105471957975831,
+      "min_per_category": 350,
+      "useful": true,
+      "accuracy": {
+        "stop": 0.7453030303030304,
+        "gate": 0.7696969696969697
+      },
+      "actions": {
+        "stop": 2278,
+        "classical:unsharp": 1442,
+        "classical:default": 1081,
+        "classical:clahe": 904,
+        "classical:bilateral": 895
+      },
+      "qualifies_r1_rules": false
+    },
+    {
+      "lambda": 1.0,
+      "gain_natural": 0.020092751515151518,
+      "gain_at_holdout_mix": 0.01625032484848485,
+      "harm_at_half": 0.02761363636363636,
+      "harm_natural": 0.026060606060606062,
+      "restore_rate": 0.5872727272727273,
+      "harm_reduction": 0.5790452648710827,
+      "min_per_category": 292,
+      "useful": true,
+      "accuracy": {
+        "stop": 0.7453030303030304,
+        "gate": 0.77
+      },
+      "actions": {
+        "stop": 2724,
+        "classical:unsharp": 1453,
+        "classical:default": 911,
+        "classical:clahe": 761,
+        "classical:bilateral": 751
+      },
+      "qualifies_r1_rules": true
+    },
+    {
+      "lambda": 2.0,
+      "gain_natural": 0.01697418181818182,
+      "gain_at_holdout_mix": 0.013870734545454549,
+      "harm_at_half": 0.021022727272727273,
+      "harm_natural": 0.019545454545454546,
+      "restore_rate": 0.4825757575757576,
+      "harm_reduction": 0.6157879387693053,
+      "min_per_category": 193,
+      "useful": true,
+      "accuracy": {
+        "stop": 0.7453030303030304,
+        "gate": 0.7660606060606061
+      },
+      "actions": {
+        "stop": 3415,
+        "classical:unsharp": 1339,
+        "classical:default": 714,
+        "classical:bilateral": 567,
+        "classical:clahe": 565
+      },
+      "qualifies_r1_rules": false
+    },
+    {
+      "lambda": 3.0,
+      "gain_natural": 0.013639418181818184,
+      "gain_at_holdout_mix": 0.011637636363636364,
+      "harm_at_half": 0.015909090909090907,
+      "harm_natural": 0.014545454545454545,
+      "restore_rate": 0.40545454545454546,
+      "harm_reduction": 0.6596891118240309,
+      "min_per_category": 132,
+      "useful": true,
+      "accuracy": {
+        "stop": 0.7453030303030304,
+        "gate": 0.7621212121212121
+      },
+      "actions": {
+        "stop": 3924,
+        "classical:unsharp": 1232,
+        "classical:default": 570,
+        "classical:clahe": 446,
+        "classical:bilateral": 428
+      },
+      "qualifies_r1_rules": false
+    }
+  ]
+}

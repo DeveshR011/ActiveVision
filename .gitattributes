@@ -1,0 +1,12 @@
+# Frozen experiment records hash working-tree bytes, so a checkout must never change
+# line endings. Text is stored and checked out with LF, whatever core.autocrlf says.
+* text=auto eol=lf
+
+# These two were CRLF on disk when the VisA v4 and v5 seals bound them; check them
+# out with the sealed bytes.
+src/activevision/experiments/visa_v4_threshold.py text eol=crlf
+src/activevision/experiments/visa_v5_plan.py text eol=crlf
+
+# Mixed line endings on disk, bound byte-for-byte by the MPDD m1 runner contract.
+# Stored exactly as they are.
+configs/mvtec.yaml -text
