@@ -314,7 +314,7 @@ def _tree(root):
 def small(monkeypatch, tmp_path):
     monkeypatch.setattr(g1, "COUNTS", SMALL)
     monkeypatch.setattr(g1, "SIZES", {c: (32, 32) for c in g1.CATEGORIES})
-    monkeypatch.setattr(g1, "LOADER_WORKERS", 1)
+    monkeypatch.setattr(g1, "CACHE_WORKERS", 1)
     _tree(tmp_path / "data")
     (tmp_path / "out").mkdir()
     (tmp_path / "out" / "costs.json").write_text('{"reinspect_pass": 1.12}')
@@ -364,3 +364,74 @@ def test_gpu_stages_require_authorization(tmp_path):
         g1.run(tmp_path / "plan.json", False)
     with pytest.raises(ValueError, match="authorize-confirmation"):
         g1.confirm(tmp_path / "seal.json", tmp_path / "out", authorize=False)
+
+
+def _fake_rows(sources, category, split, seed):
+    """Synthetic outcome rows for the given sources, in the ledger's layout."""
+    w = _ledger(sources=len(sources), seed=seed, categories=(category,))
+    ids = {f"src{i}": s["source_sha256"] for i, s in enumerate(sources)}
+    labels = {s["source_sha256"]: int(s["label"]) for s in sources}
+    w["source_sha256"] = w.source_sha256.map(ids)
+    w["state_id"] = w.source_sha256 + ":" + w.axis + ":" + w.severity.astype(str)
+    return w.assign(label=w.source_sha256.map(labels), split=split)
+
+
+def test_fit_calibrate_seal_and_confirm_run_end_to_end(small, monkeypatch):
+    import json
+    from activevision.artifacts import atomic_write_csv, sha256_file
+    out, policy_dir = small / "out", small / "policy"
+    (out / "costs.json").write_text(json.dumps(COSTS))
+    g1.prepare(small / "data", out)
+    plan_path = out / "plan.json"
+    development = _ledger(sources=210).assign(source_sha256=lambda f: "dev" + f.source_sha256,
+                                              state_id=lambda f: "dev" + f.state_id)
+    atomic_write_csv(out / "development_ledger.csv", development)
+    (out / "status.json").write_text(json.dumps({"status": "G1_DEVELOPMENT_READY",
+                                                 "ledger_sha256": sha256_file(out / "development_ledger.csv")}))
+    choose = g1.choose_penalty
+    monkeypatch.setattr(g1, "choose_penalty", lambda w, c, m: choose(w, c, m, lambdas=(0.,)))
+    fitted = g1.fit(plan_path, policy_dir)
+    assert fitted["status"] == "DEVELOPMENT_POLICY_CHOSEN" and fitted["lambda"] == 0.
+    with pytest.raises(FileExistsError):
+        g1.fit(plan_path, policy_dir)
+
+    monkeypatch.setattr(g1, "_runtime", lambda p: (g1.verify(p), SimpleNamespace(device="cpu")))
+    (out / "runner_contract.json").write_text(json.dumps(g1._contract(plan_path)))
+
+    def fake_split(directory, plan, plan_hash, config, split, sources_for, allow_training):
+        assert split == "calibration" and not allow_training
+        w = _ledger(sources=150, seed=1).assign(source_sha256=lambda f: "cal" + f.source_sha256,
+                                                 state_id=lambda f: "cal" + f.state_id)
+        atomic_write_csv(directory / f"{split}_ledger.csv", w)
+        return w
+    monkeypatch.setattr(g1, "_generate_split", fake_split)
+    review = g1.calibrate(plan_path, policy_dir)
+    assert review["status"] == "CALIBRATION_PASS" and review["threshold"]["coverage"] >= .55
+
+    for category in g1.CATEGORIES:
+        g1.checkpoint_path(out, category).write_bytes(category.encode())
+    sealed = g1.seal(plan_path, policy_dir, small / "seal.json")
+    assert sealed["lambda"] == 0. and len(sealed["source_hashes"]) == 21 and not sealed["deployment_authorized"]
+
+    monkeypatch.setattr(g1, "load_classifier", lambda *args: (None, None))
+    monkeypatch.setattr(g1, "generate", lambda runner, cal, restorers, sources, category, split:
+                        _fake_rows(sources, category, split, seed=2))
+    result = g1.confirm(small / "seal.json", small / "confirmation", small / "registry", authorize=True)
+    assert result["status"] in ("CAD3_G1_RESEARCH_AND_DEPLOYMENT_GO", "CAD3_G1_RESEARCH_GO_DEPLOYMENT_BLOCKED",
+                                "CAD3_G1_RESEARCH_NO_GO")
+    assert result["metrics"]["sources"] == 21 and set(result["category_folds"]) == set(g1.CATEGORIES)
+    assert len(result["checks"]) == 11 and result["risk"]["supported"]
+    assert json.loads((small / "confirmation" / "result.json").read_text())["seal_sha256"] == sha256_file(small / "seal.json")
+    with pytest.raises(FileExistsError):
+        g1.confirm(small / "seal.json", small / "confirmation", small / "registry", authorize=True)
+
+
+def test_seal_refuses_a_failed_calibration(small, monkeypatch, tmp_path):
+    import json
+    policy_dir = tmp_path / "policy"
+    policy_dir.mkdir()
+    monkeypatch.setattr(g1, "load_policy", lambda d: ({}, None))
+    g1.prepare(small / "data", small / "out")
+    (policy_dir / "review.json").write_text(json.dumps({"status": "CALIBRATION_NO_GO"}))
+    with pytest.raises(ValueError, match="hold-out stays unread"):
+        g1.seal(small / "out" / "plan.json", policy_dir, tmp_path / "seal.json")

@@ -83,7 +83,9 @@ MIN_SOURCES = 250
 RESTORE_PROBABILITY = .5  # a training view stays unrestored with this probability
 TRAIN_SEED = 20261107
 COST_REPEATS, COST_ITERATIONS = 5, 50
-LOADER_WORKERS = max(1, min(8, (os.cpu_count() or 2) - 2))
+CACHE_WORKERS = max(1, min(8, (os.cpu_count() or 2) - 2))  # CPU-only process pools: hashing and the cache
+# Each DataLoader worker loads torch's CUDA libraries; 16 of them exhausted the Windows paging file.
+LOADER_WORKERS = 4
 BOOTSTRAP_DRAWS, BOOTSTRAP_SEED = 2000, 20261107
 GATE_THREADS = 2  # boosting on 24 OpenMP threads made each gate fit four to six times slower
 PLAN_SCHEMA, POLICY_SCHEMA, SEAL_SCHEMA = "cad3_g1_plan_v1", "cad3_g1_policy_v1", "cad3_g1_seal_v1"
@@ -215,7 +217,7 @@ def exclusions(rows):
 def catalogue(data, workers=None):
     from concurrent.futures import ProcessPoolExecutor
     rows = [r for category in DATASET_CATEGORIES for r in list_sources(data, category)]
-    with ProcessPoolExecutor(workers or LOADER_WORKERS) as pool:
+    with ProcessPoolExecutor(workers or CACHE_WORKERS) as pool:
         facts = list(pool.map(image_facts, [r["path"] for r in rows], chunksize=64))
     return [{**r, **f} for r, f in zip(rows, facts)]
 
@@ -434,7 +436,7 @@ def cache_sources(directory, rows, workers=None):
     jobs = [(r["path"], str(cache_path(directory, r))) for r in rows]
     for _, target in jobs:
         Path(target).parent.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(workers or LOADER_WORKERS) as pool:
+    with ProcessPoolExecutor(workers or CACHE_WORKERS) as pool:
         list(pool.map(_cache_one, jobs, chunksize=16))
 
 
@@ -509,10 +511,10 @@ def train_category(directory, plan, category, config, plan_hash):
     labels = [int(r["label"]) for r in split["train"]]
     counts = [max(1, labels.count(0)), max(1, labels.count(1))]
     weights = torch.tensor([len(labels) / (2 * c) for c in counts], dtype=torch.float32)
-    loader = dict(batch_size=config.batch_size, num_workers=LOADER_WORKERS, persistent_workers=True,
-                  pin_memory=config.device == "cuda")
-    train_loader = DataLoader(train_set, shuffle=True, generator=torch.Generator().manual_seed(0), **loader)
-    val_loader = DataLoader(val_set, **loader)
+    pin = config.device == "cuda"
+    train_loader = DataLoader(train_set, batch_size=config.batch_size, shuffle=True, num_workers=LOADER_WORKERS,
+                              persistent_workers=True, pin_memory=pin, generator=torch.Generator().manual_seed(0))
+    val_loader = DataLoader(val_set, batch_size=config.batch_size, num_workers=0, pin_memory=pin)
     set_seed(0)
     model = BinaryClassifier(config.backbone, pretrained=config.pretrained, allow_random_fallback=False)
     print(f"Training {category}: {len(labels)} train ({sum(labels)} anomalous), {len(split['val'])} validation",
