@@ -183,3 +183,25 @@ reported, not gated. The confirmation is one-shot, and a `NO_GO` is final for MP
 | six classifiers and development plus calibration outcomes | about 1 h of GPU |
 | choosing λ, fitting and sealing | about 15 min |
 | confirmation on 297 sources | about 10 min, after the owner's approval |
+
+## Changes after pre-registration
+
+**Line endings, 2026-11-07, before any development outcome was read.** A checkout at
+08:54, under `core.autocrlf=true`, rewrote 125 tracked files from LF to CRLF. Frozen
+records hash the bytes on disk, so two VisA v2 tests failed. m1's runner contract had
+also bound the CRLF bytes of `restoration_r1.py`. The fix:
+- Every recorded hash was matched against each tracked file's LF and CRLF variants.
+  Each file was restored to the bytes its records bind: LF for all but two;
+  `visa_v4_threshold.py` and `visa_v5_plan.py` back to CRLF, as both seals bound them.
+- After that, 432 recorded hashes match the bytes on disk. One does not: m1's own
+  `r1_sha256`.
+- `.gitattributes` now pins line endings, so a fresh checkout reproduces all 320
+  tracked files byte for byte. `configs/mvtec.yaml` is stored with its mixed endings,
+  exactly as the m1 contract binds it.
+- m1's `r1_sha256` changed from `c74d67bd…` (CRLF) to `0f61b4d3…` (LF). The LF bytes
+  are the committed blob and the hash restoration r1's own contract records; no other
+  field changed. The record is `artifacts/mpdd_m1_contract_amendment.json`.
+- At that point bracket_black's classifier and development outcomes had been written,
+  by code identical apart from line endings, and not read. No calibration outcome
+  existed and no hold-out image had been opened. bracket_brown's interrupted training
+  restarted from the beginning.

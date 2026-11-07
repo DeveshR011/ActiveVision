@@ -1,0 +1,31 @@
+{
+  "evidence": {
+    "commit": "cae932b",
+    "new_equals_committed_blob": "7578ad88c7cc7ec1300c31838558decc6c6518bd",
+    "old_is_crlf_of_new": true,
+    "restoration_r1_contract_runner_sha256": "0f61b4d32a372fa693f83ee00641c8fa429af7a655499cddc6dd6b9cb4027b43"
+  },
+  "experiment": "mpdd_m1",
+  "field": "r1_sha256",
+  "file": "outputs/mpdd_m1/runner_contract.json",
+  "new": "0f61b4d32a372fa693f83ee00641c8fa429af7a655499cddc6dd6b9cb4027b43",
+  "old": "c74d67bdfaf7b1836152fadfd6cd8d89c0d265c899fe8a3cd8cc7f555640b9b0",
+  "reason": "A git checkout at 08:54 under core.autocrlf=true rewrote restoration_r1.py and 124 other tracked files to CRLF. The m1 contract, written at 09:27, bound the CRLF bytes; restoration r1's own contract bound the LF bytes. Every rewritten file was restored to the bytes its frozen records bind, and .gitattributes now pins line endings so a checkout cannot change them.",
+  "recorded": "2026-11-07",
+  "state_when_amended": {
+    "calibration_outcomes": "none generated",
+    "development_outcomes_read": [],
+    "development_outcomes_written": [
+      "bracket_black"
+    ],
+    "holdout_images_opened": false,
+    "interrupted": "bracket_brown classifier training; restarted from the beginning"
+  },
+  "unchanged_fields": {
+    "config_sha256": "a471ee817f5eeb7a03508baa5114115323a815093633981763c83481f4fd9c6a",
+    "plan_sha256": "940d2a10ef91d78baecd9e038c97e3d0baf9f7b6aed4b8ac14fa39103412f984",
+    "restore_first_sha256": "ab479140ced4ffdfef98b51e318d333cedfc5fd73c59a502f72396abf7cedf6e",
+    "runner_sha256": "ee2589ead59a5f4e8d8c83bb8844406f2a94fe5bf5f00667fcf875a98b3074ae",
+    "tier_costs_sha256": "33fc68b4274c1b2b6de9599fc4499220bb6a45f3c356322837f6b85e658f3f40"
+  }
+}
