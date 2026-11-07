@@ -1,0 +1,689 @@
+{
+ "purpose": "Exploration on 3CAD g1's development ledger, after g1 ended DEVELOPMENT_NO_GO, to design g2. Development data only; no calibration or hold-out image was scored. Not evidence: g2's development estimates will be optimistic because its design was chosen here.",
+ "date": "2026-11-07",
+ "ledger": "outputs/cad3_g1/development_ledger.csv (13,860 states, 1,260 sources)",
+ "finding_confidence_ignores_threshold": {
+  "what": "Ledger confidence is max(p, 1 - p) of the calibrated probability, but each category's fitted decision threshold on that probability is not 0.5.",
+  "thresholds": {
+   "Aluminum_Camera_Cover": 0.5,
+   "Aluminum_Ipad": 0.3870617901318814,
+   "Aluminum_Middle_Frame": 0.5,
+   "Aluminum_New_Ipad": 0.3631040635337482,
+   "Aluminum_Pc": 0.5588993131801521,
+   "Copper_Stator": 0.4776922961319302,
+   "Iron_Stator": 0.40827809340909815
+  },
+  "consequence": "Re-inspection thresholds, the restore-first gate and the deployment risk score rank states by a confidence that is not centred on the decision. Inherited from mpdd_m1's outcome columns.",
+  "remedy_for_g2": "centred confidence: map the category threshold t to 0.5 piecewise-linearly, then max(q, 1 - q)"
+ },
+ "finding_second_look_uninformative": {
+  "reinspect_everything_unrestored": {
+   "fixes": 0.0698,
+   "breaks": 0.0591,
+   "mean_utility": -0.0453
+  },
+  "oracle_reinspection_only": 0.0659,
+  "reading": "The 256 px look of the same model fixes 7.0% and breaks 5.9% of states: different errors, little new information."
+ },
+ "variants_out_of_fold": {
+  "g1_as_run": {
+   "cascade": {
+    "gain_over_stop": 0.0039,
+    "reinspect_rate": 0.2548,
+    "accuracy": 0.8213,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.7046,
+      "evaluation_selective_risk": 0.1014
+     },
+     {
+      "evaluation_coverage": 0.6556,
+      "evaluation_selective_risk": 0.0777
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0229,
+     "Aluminum_Ipad": -0.001,
+     "Aluminum_Middle_Frame": 0.0037,
+     "Aluminum_New_Ipad": 0.0198,
+     "Aluminum_Pc": -0.0014,
+     "Copper_Stator": -0.0097,
+     "Iron_Stator": -0.0071
+    }
+   },
+   "lambda_0.0": {
+    "gain_over_stop": -0.0027,
+    "gain_over_cascade": -0.0066,
+    "harmful_action_rate": 0.0301,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.8049,
+    "restoration_harm_reduction": 0.0749,
+    "selected_restoration_helpful_rate": 0.0384,
+    "selected_restoration_harmful_rate": 0.0374,
+    "sequential_oracle_gain": 0.1162,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6781,
+      "evaluation_selective_risk": 0.0982
+     },
+     {
+      "evaluation_coverage": 0.6568,
+      "evaluation_selective_risk": 0.0814
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0137,
+     "Aluminum_Ipad": -0.0098,
+     "Aluminum_Middle_Frame": -0.006,
+     "Aluminum_New_Ipad": 0.0033,
+     "Aluminum_Pc": -0.0022,
+     "Copper_Stator": 0.0011,
+     "Iron_Stator": -0.0187
+    }
+   },
+   "lambda_1.0": {
+    "gain_over_stop": 0.0011,
+    "gain_over_cascade": -0.0028,
+    "harmful_action_rate": 0.0184,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.6074,
+    "restoration_harm_reduction": 0.2504,
+    "selected_restoration_helpful_rate": 0.0361,
+    "selected_restoration_harmful_rate": 0.0303,
+    "sequential_oracle_gain": 0.1124,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.683,
+      "evaluation_selective_risk": 0.0959
+     },
+     {
+      "evaluation_coverage": 0.6637,
+      "evaluation_selective_risk": 0.0849
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0091,
+     "Aluminum_Ipad": -0.0093,
+     "Aluminum_Middle_Frame": -0.0041,
+     "Aluminum_New_Ipad": 0.0073,
+     "Aluminum_Pc": 0.0042,
+     "Copper_Stator": 0.0088,
+     "Iron_Stator": -0.0083
+    }
+   },
+   "lambda_2.0": {
+    "gain_over_stop": 0.0032,
+    "gain_over_cascade": -0.0007,
+    "harmful_action_rate": 0.0128,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.4803,
+    "restoration_harm_reduction": 0.3419,
+    "selected_restoration_helpful_rate": 0.0373,
+    "selected_restoration_harmful_rate": 0.0266,
+    "sequential_oracle_gain": 0.1102,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6788,
+      "evaluation_selective_risk": 0.0951
+     },
+     {
+      "evaluation_coverage": 0.6709,
+      "evaluation_selective_risk": 0.0849
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0117,
+     "Aluminum_Ipad": -0.0053,
+     "Aluminum_Middle_Frame": -0.0049,
+     "Aluminum_New_Ipad": 0.0073,
+     "Aluminum_Pc": 0.0022,
+     "Copper_Stator": 0.015,
+     "Iron_Stator": -0.0032
+    }
+   },
+   "lambda_3.0": {
+    "gain_over_stop": 0.0019,
+    "gain_over_cascade": -0.002,
+    "harmful_action_rate": 0.0098,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.3971,
+    "restoration_harm_reduction": 0.3884,
+    "selected_restoration_helpful_rate": 0.0332,
+    "selected_restoration_harmful_rate": 0.0247,
+    "sequential_oracle_gain": 0.1116,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6895,
+      "evaluation_selective_risk": 0.0974
+     },
+     {
+      "evaluation_coverage": 0.6717,
+      "evaluation_selective_risk": 0.0852
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0065,
+     "Aluminum_Ipad": -0.0055,
+     "Aluminum_Middle_Frame": -0.0045,
+     "Aluminum_New_Ipad": 0.0051,
+     "Aluminum_Pc": 0.0005,
+     "Copper_Stator": 0.0114,
+     "Iron_Stator": -0.0003
+    }
+   }
+  },
+  "centred": {
+   "cascade": {
+    "gain_over_stop": 0.0005,
+    "reinspect_rate": 0.2439,
+    "accuracy": 0.8172,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.7046,
+      "evaluation_selective_risk": 0.1006
+     },
+     {
+      "evaluation_coverage": 0.6545,
+      "evaluation_selective_risk": 0.0794
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.019,
+     "Aluminum_Ipad": -0.0008,
+     "Aluminum_Middle_Frame": 0.0018,
+     "Aluminum_New_Ipad": 0.0077,
+     "Aluminum_Pc": -0.0025,
+     "Copper_Stator": -0.0148,
+     "Iron_Stator": -0.0071
+    }
+   },
+   "lambda_0.0": {
+    "gain_over_stop": -0.0027,
+    "gain_over_cascade": -0.0031,
+    "harmful_action_rate": 0.0301,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.8049,
+    "restoration_harm_reduction": 0.0749,
+    "selected_restoration_helpful_rate": 0.0384,
+    "selected_restoration_harmful_rate": 0.0374,
+    "sequential_oracle_gain": 0.1162,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6652,
+      "evaluation_selective_risk": 0.1012
+     },
+     {
+      "evaluation_coverage": 0.6389,
+      "evaluation_selective_risk": 0.0788
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0137,
+     "Aluminum_Ipad": -0.0098,
+     "Aluminum_Middle_Frame": -0.006,
+     "Aluminum_New_Ipad": 0.0033,
+     "Aluminum_Pc": -0.0022,
+     "Copper_Stator": 0.0011,
+     "Iron_Stator": -0.0187
+    }
+   },
+   "lambda_1.0": {
+    "gain_over_stop": 0.0011,
+    "gain_over_cascade": 0.0006,
+    "harmful_action_rate": 0.0184,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.6074,
+    "restoration_harm_reduction": 0.2504,
+    "selected_restoration_helpful_rate": 0.0361,
+    "selected_restoration_harmful_rate": 0.0303,
+    "sequential_oracle_gain": 0.1124,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6609,
+      "evaluation_selective_risk": 0.0958
+     },
+     {
+      "evaluation_coverage": 0.6442,
+      "evaluation_selective_risk": 0.0814
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0091,
+     "Aluminum_Ipad": -0.0093,
+     "Aluminum_Middle_Frame": -0.0041,
+     "Aluminum_New_Ipad": 0.0073,
+     "Aluminum_Pc": 0.0042,
+     "Copper_Stator": 0.0088,
+     "Iron_Stator": -0.0083
+    }
+   },
+   "lambda_2.0": {
+    "gain_over_stop": 0.0032,
+    "gain_over_cascade": 0.0028,
+    "harmful_action_rate": 0.0128,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.4803,
+    "restoration_harm_reduction": 0.3419,
+    "selected_restoration_helpful_rate": 0.0373,
+    "selected_restoration_harmful_rate": 0.0266,
+    "sequential_oracle_gain": 0.1102,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6702,
+      "evaluation_selective_risk": 0.0984
+     },
+     {
+      "evaluation_coverage": 0.6404,
+      "evaluation_selective_risk": 0.0793
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0117,
+     "Aluminum_Ipad": -0.0053,
+     "Aluminum_Middle_Frame": -0.0049,
+     "Aluminum_New_Ipad": 0.0073,
+     "Aluminum_Pc": 0.0022,
+     "Copper_Stator": 0.015,
+     "Iron_Stator": -0.0032
+    }
+   },
+   "lambda_3.0": {
+    "gain_over_stop": 0.0019,
+    "gain_over_cascade": 0.0014,
+    "harmful_action_rate": 0.0098,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.3971,
+    "restoration_harm_reduction": 0.3884,
+    "selected_restoration_helpful_rate": 0.0332,
+    "selected_restoration_harmful_rate": 0.0247,
+    "sequential_oracle_gain": 0.1116,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6833,
+      "evaluation_selective_risk": 0.1016
+     },
+     {
+      "evaluation_coverage": 0.6395,
+      "evaluation_selective_risk": 0.0797
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0065,
+     "Aluminum_Ipad": -0.0055,
+     "Aluminum_Middle_Frame": -0.0045,
+     "Aluminum_New_Ipad": 0.0051,
+     "Aluminum_Pc": 0.0005,
+     "Copper_Stator": 0.0114,
+     "Iron_Stator": -0.0003
+    }
+   }
+  },
+  "fused": {
+   "cascade": {
+    "gain_over_stop": -0.0019,
+    "reinspect_rate": 0.0993,
+    "accuracy": 0.8068,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6733,
+      "evaluation_selective_risk": 0.0942
+     },
+     {
+      "evaluation_coverage": 0.676,
+      "evaluation_selective_risk": 0.088
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.014,
+     "Aluminum_Ipad": 0.0008,
+     "Aluminum_Middle_Frame": 0.0063,
+     "Aluminum_New_Ipad": -0.0016,
+     "Aluminum_Pc": -0.0057,
+     "Copper_Stator": -0.0209,
+     "Iron_Stator": -0.0062
+    }
+   },
+   "lambda_0.0": {
+    "gain_over_stop": -0.0027,
+    "gain_over_cascade": -0.0008,
+    "harmful_action_rate": 0.0301,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.8049,
+    "restoration_harm_reduction": 0.0749,
+    "selected_restoration_helpful_rate": 0.0384,
+    "selected_restoration_harmful_rate": 0.0374,
+    "sequential_oracle_gain": 0.0911,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6781,
+      "evaluation_selective_risk": 0.0982
+     },
+     {
+      "evaluation_coverage": 0.6568,
+      "evaluation_selective_risk": 0.0814
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0137,
+     "Aluminum_Ipad": -0.0098,
+     "Aluminum_Middle_Frame": -0.006,
+     "Aluminum_New_Ipad": 0.0033,
+     "Aluminum_Pc": -0.0022,
+     "Copper_Stator": 0.0011,
+     "Iron_Stator": -0.0187
+    }
+   },
+   "lambda_1.0": {
+    "gain_over_stop": 0.0011,
+    "gain_over_cascade": 0.003,
+    "harmful_action_rate": 0.0184,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.6074,
+    "restoration_harm_reduction": 0.2504,
+    "selected_restoration_helpful_rate": 0.0361,
+    "selected_restoration_harmful_rate": 0.0303,
+    "sequential_oracle_gain": 0.0873,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.683,
+      "evaluation_selective_risk": 0.0959
+     },
+     {
+      "evaluation_coverage": 0.6637,
+      "evaluation_selective_risk": 0.0849
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0091,
+     "Aluminum_Ipad": -0.0093,
+     "Aluminum_Middle_Frame": -0.0041,
+     "Aluminum_New_Ipad": 0.0073,
+     "Aluminum_Pc": 0.0042,
+     "Copper_Stator": 0.0088,
+     "Iron_Stator": -0.0083
+    }
+   },
+   "lambda_2.0": {
+    "gain_over_stop": 0.0032,
+    "gain_over_cascade": 0.0051,
+    "harmful_action_rate": 0.0128,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.4803,
+    "restoration_harm_reduction": 0.3419,
+    "selected_restoration_helpful_rate": 0.0373,
+    "selected_restoration_harmful_rate": 0.0266,
+    "sequential_oracle_gain": 0.0852,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6788,
+      "evaluation_selective_risk": 0.0951
+     },
+     {
+      "evaluation_coverage": 0.6709,
+      "evaluation_selective_risk": 0.0849
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0117,
+     "Aluminum_Ipad": -0.0053,
+     "Aluminum_Middle_Frame": -0.0049,
+     "Aluminum_New_Ipad": 0.0073,
+     "Aluminum_Pc": 0.0022,
+     "Copper_Stator": 0.015,
+     "Iron_Stator": -0.0032
+    }
+   },
+   "lambda_3.0": {
+    "gain_over_stop": 0.0019,
+    "gain_over_cascade": 0.0038,
+    "harmful_action_rate": 0.0098,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.3971,
+    "restoration_harm_reduction": 0.3884,
+    "selected_restoration_helpful_rate": 0.0332,
+    "selected_restoration_harmful_rate": 0.0247,
+    "sequential_oracle_gain": 0.0866,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6895,
+      "evaluation_selective_risk": 0.0974
+     },
+     {
+      "evaluation_coverage": 0.6717,
+      "evaluation_selective_risk": 0.0852
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0065,
+     "Aluminum_Ipad": -0.0055,
+     "Aluminum_Middle_Frame": -0.0045,
+     "Aluminum_New_Ipad": 0.0051,
+     "Aluminum_Pc": 0.0005,
+     "Copper_Stator": 0.0114,
+     "Iron_Stator": -0.0003
+    }
+   }
+  },
+  "centred_fused": {
+   "cascade": {
+    "gain_over_stop": -0.0002,
+    "reinspect_rate": 0.1068,
+    "accuracy": 0.8089,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6612,
+      "evaluation_selective_risk": 0.0949
+     },
+     {
+      "evaluation_coverage": 0.6377,
+      "evaluation_selective_risk": 0.0829
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0098,
+     "Aluminum_Ipad": -0.0005,
+     "Aluminum_Middle_Frame": 0.0063,
+     "Aluminum_New_Ipad": 0.0016,
+     "Aluminum_Pc": -0.0006,
+     "Copper_Stator": -0.0165,
+     "Iron_Stator": -0.0015
+    }
+   },
+   "lambda_0.0": {
+    "gain_over_stop": -0.0027,
+    "gain_over_cascade": -0.0025,
+    "harmful_action_rate": 0.0301,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.8049,
+    "restoration_harm_reduction": 0.0749,
+    "selected_restoration_helpful_rate": 0.0384,
+    "selected_restoration_harmful_rate": 0.0374,
+    "sequential_oracle_gain": 0.0911,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6652,
+      "evaluation_selective_risk": 0.1012
+     },
+     {
+      "evaluation_coverage": 0.6389,
+      "evaluation_selective_risk": 0.0788
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0137,
+     "Aluminum_Ipad": -0.0098,
+     "Aluminum_Middle_Frame": -0.006,
+     "Aluminum_New_Ipad": 0.0033,
+     "Aluminum_Pc": -0.0022,
+     "Copper_Stator": 0.0011,
+     "Iron_Stator": -0.0187
+    }
+   },
+   "lambda_1.0": {
+    "gain_over_stop": 0.0011,
+    "gain_over_cascade": 0.0013,
+    "harmful_action_rate": 0.0184,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.6074,
+    "restoration_harm_reduction": 0.2504,
+    "selected_restoration_helpful_rate": 0.0361,
+    "selected_restoration_harmful_rate": 0.0303,
+    "sequential_oracle_gain": 0.0873,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6609,
+      "evaluation_selective_risk": 0.0958
+     },
+     {
+      "evaluation_coverage": 0.6442,
+      "evaluation_selective_risk": 0.0814
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0091,
+     "Aluminum_Ipad": -0.0093,
+     "Aluminum_Middle_Frame": -0.0041,
+     "Aluminum_New_Ipad": 0.0073,
+     "Aluminum_Pc": 0.0042,
+     "Copper_Stator": 0.0088,
+     "Iron_Stator": -0.0083
+    }
+   },
+   "lambda_2.0": {
+    "gain_over_stop": 0.0032,
+    "gain_over_cascade": 0.0035,
+    "harmful_action_rate": 0.0128,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.4803,
+    "restoration_harm_reduction": 0.3419,
+    "selected_restoration_helpful_rate": 0.0373,
+    "selected_restoration_harmful_rate": 0.0266,
+    "sequential_oracle_gain": 0.0852,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6702,
+      "evaluation_selective_risk": 0.0984
+     },
+     {
+      "evaluation_coverage": 0.6404,
+      "evaluation_selective_risk": 0.0793
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0117,
+     "Aluminum_Ipad": -0.0053,
+     "Aluminum_Middle_Frame": -0.0049,
+     "Aluminum_New_Ipad": 0.0073,
+     "Aluminum_Pc": 0.0022,
+     "Copper_Stator": 0.015,
+     "Iron_Stator": -0.0032
+    }
+   },
+   "lambda_3.0": {
+    "gain_over_stop": 0.0019,
+    "gain_over_cascade": 0.0021,
+    "harmful_action_rate": 0.0098,
+    "reinspect_rate": 0.0,
+    "restoration_rate": 0.3971,
+    "restoration_harm_reduction": 0.3884,
+    "selected_restoration_helpful_rate": 0.0332,
+    "selected_restoration_harmful_rate": 0.0247,
+    "sequential_oracle_gain": 0.0866,
+    "deployment": [
+     {
+      "evaluation_coverage": 0.6833,
+      "evaluation_selective_risk": 0.1016
+     },
+     {
+      "evaluation_coverage": 0.6395,
+      "evaluation_selective_risk": 0.0797
+     }
+    ],
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0065,
+     "Aluminum_Ipad": -0.0055,
+     "Aluminum_Middle_Frame": -0.0045,
+     "Aluminum_New_Ipad": 0.0051,
+     "Aluminum_Pc": 0.0005,
+     "Copper_Stator": 0.0114,
+     "Iron_Stator": -0.0003
+    }
+   }
+  }
+ },
+ "variants_reading": "Centred confidence lowers the cascade's gain (0.0039 to 0.0005); fusing 128 and 256 px probabilities makes the cascade negative. Gains over the cascade in those variants come from a weaker baseline, not a better policy. The policy never re-inspects in any variant.",
+ "learned_reinspection_gate_out_of_fold": {
+  "features": "five image statistics, first-look calibrated probability, centred confidence, distance to threshold; no category",
+  "tau_cascade_gain_over_stop": 0.0039,
+  "by_lambda": {
+   "0.0": {
+    "gain_over_stop": 0.0045,
+    "acted": 0.148,
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0251,
+     "Aluminum_Ipad": 0.0018,
+     "Aluminum_Middle_Frame": 0.005,
+     "Aluminum_New_Ipad": 0.0022,
+     "Aluminum_Pc": 0.0119,
+     "Copper_Stator": -0.0055,
+     "Iron_Stator": -0.009
+    }
+   },
+   "0.5": {
+    "gain_over_stop": 0.0061,
+    "acted": 0.113,
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0192,
+     "Aluminum_Ipad": -0.0015,
+     "Aluminum_Middle_Frame": 0.0043,
+     "Aluminum_New_Ipad": 0.0035,
+     "Aluminum_Pc": 0.0182,
+     "Copper_Stator": 0.006,
+     "Iron_Stator": -0.0073
+    }
+   },
+   "1.0": {
+    "gain_over_stop": 0.0048,
+    "acted": 0.093,
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0165,
+     "Aluminum_Ipad": -0.0013,
+     "Aluminum_Middle_Frame": 0.0031,
+     "Aluminum_New_Ipad": 0.0003,
+     "Aluminum_Pc": 0.0193,
+     "Copper_Stator": 0.0034,
+     "Iron_Stator": -0.0076
+    }
+   },
+   "2.0": {
+    "gain_over_stop": 0.0046,
+    "acted": 0.07,
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0157,
+     "Aluminum_Ipad": 0.0005,
+     "Aluminum_Middle_Frame": 0.0052,
+     "Aluminum_New_Ipad": -0.0035,
+     "Aluminum_Pc": 0.0171,
+     "Copper_Stator": 0.0037,
+     "Iron_Stator": -0.0062
+    }
+   }
+  },
+  "reading": "A learned gate beats the confidence cascade by at most 0.0022; with g1's second look no gate reaches 0.01 over STOP."
+ },
+ "preliminary_second_look_timings": {
+  "method": "timm models, random weights, fp16, batch 1, RTX 4050 Laptop GPU; units of resnet18 at 128 px in the same harness (3.32 ms). Not frozen.",
+  "units": {
+   "resnet18@256": 0.98,
+   "resnet18@384": 1.02,
+   "resnet18@512": 1.0,
+   "resnet34@512": 1.73,
+   "resnet50@256": 2.5,
+   "resnet50@512": 2.54,
+   "convnext_tiny@256": 2.59,
+   "convnext_tiny@384": 2.48,
+   "efficientnet_b0@512": 3.07
+  },
+  "reading": "At batch 1 latency is mostly fixed overhead: a 512 px ResNet-18 look costs about what g1's 256 px look did."
+ }
+}
