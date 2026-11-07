@@ -1,0 +1,465 @@
+{
+ "schema": "cad3_g2_development_result_v1",
+ "experiment_variant": "cad3_g2",
+ "date": "2026-11-07",
+ "status": "DEVELOPMENT_NO_GO",
+ "chosen_lambda": null,
+ "consequence": "Nothing is sealed. No calibration or hold-out image was scored. The 1,050 hold-out sources stay unread.",
+ "costs": {
+  "second_pass_units": 1.0881,
+  "training_batch": 64,
+  "learning_rate": 0.001
+ },
+ "classifiers_best_validation_auroc": {
+  "Aluminum_Camera_Cover": {
+   "first_look_128": 0.9671,
+   "second_look_512": 0.9762
+  },
+  "Aluminum_Ipad": {
+   "first_look_128": 0.9589,
+   "second_look_512": 0.9878
+  },
+  "Aluminum_Middle_Frame": {
+   "first_look_128": 0.8764,
+   "second_look_512": 0.9362
+  },
+  "Aluminum_New_Ipad": {
+   "first_look_128": 0.952,
+   "second_look_512": 0.9956
+  },
+  "Aluminum_Pc": {
+   "first_look_128": 0.9158,
+   "second_look_512": 0.9482
+  },
+  "Copper_Stator": {
+   "first_look_128": 0.6819,
+   "second_look_512": 0.9127
+  },
+  "Iron_Stator": {
+   "first_look_128": 0.9307,
+   "second_look_512": 0.9451
+  }
+ },
+ "development_looks": {
+  "first_look_accuracy": 0.8031,
+  "second_look_accuracy": 0.9025,
+  "second_fixes": 0.1444,
+  "second_breaks": 0.045,
+  "by_category": {
+   "Aluminum_Camera_Cover": {
+    "first": 0.8293,
+    "second": 0.8899
+   },
+   "Aluminum_Ipad": {
+    "first": 0.9015,
+    "second": 0.9253
+   },
+   "Aluminum_Middle_Frame": {
+    "first": 0.8566,
+    "second": 0.8722
+   },
+   "Aluminum_New_Ipad": {
+    "first": 0.8409,
+    "second": 0.9515
+   },
+   "Aluminum_Pc": {
+    "first": 0.8172,
+    "second": 0.897
+   },
+   "Copper_Stator": {
+    "first": 0.549,
+    "second": 0.8884
+   },
+   "Iron_Stator": {
+    "first": 0.8273,
+    "second": 0.8934
+   }
+  }
+ },
+ "binding_failures_at_every_lambda": {
+  "gain_over_cascade_at_mix": "best -0.0254 (lambda 0) against >= 0.015 required; the cascade gains +0.0742 over STOP",
+  "leave_one_category_out": "Aluminum_Ipad (best -0.0050) and Aluminum_Pc (best -0.0027) negative at every lambda; Aluminum_Middle_Frame at most 0.0109 (>= 0.015 required)",
+  "deployment_feasibility": "both halves supported with coverage 0.77-0.89; scored with the other half's threshold, selective risk is 0.080-0.088 one way but 0.101-0.114 the other, above the 0.09 margin"
+ },
+ "rules_passed_at_some_lambda": {
+  "harm_at_half_anomalous": "0.020-0.040 (<= 0.05)",
+  "restoration_rate": "0.40-0.80 (>= 0.05)",
+  "restoration_useful": "lambda >= 1: helpful 3.3-3.7% vs harmful 2.5-3.0% of restored states",
+  "restoration_harm_reduction": "lambda >= 1: 0.25-0.39 (>= 0.25)",
+  "restored_per_category": ">= 486 (>= 10)",
+  "sequential_headroom": "0.108-0.122 (>= 0.03)"
+ },
+ "records": [
+  {
+   "lambda": 0.0,
+   "qualifies": false,
+   "failed": [
+    "deployment_feasibility",
+    "gain_over_cascade_at_mix",
+    "leave_one_category_out",
+    "restoration_harm_reduction",
+    "restoration_useful"
+   ],
+   "gain_over_stop": 0.0488,
+   "cascade_gain_over_stop": 0.0742,
+   "gain_over_cascade_at_mix": -0.0254,
+   "harm_at_half_anomalous": 0.0399,
+   "reinspect_rate": 0.2073,
+   "cascade_reinspect_rate": 0.5184,
+   "restoration_rate": 0.8049,
+   "selected_restoration_helpful_rate": 0.0384,
+   "selected_restoration_harmful_rate": 0.0374,
+   "restoration_harm_reduction": 0.0749,
+   "sequential_oracle_gain": 0.1077,
+   "min_restorations_per_category": 1482,
+   "loco_gain_over_stop": {
+    "Aluminum_Camera_Cover": 0.0333,
+    "Aluminum_Ipad": -0.005,
+    "Aluminum_Middle_Frame": 0.0024,
+    "Aluminum_New_Ipad": 0.0262,
+    "Aluminum_Pc": -0.0132,
+    "Copper_Stator": 0.1338,
+    "Iron_Stator": 0.0175
+   },
+   "deployment_halves": [
+    {
+     "evaluation_coverage": 0.89,
+     "evaluation_selective_risk": 0.1079,
+     "fit_states": 7051,
+     "supported": true
+    },
+    {
+     "evaluation_coverage": 0.8419,
+     "evaluation_selective_risk": 0.0815,
+     "fit_states": 6809,
+     "supported": true
+    }
+   ]
+  },
+  {
+   "lambda": 0.5,
+   "qualifies": false,
+   "failed": [
+    "deployment_feasibility",
+    "gain_over_cascade_at_mix",
+    "leave_one_category_out",
+    "restoration_harm_reduction",
+    "restoration_useful"
+   ],
+   "gain_over_stop": 0.0447,
+   "cascade_gain_over_stop": 0.0742,
+   "gain_over_cascade_at_mix": -0.0295,
+   "harm_at_half_anomalous": 0.0335,
+   "reinspect_rate": 0.1725,
+   "cascade_reinspect_rate": 0.5184,
+   "restoration_rate": 0.6949,
+   "selected_restoration_helpful_rate": 0.0376,
+   "selected_restoration_harmful_rate": 0.0342,
+   "restoration_harm_reduction": 0.1545,
+   "sequential_oracle_gain": 0.1118,
+   "min_restorations_per_category": 1144,
+   "loco_gain_over_stop": {
+    "Aluminum_Camera_Cover": 0.0286,
+    "Aluminum_Ipad": -0.0098,
+    "Aluminum_Middle_Frame": 0.0064,
+    "Aluminum_New_Ipad": 0.019,
+    "Aluminum_Pc": -0.0098,
+    "Copper_Stator": 0.0758,
+    "Iron_Stator": 0.0148
+   },
+   "deployment_halves": [
+    {
+     "evaluation_coverage": 0.8693,
+     "evaluation_selective_risk": 0.1069,
+     "fit_states": 7051,
+     "supported": true
+    },
+    {
+     "evaluation_coverage": 0.8205,
+     "evaluation_selective_risk": 0.0842,
+     "fit_states": 6809,
+     "supported": true
+    }
+   ]
+  },
+  {
+   "lambda": 1.0,
+   "qualifies": false,
+   "failed": [
+    "deployment_feasibility",
+    "gain_over_cascade_at_mix",
+    "leave_one_category_out"
+   ],
+   "gain_over_stop": 0.0411,
+   "cascade_gain_over_stop": 0.0742,
+   "gain_over_cascade_at_mix": -0.0332,
+   "harm_at_half_anomalous": 0.0289,
+   "reinspect_rate": 0.156,
+   "cascade_reinspect_rate": 0.5184,
+   "restoration_rate": 0.6074,
+   "selected_restoration_helpful_rate": 0.0361,
+   "selected_restoration_harmful_rate": 0.0303,
+   "restoration_harm_reduction": 0.2504,
+   "sequential_oracle_gain": 0.1155,
+   "min_restorations_per_category": 921,
+   "loco_gain_over_stop": {
+    "Aluminum_Camera_Cover": 0.0299,
+    "Aluminum_Ipad": -0.0093,
+    "Aluminum_Middle_Frame": 0.0035,
+    "Aluminum_New_Ipad": 0.0212,
+    "Aluminum_Pc": -0.0043,
+    "Copper_Stator": 0.0873,
+    "Iron_Stator": 0.0151
+   },
+   "deployment_halves": [
+    {
+     "evaluation_coverage": 0.8386,
+     "evaluation_selective_risk": 0.103,
+     "fit_states": 7051,
+     "supported": true
+    },
+    {
+     "evaluation_coverage": 0.8202,
+     "evaluation_selective_risk": 0.0877,
+     "fit_states": 6809,
+     "supported": true
+    }
+   ]
+  },
+  {
+   "lambda": 2.0,
+   "qualifies": false,
+   "failed": [
+    "deployment_feasibility",
+    "gain_over_cascade_at_mix",
+    "leave_one_category_out"
+   ],
+   "gain_over_stop": 0.0374,
+   "cascade_gain_over_stop": 0.0742,
+   "gain_over_cascade_at_mix": -0.0368,
+   "harm_at_half_anomalous": 0.0238,
+   "reinspect_rate": 0.1344,
+   "cascade_reinspect_rate": 0.5184,
+   "restoration_rate": 0.4803,
+   "selected_restoration_helpful_rate": 0.0373,
+   "selected_restoration_harmful_rate": 0.0266,
+   "restoration_harm_reduction": 0.3419,
+   "sequential_oracle_gain": 0.1191,
+   "min_restorations_per_category": 643,
+   "loco_gain_over_stop": {
+    "Aluminum_Camera_Cover": 0.0212,
+    "Aluminum_Ipad": -0.0095,
+    "Aluminum_Middle_Frame": 0.0064,
+    "Aluminum_New_Ipad": 0.011,
+    "Aluminum_Pc": -0.0037,
+    "Copper_Stator": 0.0639,
+    "Iron_Stator": 0.0137
+   },
+   "deployment_halves": [
+    {
+     "evaluation_coverage": 0.8091,
+     "evaluation_selective_risk": 0.1007,
+     "fit_states": 7051,
+     "supported": true
+    },
+    {
+     "evaluation_coverage": 0.7962,
+     "evaluation_selective_risk": 0.0871,
+     "fit_states": 6809,
+     "supported": true
+    }
+   ]
+  },
+  {
+   "lambda": 3.0,
+   "qualifies": false,
+   "failed": [
+    "deployment_feasibility",
+    "gain_over_cascade_at_mix",
+    "leave_one_category_out"
+   ],
+   "gain_over_stop": 0.0346,
+   "cascade_gain_over_stop": 0.0742,
+   "gain_over_cascade_at_mix": -0.0396,
+   "harm_at_half_anomalous": 0.0201,
+   "reinspect_rate": 0.1179,
+   "cascade_reinspect_rate": 0.5184,
+   "restoration_rate": 0.3971,
+   "selected_restoration_helpful_rate": 0.0332,
+   "selected_restoration_harmful_rate": 0.0247,
+   "restoration_harm_reduction": 0.3884,
+   "sequential_oracle_gain": 0.1219,
+   "min_restorations_per_category": 486,
+   "loco_gain_over_stop": {
+    "Aluminum_Camera_Cover": 0.0127,
+    "Aluminum_Ipad": -0.0061,
+    "Aluminum_Middle_Frame": 0.0109,
+    "Aluminum_New_Ipad": 0.0123,
+    "Aluminum_Pc": -0.0027,
+    "Copper_Stator": 0.0218,
+    "Iron_Stator": 0.0091
+   },
+   "deployment_halves": [
+    {
+     "evaluation_coverage": 0.8295,
+     "evaluation_selective_risk": 0.1137,
+     "fit_states": 7051,
+     "supported": true
+    },
+    {
+     "evaluation_coverage": 0.7663,
+     "evaluation_selective_risk": 0.0798,
+     "fit_states": 6809,
+     "supported": true
+    }
+   ]
+  }
+ ],
+ "report_only_diagnosis": {
+  "note": "Run after the verdict on the spent development ledger. Not evidence and not used by any frozen stage.",
+  "cascade_grid_in_sample": {
+   "raw": {
+    "0.5": 0.0,
+    "0.6": 0.0297,
+    "0.7": 0.0578,
+    "0.8": 0.0696,
+    "0.9": 0.0742,
+    "0.95": 0.0709,
+    "0.99": 0.0632,
+    "1.0": 0.045
+   },
+   "centred": {
+    "0.5": 0.0,
+    "0.6": 0.031,
+    "0.7": 0.054,
+    "0.8": 0.0688,
+    "0.9": 0.0731,
+    "0.95": 0.0703,
+    "0.99": 0.063,
+    "1.0": 0.045
+   }
+  },
+  "reinspect_everything_gain": 0.045,
+  "out_of_fold": {
+   "cascade": {
+    "gain_over_stop": 0.0742,
+    "reinspect_rate": 0.5184,
+    "restoration_rate": 0.0,
+    "accuracy": 0.9056,
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0539,
+     "Aluminum_Ipad": 0.0023,
+     "Aluminum_Middle_Frame": 0.0019,
+     "Aluminum_New_Ipad": 0.0901,
+     "Aluminum_Pc": 0.0543,
+     "Copper_Stator": 0.2872,
+     "Iron_Stator": 0.0301
+    }
+   },
+   "gate_no_restore": {
+    "gain_over_stop": 0.0674,
+    "reinspect_rate": 0.3649,
+    "restoration_rate": 0.0,
+    "accuracy": 0.8903,
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0372,
+     "Aluminum_Ipad": 0.0026,
+     "Aluminum_Middle_Frame": 0.0048,
+     "Aluminum_New_Ipad": 0.0722,
+     "Aluminum_Pc": 0.0598,
+     "Copper_Stator": 0.2664,
+     "Iron_Stator": 0.0286
+    }
+   },
+   "gate_after_restore": {
+    "gain_over_stop": 0.0488,
+    "reinspect_rate": 0.2073,
+    "restoration_rate": 0.8049,
+    "accuracy": 0.8667,
+    "by_category": {
+     "Aluminum_Camera_Cover": 0.0348,
+     "Aluminum_Ipad": -0.003,
+     "Aluminum_Middle_Frame": -0.0047,
+     "Aluminum_New_Ipad": 0.0483,
+     "Aluminum_Pc": 0.0425,
+     "Copper_Stator": 0.2194,
+     "Iron_Stator": 0.0044
+    }
+   }
+  },
+  "gate_calibration_deciles": [
+   {
+    "predicted": -0.145,
+    "realised": -0.0019,
+    "n": 1390
+   },
+   {
+    "predicted": -0.0732,
+    "realised": -0.0349,
+    "n": 1382
+   },
+   {
+    "predicted": -0.0621,
+    "realised": -0.0436,
+    "n": 1386
+   },
+   {
+    "predicted": -0.0545,
+    "realised": -0.0436,
+    "n": 1386
+   },
+   {
+    "predicted": -0.0462,
+    "realised": -0.0494,
+    "n": 1386
+   },
+   {
+    "predicted": -0.0302,
+    "realised": -0.0342,
+    "n": 1386
+   },
+   {
+    "predicted": 0.0099,
+    "realised": -0.001,
+    "n": 1386
+   },
+   {
+    "predicted": 0.0885,
+    "realised": 0.0747,
+    "n": 1386
+   },
+   {
+    "predicted": 0.2347,
+    "realised": 0.196,
+    "n": 1386
+   },
+   {
+    "predicted": 0.5128,
+    "realised": 0.3879,
+    "n": 1386
+   }
+  ],
+  "reading": "The learned gate alone, without restoration, gains +0.0674 out of fold against the cascade's +0.0742: its features separate worthwhile second looks less well than one confidence threshold. Restore-first at lambda 0 restores 80% of states, fixing about as many first looks as it breaks, and the gain falls to +0.0488. The cascade itself gains only +0.0023 on Aluminum_Ipad and +0.0019 on Aluminum_Middle_Frame."
+ },
+ "integrity": {
+  "plan_sha256": "839133bf3782339db84bebece85718c5daeff362dfe2aefa44da711db99909b6",
+  "costs_sha256": "67eb8d5ac3cafeee4a185f0e26c3bfc7a27bf427c48d04e9865970ececf30674",
+  "development_ledger_sha256": "bc66a8b88dc8f3a46cc1c2d62bad24857ce87847c3c34fb58b8f53f2db38faa3",
+  "second_classifiers": {
+   "Aluminum_Camera_Cover": "1dfc725e27df84f63d2d5e9aaac6545e59ac44bb88e5e545dcd5cd614f35f491",
+   "Aluminum_Ipad": "96aef83a11b61249d4b33899281eda4c69fa9c8850648078088746574f22c308",
+   "Aluminum_Middle_Frame": "50be16a85b3dd8b1df96bc70ee6c8761fa0463d42e9aea9ab639e8d9a2e44976",
+   "Aluminum_New_Ipad": "3258ab2a9646181156edead4a2ff21298a22eb5f6aa78b476757547913c513b5",
+   "Aluminum_Pc": "b143ba4ad23a7a6417e494e98572dc2b7c3c7c86c3fd9cb15f276bbb17b930d5",
+   "Copper_Stator": "b27a812a2bbb04265c080e6e2b7e6c18e9d4173547026bb15e7da3baa4b6acd7",
+   "Iron_Stator": "5093163b957fc4f40c5fa251cf93e6f18763606d8e0b223b8896709c217c4a72"
+  },
+  "selection_sha256": "aa7746e755b1c8eface626731a54fa049c82fbff31591c99618484f608668928",
+  "policy_json_sha256": "86e24caae25964df0f521b5c9a1bc16e04d0bed0ef5772656c6daa33524cfdf7",
+  "runner_contract_sha256": "1124640aa3f2f7596590ba2cc68b450c4a5573b31175c1af05b4b6b56517d6f9",
+  "holdout_rows_used": 0,
+  "calibration_rows_scored": 0,
+  "sealed": false,
+  "confirmation_evaluated": false
+ }
+}
