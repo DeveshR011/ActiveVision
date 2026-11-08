@@ -1,6 +1,38 @@
 # Resume: post-VOI safety-gate boundary
 
-## Current boundary: MPDD m1 stopped in development (2026-11-07)
+## Current boundary: 3CAD g1 and g2 stopped in development (2026-11-08)
+
+**Both pre-registered attempts on 3CAD ended `DEVELOPMENT_NO_GO`.** 3CAD is a
+dataset of aluminium, copper and iron parts this project had never read. The attempts
+used seven of its eight categories: 1,260 development sources (13,860 states), 840
+calibration sources and 1,050 hold-out sources.
+
+- **g1.** Restoration-aware 128 px classifiers, a restore-first gate, and
+  re-inspection at 256 px. The 256 px look fixed 7.0% of states and broke 5.9%, so
+  the policy never re-inspected. Gain over the cascade was at best −0.0007, against
+  +0.015 required. Held-out gain was negative in five of seven categories.
+- **g2.** Adds a dedicated 512 px second look and a learned re-inspection gate. The
+  second look lifts development accuracy from 80.3% to 90.3%, and Copper_Stator from
+  54.9% to 88.8%. But a plain confidence cascade captures the gain: +0.074 over STOP,
+  against +0.035 to +0.049 for the policy.
+- **Restoration in both.** Of the states the gate restored, classical restoration
+  fixed 3.3–3.7% and broke 2.5–3.0%. It added nothing once a second look was
+  available.
+
+**Report-only upper bounds** (`artifacts/exploration/g2_development_bounds.json`) are
+in-sample on spent data, so they flatter the design. Even so:
+- a cascade with per-category thresholds beats the global one by only +0.0034,
+  against +0.005 required;
+- Aluminum_Ipad reaches +0.0061, against 0.01 required.
+
+With these looks and classical restoration, v5 cannot pass on 3CAD. As
+pre-registered, nothing is sealed, and the calibration and hold-out pools stay
+unread. Records: `artifacts/cad3_g1_development_result.json` and
+`artifacts/cad3_g2_development_result.json`. Read the
+[g1 design](docs/superpowers/specs/2026-11-07-cad3-g1-design.md) and the
+[g2 design](docs/superpowers/specs/2026-11-07-cad3-g2-design.md).
+
+## Earlier boundary: MPDD m1 stopped in development (2026-11-07)
 
 **MPDD m1 ended `DEVELOPMENT_NO_GO`.** m1 was pre-registered on MPDD, six metal-part
 categories this project had never read, to measure every research and deployment
@@ -8,9 +40,10 @@ check rather than mark it missing. On 285 development sources (3,135 states), no
 met the development rules:
 - **Cascade.** Gain over the cascade at the hold-out's 28.3% anomalous mix was
   −0.0004 to −0.0068, against +0.015 required.
-- **Restoration.** The restore-first gate's picks did not pay: they helped 4–6% of
-  states and harmed 3–6%.
-- **Category folds.** Held-out gain was negative in four of six categories.
+- **Restoration.** The restore-first gate's picks did not pay: of the states it
+  restored, it fixed 4–6% and broke 3–6%.
+- **Category folds.** At every λ, held-out gain was negative in four or five of six
+  categories.
 
 The per-category ResNet-18s are weak: STOP is right on 71.8% of states and finds
 40.7% of anomalies. Re-inspection at 128 px adds 2.7 points, which is less than its
@@ -97,7 +130,9 @@ first.
 | v5 harm-penalised threshold rule | `DEVELOPMENT_RULE_CHOSEN`, sealed | `artifacts/visa_v5_development_result.json`: λ = 1, out-of-fold harm 4.0% at 50% anomalous, gain over cascade +0.0195 at 38% |
 | v5 sealed confirmation, 252 sources | **`VISA_V5_CONFIRMATION_PASS`**, first sealed | `artifacts/visa_confirmation_v5_result.json`: gain over cascade +0.016 (95% bootstrap −0.013 to +0.043), harm 3.7% |
 | Restoration r1, 10 unused MVTec categories | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/restoration_r1_development_result.json`: best gain at the hold-out mix 0.008 against 0.015; the 300 hold-out sources stay unread ([r1 design](docs/superpowers/specs/2026-11-06-mvtec-restoration-r1-design.md)) |
-| MPDD m1, 6 new categories, restore-first gate and exact review bound | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/mpdd_m1_development_result.json`: best gain over the cascade −0.0004 against +0.015; held-out gain negative in 4 of 6 categories; the 297 hold-out sources stay unread ([m1 design](docs/superpowers/specs/2026-11-07-mpdd-m1-design.md)) |
+| MPDD m1, 6 new categories, restore-first gate and exact review bound | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/mpdd_m1_development_result.json`: best gain over the cascade −0.0004 against +0.015; held-out gain negative in 4 or 5 of 6 categories; the 297 hold-out sources stay unread ([m1 design](docs/superpowers/specs/2026-11-07-mpdd-m1-design.md)) |
+| 3CAD g1, 7 new categories, restoration-aware classifiers, 128 then 256 px | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/cad3_g1_development_result.json`: best gain over the cascade −0.0007 against +0.015; the policy never re-inspected; held-out gain negative in 5 of 7 categories; the 1,050 hold-out sources stay unread ([g1 design](docs/superpowers/specs/2026-11-07-cad3-g1-design.md)) |
+| 3CAD g2, a 512 px second look and a learned re-inspection gate | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/cad3_g2_development_result.json`: accuracy 80.3% to 90.3%, but the cascade gains +0.074 and the policy −0.025 to −0.040 against it; in-sample bounds show v5 out of reach on 3CAD (`artifacts/exploration/g2_development_bounds.json`); the hold-out stays unread ([g2 design](docs/superpowers/specs/2026-11-07-cad3-g2-design.md)) |
 
 Commit hashes changed on 2026-11-07, when Claude co-author trailers were removed from
 history. Trees, authors and dates are unchanged. Hashes above are the new ones. Run

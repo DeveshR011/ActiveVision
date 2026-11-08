@@ -190,9 +190,9 @@ No λ qualified. At every λ, harm, harm reduction and restoration rate met thei
 rules, and three failed:
 - gain over the cascade stayed below zero;
 - the selected restorations did not pay;
-- category-held-out gain was negative in four of six categories.
+- category-held-out gain was negative in four or five of six categories at every λ.
 
-| λ | gain over cascade at 28.3% mix | harm at 50% mix | restoration rate | helped / harmed | net restoration utility | categories ≥ 0.01 held out |
+| λ | gain over cascade at 28.3% mix | harm at 50% mix | restoration rate | fixed / broke, of restored states | net restoration utility | categories ≥ 0.01 held out |
 |---|---|---|---|---|---|---|
 | 0 | −0.0039 | 0.049 | 74% | 5.9% / 5.6% | −0.0053 | 0 of 6 |
 | 0.5 | −0.0068 | 0.043 | 70% | 4.9% / 5.1% | −0.0092 | 0 of 6 |
