@@ -7,7 +7,6 @@ Run from the repository root: py -3.14 -I scripts/exploration/cad3_g3_forecast/c
 import json
 import sys
 from math import erf, sqrt
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -54,8 +53,8 @@ def main(out):
                    "method": "normal approximation: calibration mean as the estimate, variance of the calibration "
                              "mean plus the hold-out sampling variance (150 sources per category, 1,050 overall); "
                              "categories treated as independent"})
-    Path(out).write_text(json.dumps(record, indent=1) + "\n", newline="\n") if False else \
-        open(out, "w", newline="\n").write(json.dumps(record, indent=1) + "\n")
+    with open(out, "w", newline="\n") as handle:
+        handle.write(json.dumps(record, indent=1) + "\n")
     print(json.dumps(record, indent=1))
 
 
