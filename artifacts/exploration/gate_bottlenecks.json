@@ -1,0 +1,114 @@
+{
+  "kind": "exploration on development data already used; not evidence",
+  "mpdd_m1_restoration_change_minus_price_by_axis": {
+    "classical:bilateral": {
+      "blur:2": -0.021835087719298246,
+      "blur:4": -0.011308771929824562,
+      "downsample:2": -0.0078,
+      "downsample:4": 0.0027263157894736843,
+      "jpeg:2": -0.0078,
+      "jpeg:4": 0.006235087719298246,
+      "lowlight:2": -0.0007824561403508767,
+      "lowlight:4": -0.0007824561403508767,
+      "noise:2": 0.020270175438596494,
+      "noise:4": 0.009743859649122806
+    },
+    "classical:clahe": {
+      "blur:2": -0.10253684210526316,
+      "blur:4": -0.09551929824561403,
+      "downsample:2": -0.13411578947368422,
+      "downsample:4": -0.09551929824561403,
+      "jpeg:2": -0.12008070175438597,
+      "jpeg:4": -0.09551929824561403,
+      "lowlight:2": -0.0078,
+      "lowlight:4": -0.10604561403508772,
+      "noise:2": -0.09551929824561403,
+      "noise:4": -0.03587017543859649
+    },
+    "classical:default": {
+      "blur:2": -0.10955438596491228,
+      "blur:4": -0.0990280701754386,
+      "downsample:2": -0.12358947368421053,
+      "downsample:4": -0.10604561403508772,
+      "jpeg:2": -0.14113333333333333,
+      "jpeg:4": -0.09201052631578947,
+      "lowlight:2": -0.0007824561403508767,
+      "lowlight:4": -0.09551929824561403,
+      "noise:2": -0.09201052631578947,
+      "noise:4": -0.05692280701754386
+    },
+    "classical:unsharp": {
+      "blur:2": -0.021835087719298246,
+      "blur:4": -0.0078,
+      "downsample:2": -0.0078,
+      "downsample:4": -0.0007824561403508767,
+      "jpeg:2": -0.0078,
+      "jpeg:4": -0.028852631578947366,
+      "lowlight:2": -0.025343859649122807,
+      "lowlight:4": -0.014817543859649122,
+      "noise:2": -0.04990526315789474,
+      "noise:4": -0.039378947368421055
+    }
+  },
+  "mvtec_r1_priced_utility_by_axis": {
+    "blur|classical:bilateral": -0.08617333333333334,
+    "blur|classical:clahe": -0.05867333333333332,
+    "blur|classical:default": -0.03617333333333332,
+    "blur|classical:unsharp": -0.017006666666666666,
+    "blur|esrgan": -0.6195083333333334,
+    "downsample|classical:bilateral": -0.09617333333333332,
+    "downsample|classical:clahe": -0.12283999999999999,
+    "downsample|classical:default": -0.11533999999999998,
+    "downsample|classical:unsharp": -0.04034,
+    "downsample|esrgan": -0.6645083333333334,
+    "jpeg|classical:bilateral": -0.11950666666666665,
+    "jpeg|classical:clahe": -0.17784,
+    "jpeg|classical:default": -0.17200666666666667,
+    "jpeg|classical:unsharp": -0.07950666666666666,
+    "jpeg|esrgan": -0.6845083333333334,
+    "lowlight|classical:bilateral": -0.09033999999999999,
+    "lowlight|classical:clahe": 0.0004933333333333367,
+    "lowlight|classical:default": -0.01200666666666666,
+    "lowlight|classical:unsharp": -0.04284,
+    "lowlight|esrgan": -0.6503416666666667,
+    "noise|classical:bilateral": -0.13534,
+    "noise|classical:clahe": -0.16784,
+    "noise|classical:default": -0.19200666666666666,
+    "noise|classical:unsharp": -0.10117333333333332,
+    "noise|esrgan": -0.6911750000000001
+  },
+  "note": "m1 and r1 classifiers were trained on clean images only (make_loader's default severity 0), then scored on degraded and restored views.",
+  "recorded": "2026-11-07",
+  "selective_feasibility": {
+    "mpdd_m1_always_128": {
+      "accuracy": 0.7454545454545455,
+      "error_at_half_coverage": 0.2507977026164646,
+      "max_coverage_error_le_0.07": 0.009569377990430622,
+      "n": 3135
+    },
+    "mpdd_m1_stop_64": {
+      "accuracy": 0.7177033492822966,
+      "error_at_half_coverage": 0.2724952137843012,
+      "max_coverage_error_le_0.07": 0.0003189792663476874,
+      "n": 3135
+    },
+    "mvtec_r1_stop_64": {
+      "accuracy": 0.7453030303030304,
+      "error_at_half_coverage": 0.20090909090909093,
+      "max_coverage_error_le_0.07": 0.022727272727272728,
+      "n": 6600
+    },
+    "visa_v5_always_128": {
+      "accuracy": 0.8271604938271605,
+      "error_at_half_coverage": 0.07407407407407407,
+      "max_coverage_error_le_0.07": 0.47962962962962963,
+      "n": 1620
+    },
+    "visa_v5_stop_64": {
+      "accuracy": 0.6777777777777778,
+      "error_at_half_coverage": 0.1703703703703704,
+      "max_coverage_error_le_0.07": 0.2777777777777778,
+      "n": 540
+    }
+  }
+}
