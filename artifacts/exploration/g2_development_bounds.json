@@ -1,0 +1,90 @@
+{
+ "purpose": "Report-only upper bounds on g2's spent development ledger, computed on 2026-11-08 after the DEVELOPMENT_NO_GO verdict, to ask whether any design on 3CAD's current looks could still pass the frozen v5 gate. Not evidence, and not used by any frozen stage.",
+ "method": "In-sample on all 1,260 development sources (13,860 states), so every number flatters the design. Cascades choose their confidence definition and tau from g2's grid; the category-aware cascade chooses them per category. The out-of-fold cascade uses g2's 5 source-grouped folds and g2's even deployment split.",
+ "frozen_v5_requirements": {
+  "gain_over_cascade": 0.005,
+  "every_category_fold": 0.01,
+  "selective_risk": 0.1,
+  "coverage": 0.5
+ },
+ "global_cascade_in_sample": {
+  "gain_over_stop": 0.0742,
+  "confidence": "raw",
+  "tau": 0.9
+ },
+ "category_aware_cascade_in_sample": {
+  "gain_over_stop": 0.0776,
+  "advantage_over_global": 0.0034,
+  "by_category": {
+   "Aluminum_Camera_Cover": {
+    "gain_over_stop": 0.0539,
+    "confidence": "raw",
+    "tau": 0.9,
+    "oracle_gain_over_stop": 0.1361,
+    "restoration_alone_best": 0.0297
+   },
+   "Aluminum_Ipad": {
+    "gain_over_stop": 0.0061,
+    "confidence": "centred",
+    "tau": 0.7,
+    "oracle_gain_over_stop": 0.0721,
+    "restoration_alone_best": 0.0
+   },
+   "Aluminum_Middle_Frame": {
+    "gain_over_stop": 0.011,
+    "confidence": "raw",
+    "tau": 0.8,
+    "oracle_gain_over_stop": 0.1006,
+    "restoration_alone_best": 0.0
+   },
+   "Aluminum_New_Ipad": {
+    "gain_over_stop": 0.0901,
+    "confidence": "raw",
+    "tau": 0.9,
+    "oracle_gain_over_stop": 0.1316,
+    "restoration_alone_best": 0.008
+   },
+   "Aluminum_Pc": {
+    "gain_over_stop": 0.0624,
+    "confidence": "centred",
+    "tau": 0.7,
+    "oracle_gain_over_stop": 0.1183,
+    "restoration_alone_best": 0.0124
+   },
+   "Copper_Stator": {
+    "gain_over_stop": 0.2889,
+    "confidence": "raw",
+    "tau": 0.95,
+    "oracle_gain_over_stop": 0.4005,
+    "restoration_alone_best": 0.0038
+   },
+   "Iron_Stator": {
+    "gain_over_stop": 0.0308,
+    "confidence": "raw",
+    "tau": 0.95,
+    "oracle_gain_over_stop": 0.1367,
+    "restoration_alone_best": 0.0
+   }
+  }
+ },
+ "cascade_out_of_fold": {
+  "gain_over_stop": 0.0742,
+  "harmful_action_rate": 0.032,
+  "deployment_halves": [
+   {
+    "supported": true,
+    "threshold": 0.5,
+    "evaluation_coverage": 1.0,
+    "evaluation_selective_risk": 0.099
+   },
+   {
+    "supported": true,
+    "threshold": 0.47,
+    "evaluation_coverage": 0.9843,
+    "evaluation_selective_risk": 0.0833
+   }
+  ],
+  "deployment_passed_at_dev_margin": false
+ },
+ "reading": "Giving the cascade per-category thresholds, more context than g1 or g2 used, beats the global cascade by only +0.0034 in sample, below the frozen +0.005. In g1 and g2 restoration added nothing once a second look was available. Aluminum_Ipad reaches +0.0061 even with its own tuned cascade, below the frozen 0.01 per category. The plain cascade's out-of-fold selective risk is 0.083 and 0.099 against 0.10. With these looks and classical restoration, the v5 research checks are out of reach on 3CAD."
+}
