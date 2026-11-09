@@ -260,9 +260,20 @@ def test_confirm_refuses_when_g4_or_an_earlier_design_recorded_an_attempt(tmp_pa
         assert not (tmp_path / "confirmation").exists()
 
 
-def test_no_3cad_design_has_read_the_holdout():
+def test_the_3cad_holdout_was_read_once_by_g5_under_its_seal():
+    """g1 to g4 never read the hold-out; g5's one confirmation reserved generation, then evaluation, under its seal."""
     assert g5.earlier_attempts() == []
-    assert not list((g1.ROOT / g5.REGISTRY).glob("attempt-*.json"))
+    attempts = [json.loads(p.read_text()) for p in sorted((g1.ROOT / g5.REGISTRY).glob("attempt-*.json"))]
+    assert [(a["index"], a["stage"], a["context"]) for a in attempts] == [
+        (1, "generation", "first_sealed_evaluation"), (2, "evaluation", "first_sealed_evaluation")]
+    seal_bytes = (g1.ROOT / "artifacts/cad3_g5_confirmation_seal.json").read_bytes().replace(b"\r\n", b"\n")
+    seal = json.loads(seal_bytes)
+    assert {a["seal_hash"] for a in attempts} == {hashlib.sha256(seal_bytes).hexdigest()}
+    assert all(sorted(a["source_hashes"]) == sorted(seal["source_hashes"]) for a in attempts)
+    assert len(seal["source_hashes"]) == 1050
+    result = json.loads((g1.ROOT / "artifacts/cad3_g5_confirmation_result.json").read_text())
+    assert result["seal_sha256"] == attempts[0]["seal_hash"] and result["attempt"]["index"] == 2
+    assert not result["policy_refitted"] and not result["thresholds_retuned"]
 
 
 def test_verify_refuses_a_changed_binding_or_another_plan(tmp_path):
