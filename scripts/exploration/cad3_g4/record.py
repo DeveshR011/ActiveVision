@@ -60,7 +60,8 @@ def main(target):
                            "task2_gain_mean_over_categories": r4(degraded.groupby(["axis", "severity"]).task2_gain.mean()
                                                                  .unstack().to_dict(orient="index"))},
         "narrowed_one_to_six": rules(OUT / "narrow_rules.json"),
-        "fault_balanced": rules(OUT / "balanced" / "rules.json")}
+        "fault_balanced": {**rules(OUT / "balanced" / "rules.json"),
+                           "holdout_size_bootstrap": r4(json.loads((OUT / "holdout_bootstrap.json").read_text()))}}
     with open(target, "w", newline="\n") as handle:
         json.dump(record, handle, indent=1)
         handle.write("\n")

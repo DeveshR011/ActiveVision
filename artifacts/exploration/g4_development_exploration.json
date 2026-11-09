@@ -393,6 +393,77 @@
    "p_all_folds_ge_0.015": 0.8705
   },
   "axis_accuracy": 0.9989,
-  "gate_price": 0.1021
+  "gate_price": 0.1021,
+  "holdout_size_bootstrap": {
+   "draws": 4000,
+   "seed": 20261109,
+   "per_category_sample": "100 normal + 50 anomalous",
+   "gate_price": 0.1021,
+   "categories": {
+    "Aluminum_Camera_Cover": {
+     "fold_at_mix": 0.0591,
+     "spread_sd": 0.012,
+     "interval_95": [
+      0.0359,
+      0.083
+     ]
+    },
+    "Aluminum_Ipad": {
+     "fold_at_mix": 0.0434,
+     "spread_sd": 0.0114,
+     "interval_95": [
+      0.0209,
+      0.066
+     ]
+    },
+    "Aluminum_Middle_Frame": {
+     "fold_at_mix": 0.0478,
+     "spread_sd": 0.0139,
+     "interval_95": [
+      0.0216,
+      0.0752
+     ]
+    },
+    "Aluminum_New_Ipad": {
+     "fold_at_mix": 0.0572,
+     "spread_sd": 0.0108,
+     "interval_95": [
+      0.036,
+      0.0782
+     ]
+    },
+    "Aluminum_Pc": {
+     "fold_at_mix": 0.0709,
+     "spread_sd": 0.0142,
+     "interval_95": [
+      0.0424,
+      0.0984
+     ]
+    },
+    "Copper_Stator": {
+     "fold_at_mix": 0.0472,
+     "spread_sd": 0.0153,
+     "interval_95": [
+      0.0174,
+      0.0775
+     ]
+    },
+    "Iron_Stator": {
+     "fold_at_mix": 0.036,
+     "spread_sd": 0.0135,
+     "interval_95": [
+      0.0089,
+      0.0617
+     ]
+    }
+   },
+   "p_all_seven_ge_0.01": 0.9605,
+   "p_all_seven_ge_0.015": 0.9067,
+   "p_all_seven_ge_0.01_if_every_fold_falls_by": {
+    "0.01": 0.805,
+    "0.02": 0.459,
+    "0.03": 0.0975
+   }
+  }
  }
 }
