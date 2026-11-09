@@ -22,7 +22,6 @@ import sys
 import numpy as np
 import pandas as pd
 
-from activevision.experiments import cad3_g1 as g1
 from activevision.experiments import cad3_g3 as g3
 from activevision.experiments import cad3_g4 as g4
 
