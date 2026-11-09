@@ -1,0 +1,94 @@
+{
+ "pool": "calibration (840 sources, 2,520 states), report-only",
+ "draws": 4000,
+ "seed": 20261109,
+ "effective_sources_per_category": {
+  "0": 44,
+  "1": 22
+ },
+ "point_estimate_passes": {
+  "gain_over_stop": true,
+  "gain_over_cascade": true,
+  "harmful_action_rate": true,
+  "restoration_harm_reduction": true,
+  "restoration_state_coverage": true,
+  "restoration_states_per_category_profile": true,
+  "category_heldout_folds": true,
+  "sequential_oracle_headroom": true,
+  "restoration_useful": true,
+  "test_selective_risk": true,
+  "test_coverage": true
+ },
+ "point_harm_reduction": 0.38575797846973614,
+ "harm_reduction_interval_95": [
+  0.15140024418696615,
+  0.6064829600295236
+ ],
+ "p_each_check": {
+  "gain_over_stop": 1.0,
+  "gain_over_cascade": 1.0,
+  "harmful_action_rate": 1.0,
+  "restoration_harm_reduction": 0.876,
+  "restoration_state_coverage": 1.0,
+  "restoration_states_per_category_profile": 1.0,
+  "category_heldout_folds": 0.608,
+  "sequential_oracle_headroom": 1.0,
+  "restoration_useful": 1.0,
+  "test_selective_risk": 0.998,
+  "test_coverage": 1.0
+ },
+ "p_research_authorized": 0.5465,
+ "p_research_and_deployment": 0.546,
+ "category_folds": {
+  "Aluminum_Camera_Cover": {
+   "calibration": 0.036056755852376776,
+   "interval_95": [
+    0.006264878918519991,
+    0.06528643345463274
+   ]
+  },
+  "Aluminum_Ipad": {
+   "calibration": 0.051085525879157725,
+   "interval_95": [
+    0.012831091640045788,
+    0.088638916842604
+   ]
+  },
+  "Aluminum_Middle_Frame": {
+   "calibration": 0.04177736761696306,
+   "interval_95": [
+    -0.001053061121455902,
+    0.08081923599653286
+   ]
+  },
+  "Aluminum_New_Ipad": {
+   "calibration": 0.05548140091604314,
+   "interval_95": [
+    0.023782963285429885,
+    0.08884954715735642
+   ]
+  },
+  "Aluminum_Pc": {
+   "calibration": 0.1068860797847231,
+   "interval_95": [
+    0.0579996522083418,
+    0.1552900416328261
+   ]
+  },
+  "Copper_Stator": {
+   "calibration": 0.0356090062198378,
+   "interval_95": [
+    -0.0032734792545814455,
+    0.0730130617104218
+   ]
+  },
+  "Iron_Stator": {
+   "calibration": 0.025056797988788106,
+   "interval_95": [
+    -0.016111786454857287,
+    0.06494453192927985
+   ]
+  }
+ },
+ "method": "g4's predictive source bootstrap (scripts/exploration/cad3_g4_forecast/holdout_forecast.py), with g5's prices: task2_fused's extra pass is charged in the utility, the oracle and the net-utility check, and the harm-reduction baseline averages over g5's menu. Each draw resamples calibration sources per category and label at the size whose variance is that of the calibration estimate plus the hold-out's own sampling (1 / n = 1 / calibration + 1 / hold-out: 44 normal and 22 anomalous per category), then evaluates every gate check on the draw. It treats the calibration pool as representative of the hold-out. g5 was designed after g4's calibration results were read, and is screened on the same states, so this forecast is more optimistic than g4's was."
+}
