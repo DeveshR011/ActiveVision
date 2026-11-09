@@ -1,0 +1,1425 @@
+{
+ "scope": "report-only exploration for g5 after g4 was sealed and held; validation and development pools only, from g4's frozen-runner ledgers; never calibration or the hold-out. g4's calibration results (screen, forecast) were known when this exploration started.",
+ "harm_diagnosis": {
+  "baseline_harmful_rate": 0.0477,
+  "by_axis_severity": {
+   "blur:3": {
+    "restored": 423,
+    "harmed": 10,
+    "helped": 16
+   },
+   "blur:4": {
+    "restored": 433,
+    "harmed": 8,
+    "helped": 21
+   },
+   "blur:5": {
+    "restored": 403,
+    "harmed": 5,
+    "helped": 13
+   },
+   "clean:0": {
+    "restored": 3,
+    "harmed": 0,
+    "helped": 0
+   },
+   "lowlight:3": {
+    "restored": 428,
+    "harmed": 21,
+    "helped": 87
+   },
+   "lowlight:4": {
+    "restored": 421,
+    "harmed": 23,
+    "helped": 86
+   },
+   "lowlight:5": {
+    "restored": 411,
+    "harmed": 14,
+    "helped": 67
+   }
+  },
+  "stop_confidence_gating": {
+   "0.55": {
+    "restored": 54,
+    "harmed": 9,
+    "helped": 14,
+    "harm_reduction": -2.4922
+   },
+   "0.6": {
+    "restored": 119,
+    "harmed": 18,
+    "helped": 29,
+    "harm_reduction": -2.1694
+   },
+   "0.7": {
+    "restored": 294,
+    "harmed": 27,
+    "helped": 65,
+    "harm_reduction": -0.9243
+   },
+   "0.8": {
+    "restored": 752,
+    "harmed": 50,
+    "helped": 126,
+    "harm_reduction": -0.3932
+   },
+   "0.9": {
+    "restored": 1102,
+    "harmed": 61,
+    "helped": 166,
+    "harm_reduction": -0.1599
+   },
+   "0.95": {
+    "restored": 1472,
+    "harmed": 64,
+    "helped": 205,
+    "harm_reduction": 0.089
+   },
+   "0.99": {
+    "restored": 2192,
+    "harmed": 81,
+    "helped": 285,
+    "harm_reduction": 0.2257
+   },
+   "1.01": {
+    "restored": 2522,
+    "harmed": 81,
+    "helped": 290,
+    "harm_reduction": 0.327
+   }
+  }
+ },
+ "fusion_probe": {
+  "task2|plain|clean": {
+   "harmed": 35,
+   "helped": 34,
+   "states": 1260
+  },
+  "task2|plain|lowlight": {
+   "harmed": 58,
+   "helped": 240,
+   "states": 1260
+  },
+  "task2|plain|blur": {
+   "harmed": 37,
+   "helped": 44,
+   "states": 1260
+  },
+  "task2|fused_0.3|clean": {
+   "harmed": 54,
+   "helped": 17,
+   "states": 1260
+  },
+  "task2|fused_0.3|lowlight": {
+   "harmed": 15,
+   "helped": 128,
+   "states": 1260
+  },
+  "task2|fused_0.3|blur": {
+   "harmed": 33,
+   "helped": 38,
+   "states": 1260
+  },
+  "task2|fused_0.4|clean": {
+   "harmed": 39,
+   "helped": 15,
+   "states": 1260
+  },
+  "task2|fused_0.4|lowlight": {
+   "harmed": 12,
+   "helped": 142,
+   "states": 1260
+  },
+  "task2|fused_0.4|blur": {
+   "harmed": 20,
+   "helped": 36,
+   "states": 1260
+  },
+  "task2|fused_0.5|clean": {
+   "harmed": 48,
+   "helped": 19,
+   "states": 1260
+  },
+  "task2|fused_0.5|lowlight": {
+   "harmed": 19,
+   "helped": 172,
+   "states": 1260
+  },
+  "task2|fused_0.5|blur": {
+   "harmed": 35,
+   "helped": 44,
+   "states": 1260
+  },
+  "task2|fused_0.6|clean": {
+   "harmed": 33,
+   "helped": 14,
+   "states": 1260
+  },
+  "task2|fused_0.6|lowlight": {
+   "harmed": 26,
+   "helped": 180,
+   "states": 1260
+  },
+  "task2|fused_0.6|blur": {
+   "harmed": 21,
+   "helped": 43,
+   "states": 1260
+  },
+  "task2|fused_0.7|clean": {
+   "harmed": 36,
+   "helped": 16,
+   "states": 1260
+  },
+  "task2|fused_0.7|lowlight": {
+   "harmed": 33,
+   "helped": 209,
+   "states": 1260
+  },
+  "task2|fused_0.7|blur": {
+   "harmed": 22,
+   "helped": 42,
+   "states": 1260
+  },
+  "classical:unsharp|plain|clean": {
+   "harmed": 48,
+   "helped": 43,
+   "states": 1260
+  },
+  "classical:unsharp|plain|lowlight": {
+   "harmed": 15,
+   "helped": 39,
+   "states": 1260
+  },
+  "classical:unsharp|plain|blur": {
+   "harmed": 23,
+   "helped": 50,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.3|clean": {
+   "harmed": 24,
+   "helped": 13,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.3|lowlight": {
+   "harmed": 8,
+   "helped": 17,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.3|blur": {
+   "harmed": 14,
+   "helped": 23,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.4|clean": {
+   "harmed": 14,
+   "helped": 18,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.4|lowlight": {
+   "harmed": 9,
+   "helped": 19,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.4|blur": {
+   "harmed": 13,
+   "helped": 23,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.5|clean": {
+   "harmed": 25,
+   "helped": 25,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.5|lowlight": {
+   "harmed": 10,
+   "helped": 19,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.5|blur": {
+   "harmed": 15,
+   "helped": 30,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.6|clean": {
+   "harmed": 35,
+   "helped": 26,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.6|lowlight": {
+   "harmed": 10,
+   "helped": 22,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.6|blur": {
+   "harmed": 20,
+   "helped": 35,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.7|clean": {
+   "harmed": 36,
+   "helped": 34,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.7|lowlight": {
+   "harmed": 8,
+   "helped": 28,
+   "states": 1260
+  },
+  "classical:unsharp|fused_0.7|blur": {
+   "harmed": 13,
+   "helped": 35,
+   "states": 1260
+  }
+ },
+ "menu_variants": {
+  "g4": {
+   "gain_over_stop": 0.0517,
+   "gain_over_cascade_at_mix": 0.0512,
+   "harm_at_half_anomalous": 0.027,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.327,
+   "baseline_restoration_harmful_rate": 0.0477,
+   "selected_restoration_harmful_rate": 0.0321,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1061,
+   "failed": [],
+   "min_loco": 0.0374,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0605,
+    "Aluminum_Ipad": 0.0448,
+    "Aluminum_Middle_Frame": 0.0492,
+    "Aluminum_New_Ipad": 0.0586,
+    "Aluminum_Pc": 0.0723,
+    "Copper_Stator": 0.0486,
+    "Iron_Stator": 0.0374
+   },
+   "deployment": [
+    [
+     0.6726,
+     0.0737
+    ],
+    [
+     0.6386,
+     0.0676
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 0.8315,
+   "p_all_folds": 0.969,
+   "p_both": 0.8097
+  },
+  "forced_task2_f5": {
+   "gain_over_stop": 0.031,
+   "gain_over_cascade_at_mix": 0.0304,
+   "harm_at_half_anomalous": 0.0175,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.6238,
+   "baseline_restoration_harmful_rate": 0.0443,
+   "selected_restoration_harmful_rate": 0.0167,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1284,
+   "failed": [
+    "leave_one_category_out"
+   ],
+   "min_loco": 0.0133,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.029,
+    "Aluminum_Ipad": 0.0133,
+    "Aluminum_Middle_Frame": 0.0173,
+    "Aluminum_New_Ipad": 0.0466,
+    "Aluminum_Pc": 0.052,
+    "Copper_Stator": 0.0283,
+    "Iron_Stator": 0.0302
+   },
+   "deployment": [
+    [
+     0.6726,
+     0.0777
+    ],
+    [
+     0.6084,
+     0.0667
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_f5",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 1.0,
+   "p_all_folds": 0.3645,
+   "p_both": 0.3645
+  },
+  "menu_task2_f5_l0.0": {
+   "gain_over_stop": 0.0517,
+   "gain_over_cascade_at_mix": 0.0512,
+   "harm_at_half_anomalous": 0.027,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.2745,
+   "baseline_restoration_harmful_rate": 0.0443,
+   "selected_restoration_harmful_rate": 0.0321,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1077,
+   "failed": [],
+   "min_loco": 0.0374,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0605,
+    "Aluminum_Ipad": 0.0448,
+    "Aluminum_Middle_Frame": 0.0492,
+    "Aluminum_New_Ipad": 0.0586,
+    "Aluminum_Pc": 0.0723,
+    "Copper_Stator": 0.0486,
+    "Iron_Stator": 0.0374
+   },
+   "deployment": [
+    [
+     0.6726,
+     0.0737
+    ],
+    [
+     0.6386,
+     0.0676
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 0.6202,
+   "p_all_folds": 0.965,
+   "p_both": 0.6052
+  },
+  "menu_task2_f5_l0.5": {
+   "gain_over_stop": 0.0517,
+   "gain_over_cascade_at_mix": 0.0512,
+   "harm_at_half_anomalous": 0.027,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.2745,
+   "baseline_restoration_harmful_rate": 0.0443,
+   "selected_restoration_harmful_rate": 0.0321,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1077,
+   "failed": [],
+   "min_loco": 0.0374,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0605,
+    "Aluminum_Ipad": 0.0448,
+    "Aluminum_Middle_Frame": 0.0492,
+    "Aluminum_New_Ipad": 0.0586,
+    "Aluminum_Pc": 0.0723,
+    "Copper_Stator": 0.0486,
+    "Iron_Stator": 0.0374
+   },
+   "deployment": [
+    [
+     0.6726,
+     0.0737
+    ],
+    [
+     0.6386,
+     0.0676
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 0.6288,
+   "p_all_folds": 0.969,
+   "p_both": 0.6162
+  },
+  "menu_task2_f5_l1.0": {
+   "gain_over_stop": 0.0455,
+   "gain_over_cascade_at_mix": 0.0449,
+   "harm_at_half_anomalous": 0.0222,
+   "restoration_rate": 0.3333,
+   "restoration_harm_reduction": -0.0398,
+   "baseline_restoration_harmful_rate": 0.0443,
+   "selected_restoration_harmful_rate": 0.046,
+   "min_restorations_per_category": 180,
+   "sequential_oracle_gain": 0.1139,
+   "failed": [
+    "restoration_harm_reduction"
+   ],
+   "min_loco": 0.0291,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0522,
+    "Aluminum_Ipad": 0.0439,
+    "Aluminum_Middle_Frame": 0.0353,
+    "Aluminum_New_Ipad": 0.0502,
+    "Aluminum_Pc": 0.064,
+    "Copper_Stator": 0.0486,
+    "Iron_Stator": 0.0291
+   },
+   "deployment": [
+    [
+     0.623,
+     0.0735
+    ],
+    [
+     0.5907,
+     0.0643
+    ]
+   ],
+   "table": {
+    "blur": [
+     "none",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 0.011,
+   "p_all_folds": 0.9263,
+   "p_both": 0.011
+  },
+  "menu_task2_f5_l2.0": {
+   "gain_over_stop": 0.0275,
+   "gain_over_cascade_at_mix": 0.027,
+   "harm_at_half_anomalous": 0.0192,
+   "restoration_rate": 0.2,
+   "restoration_harm_reduction": -0.2849,
+   "baseline_restoration_harmful_rate": 0.0443,
+   "selected_restoration_harmful_rate": 0.0569,
+   "min_restorations_per_category": 98,
+   "sequential_oracle_gain": 0.1319,
+   "failed": [
+    "restoration_harm_reduction",
+    "leave_one_category_out",
+    "deployment_feasibility"
+   ],
+   "min_loco": -0.0055,
+   "loco": {
+    "Aluminum_Camera_Cover": -0.0033,
+    "Aluminum_Ipad": 0.0032,
+    "Aluminum_Middle_Frame": -0.0055,
+    "Aluminum_New_Ipad": -0.0015,
+    "Aluminum_Pc": 0.064,
+    "Copper_Stator": 0.0533,
+    "Iron_Stator": 0.0291
+   },
+   "deployment": [
+    [
+     0.4782,
+     0.0755
+    ],
+    [
+     0.4347,
+     0.0682
+    ]
+   ],
+   "table": {
+    "blur": [
+     "none",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 0.0015,
+   "p_all_folds": 0.0,
+   "p_both": 0.0
+  },
+  "forced_task2_f7": {
+   "gain_over_stop": 0.037,
+   "gain_over_cascade_at_mix": 0.0365,
+   "harm_at_half_anomalous": 0.0204,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.4928,
+   "baseline_restoration_harmful_rate": 0.0438,
+   "selected_restoration_harmful_rate": 0.0222,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1216,
+   "failed": [],
+   "min_loco": 0.0264,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0402,
+    "Aluminum_Ipad": 0.0281,
+    "Aluminum_Middle_Frame": 0.0284,
+    "Aluminum_New_Ipad": 0.0484,
+    "Aluminum_Pc": 0.0575,
+    "Copper_Stator": 0.0264,
+    "Iron_Stator": 0.0302
+   },
+   "deployment": [
+    [
+     0.6796,
+     0.0784
+    ],
+    [
+     0.5996,
+     0.0633
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_f7",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 0.9995,
+   "p_all_folds": 0.724,
+   "p_both": 0.724
+  },
+  "menu_task2_f7_l0.0": {
+   "gain_over_stop": 0.0517,
+   "gain_over_cascade_at_mix": 0.0512,
+   "harm_at_half_anomalous": 0.027,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.2664,
+   "baseline_restoration_harmful_rate": 0.0438,
+   "selected_restoration_harmful_rate": 0.0321,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.107,
+   "failed": [],
+   "min_loco": 0.0374,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0605,
+    "Aluminum_Ipad": 0.0448,
+    "Aluminum_Middle_Frame": 0.0492,
+    "Aluminum_New_Ipad": 0.0586,
+    "Aluminum_Pc": 0.0723,
+    "Copper_Stator": 0.0486,
+    "Iron_Stator": 0.0374
+   },
+   "deployment": [
+    [
+     0.6726,
+     0.0737
+    ],
+    [
+     0.6386,
+     0.0676
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 0.593,
+   "p_all_folds": 0.969,
+   "p_both": 0.5803
+  },
+  "menu_task2_f7_l0.5": {
+   "gain_over_stop": 0.0517,
+   "gain_over_cascade_at_mix": 0.0512,
+   "harm_at_half_anomalous": 0.027,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.2664,
+   "baseline_restoration_harmful_rate": 0.0438,
+   "selected_restoration_harmful_rate": 0.0321,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.107,
+   "failed": [],
+   "min_loco": 0.0374,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0605,
+    "Aluminum_Ipad": 0.0448,
+    "Aluminum_Middle_Frame": 0.0492,
+    "Aluminum_New_Ipad": 0.0586,
+    "Aluminum_Pc": 0.0723,
+    "Copper_Stator": 0.0486,
+    "Iron_Stator": 0.0374
+   },
+   "deployment": [
+    [
+     0.6726,
+     0.0737
+    ],
+    [
+     0.6386,
+     0.0676
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 0.588,
+   "p_all_folds": 0.9688,
+   "p_both": 0.5765
+  },
+  "menu_task2_f7_l1.0": {
+   "gain_over_stop": 0.0455,
+   "gain_over_cascade_at_mix": 0.0449,
+   "harm_at_half_anomalous": 0.0222,
+   "restoration_rate": 0.3333,
+   "restoration_harm_reduction": -0.0514,
+   "baseline_restoration_harmful_rate": 0.0438,
+   "selected_restoration_harmful_rate": 0.046,
+   "min_restorations_per_category": 180,
+   "sequential_oracle_gain": 0.1132,
+   "failed": [
+    "restoration_harm_reduction"
+   ],
+   "min_loco": 0.0291,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0522,
+    "Aluminum_Ipad": 0.0439,
+    "Aluminum_Middle_Frame": 0.0353,
+    "Aluminum_New_Ipad": 0.0502,
+    "Aluminum_Pc": 0.064,
+    "Copper_Stator": 0.0486,
+    "Iron_Stator": 0.0291
+   },
+   "deployment": [
+    [
+     0.623,
+     0.0735
+    ],
+    [
+     0.5907,
+     0.0643
+    ]
+   ],
+   "table": {
+    "blur": [
+     "none",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 0.0107,
+   "p_all_folds": 0.9235,
+   "p_both": 0.0107
+  },
+  "menu_task2_f7_l2.0": {
+   "gain_over_stop": 0.0275,
+   "gain_over_cascade_at_mix": 0.027,
+   "harm_at_half_anomalous": 0.0192,
+   "restoration_rate": 0.2,
+   "restoration_harm_reduction": -0.2991,
+   "baseline_restoration_harmful_rate": 0.0438,
+   "selected_restoration_harmful_rate": 0.0569,
+   "min_restorations_per_category": 98,
+   "sequential_oracle_gain": 0.1311,
+   "failed": [
+    "restoration_harm_reduction",
+    "leave_one_category_out",
+    "deployment_feasibility"
+   ],
+   "min_loco": -0.0072,
+   "loco": {
+    "Aluminum_Camera_Cover": -0.0033,
+    "Aluminum_Ipad": 0.0032,
+    "Aluminum_Middle_Frame": -0.0072,
+    "Aluminum_New_Ipad": -0.0015,
+    "Aluminum_Pc": 0.064,
+    "Copper_Stator": 0.0533,
+    "Iron_Stator": 0.0291
+   },
+   "deployment": [
+    [
+     0.4782,
+     0.0755
+    ],
+    [
+     0.4347,
+     0.0682
+    ]
+   ],
+   "table": {
+    "blur": [
+     "none",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 0.0008,
+   "p_all_folds": 0.0,
+   "p_both": 0.0
+  }
+ },
+ "selective_fusion": {
+  "task2_s5_70": {
+   "gain_over_stop": 0.0459,
+   "gain_over_cascade_at_mix": 0.0454,
+   "harm_at_half_anomalous": 0.0214,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.5365,
+   "baseline_restoration_harmful_rate": 0.0453,
+   "selected_restoration_harmful_rate": 0.021,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1076,
+   "failed": [],
+   "min_loco": 0.0303,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0569,
+    "Aluminum_Ipad": 0.0344,
+    "Aluminum_Middle_Frame": 0.0344,
+    "Aluminum_New_Ipad": 0.0613,
+    "Aluminum_Pc": 0.0714,
+    "Copper_Stator": 0.0303,
+    "Iron_Stator": 0.0342
+   },
+   "deployment": [
+    [
+     0.6726,
+     0.0737
+    ],
+    [
+     0.6391,
+     0.0675
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_s5_70",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 1.0,
+   "p_all_folds": 0.8728,
+   "p_both": 0.8728,
+   "unsure_share_lowlight": 0.2373
+  },
+  "task2_s5_80": {
+   "gain_over_stop": 0.042,
+   "gain_over_cascade_at_mix": 0.0415,
+   "harm_at_half_anomalous": 0.0202,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.5865,
+   "baseline_restoration_harmful_rate": 0.046,
+   "selected_restoration_harmful_rate": 0.019,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1099,
+   "failed": [],
+   "min_loco": 0.0219,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0538,
+    "Aluminum_Ipad": 0.0318,
+    "Aluminum_Middle_Frame": 0.0219,
+    "Aluminum_New_Ipad": 0.0599,
+    "Aluminum_Pc": 0.0689,
+    "Copper_Stator": 0.0292,
+    "Iron_Stator": 0.038
+   },
+   "deployment": [
+    [
+     0.6731,
+     0.0736
+    ],
+    [
+     0.6401,
+     0.0674
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_s5_80",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 1.0,
+   "p_all_folds": 0.7362,
+   "p_both": 0.7362,
+   "unsure_share_lowlight": 0.3452
+  },
+  "task2_s5_90": {
+   "gain_over_stop": 0.0372,
+   "gain_over_cascade_at_mix": 0.0367,
+   "harm_at_half_anomalous": 0.019,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.6399,
+   "baseline_restoration_harmful_rate": 0.0462,
+   "selected_restoration_harmful_rate": 0.0167,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1136,
+   "failed": [],
+   "min_loco": 0.0171,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0476,
+    "Aluminum_Ipad": 0.0263,
+    "Aluminum_Middle_Frame": 0.0171,
+    "Aluminum_New_Ipad": 0.0557,
+    "Aluminum_Pc": 0.06,
+    "Copper_Stator": 0.0283,
+    "Iron_Stator": 0.0351
+   },
+   "deployment": [
+    [
+     0.6974,
+     0.0788
+    ],
+    [
+     0.6417,
+     0.0656
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_s5_90",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 1.0,
+   "p_all_folds": 0.5938,
+   "p_both": 0.5938,
+   "unsure_share_lowlight": 0.504
+  },
+  "task2_s5_95": {
+   "gain_over_stop": 0.0343,
+   "gain_over_cascade_at_mix": 0.0338,
+   "harm_at_half_anomalous": 0.019,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.6399,
+   "baseline_restoration_harmful_rate": 0.0462,
+   "selected_restoration_harmful_rate": 0.0167,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1163,
+   "failed": [
+    "leave_one_category_out"
+   ],
+   "min_loco": 0.0105,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0431,
+    "Aluminum_Ipad": 0.0231,
+    "Aluminum_Middle_Frame": 0.0105,
+    "Aluminum_New_Ipad": 0.0539,
+    "Aluminum_Pc": 0.0583,
+    "Copper_Stator": 0.0283,
+    "Iron_Stator": 0.0324
+   },
+   "deployment": [
+    [
+     0.6887,
+     0.0782
+    ],
+    [
+     0.6266,
+     0.0647
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_s5_95",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 1.0,
+   "p_all_folds": 0.3895,
+   "p_both": 0.3895,
+   "unsure_share_lowlight": 0.6325
+  },
+  "task2_s5_101": {
+   "gain_over_stop": 0.0274,
+   "gain_over_cascade_at_mix": 0.0268,
+   "harm_at_half_anomalous": 0.019,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.6399,
+   "baseline_restoration_harmful_rate": 0.0462,
+   "selected_restoration_harmful_rate": 0.0167,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1232,
+   "failed": [
+    "leave_one_category_out"
+   ],
+   "min_loco": 0.0084,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.029,
+    "Aluminum_Ipad": 0.0133,
+    "Aluminum_Middle_Frame": 0.0084,
+    "Aluminum_New_Ipad": 0.0438,
+    "Aluminum_Pc": 0.052,
+    "Copper_Stator": 0.0283,
+    "Iron_Stator": 0.0263
+   },
+   "deployment": [
+    [
+     0.6726,
+     0.0761
+    ],
+    [
+     0.6126,
+     0.0671
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_s5_101",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 1.0,
+   "p_all_folds": 0.2182,
+   "p_both": 0.2182,
+   "unsure_share_lowlight": 1.0
+  },
+  "task2_s7_70": {
+   "gain_over_stop": 0.048,
+   "gain_over_cascade_at_mix": 0.0475,
+   "harm_at_half_anomalous": 0.022,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.5092,
+   "baseline_restoration_harmful_rate": 0.0452,
+   "selected_restoration_harmful_rate": 0.0222,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1073,
+   "failed": [],
+   "min_loco": 0.0285,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0606,
+    "Aluminum_Ipad": 0.0437,
+    "Aluminum_Middle_Frame": 0.0381,
+    "Aluminum_New_Ipad": 0.0631,
+    "Aluminum_Pc": 0.0714,
+    "Copper_Stator": 0.0285,
+    "Iron_Stator": 0.0403
+   },
+   "deployment": [
+    [
+     0.6726,
+     0.0737
+    ],
+    [
+     0.6386,
+     0.0676
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_s7_70",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 1.0,
+   "p_all_folds": 0.8858,
+   "p_both": 0.8858,
+   "unsure_share_lowlight": 0.2373
+  },
+  "task2_s7_80": {
+   "gain_over_stop": 0.0454,
+   "gain_over_cascade_at_mix": 0.0449,
+   "harm_at_half_anomalous": 0.022,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.5137,
+   "baseline_restoration_harmful_rate": 0.0457,
+   "selected_restoration_harmful_rate": 0.0222,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1093,
+   "failed": [],
+   "min_loco": 0.0273,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0593,
+    "Aluminum_Ipad": 0.0429,
+    "Aluminum_Middle_Frame": 0.0293,
+    "Aluminum_New_Ipad": 0.0617,
+    "Aluminum_Pc": 0.0689,
+    "Copper_Stator": 0.0273,
+    "Iron_Stator": 0.038
+   },
+   "deployment": [
+    [
+     0.6726,
+     0.0737
+    ],
+    [
+     0.6386,
+     0.0676
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_s7_80",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 0.9998,
+   "p_all_folds": 0.8295,
+   "p_both": 0.8295,
+   "unsure_share_lowlight": 0.3452
+  },
+  "task2_s7_90": {
+   "gain_over_stop": 0.042,
+   "gain_over_cascade_at_mix": 0.0415,
+   "harm_at_half_anomalous": 0.022,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.5137,
+   "baseline_restoration_harmful_rate": 0.0457,
+   "selected_restoration_harmful_rate": 0.0222,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1128,
+   "failed": [],
+   "min_loco": 0.0245,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0531,
+    "Aluminum_Ipad": 0.0411,
+    "Aluminum_Middle_Frame": 0.0245,
+    "Aluminum_New_Ipad": 0.0576,
+    "Aluminum_Pc": 0.0656,
+    "Copper_Stator": 0.0264,
+    "Iron_Stator": 0.0351
+   },
+   "deployment": [
+    [
+     0.6677,
+     0.0726
+    ],
+    [
+     0.6365,
+     0.067
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_s7_90",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 1.0,
+   "p_all_folds": 0.748,
+   "p_both": 0.748,
+   "unsure_share_lowlight": 0.504
+  },
+  "task2_s7_95": {
+   "gain_over_stop": 0.0396,
+   "gain_over_cascade_at_mix": 0.039,
+   "harm_at_half_anomalous": 0.022,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.5137,
+   "baseline_restoration_harmful_rate": 0.0457,
+   "selected_restoration_harmful_rate": 0.0222,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1152,
+   "failed": [],
+   "min_loco": 0.0216,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0487,
+    "Aluminum_Ipad": 0.0379,
+    "Aluminum_Middle_Frame": 0.0216,
+    "Aluminum_New_Ipad": 0.0557,
+    "Aluminum_Pc": 0.0639,
+    "Copper_Stator": 0.0264,
+    "Iron_Stator": 0.0324
+   },
+   "deployment": [
+    [
+     0.685,
+     0.077
+    ],
+    [
+     0.6115,
+     0.0629
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_s7_95",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 1.0,
+   "p_all_folds": 0.6807,
+   "p_both": 0.6807,
+   "unsure_share_lowlight": 0.6325
+  },
+  "task2_s7_101": {
+   "gain_over_stop": 0.0335,
+   "gain_over_cascade_at_mix": 0.0329,
+   "harm_at_half_anomalous": 0.022,
+   "restoration_rate": 0.6672,
+   "restoration_harm_reduction": 0.5137,
+   "baseline_restoration_harmful_rate": 0.0457,
+   "selected_restoration_harmful_rate": 0.0222,
+   "min_restorations_per_category": 359,
+   "sequential_oracle_gain": 0.1213,
+   "failed": [],
+   "min_loco": 0.0195,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0402,
+    "Aluminum_Ipad": 0.0281,
+    "Aluminum_Middle_Frame": 0.0195,
+    "Aluminum_New_Ipad": 0.0456,
+    "Aluminum_Pc": 0.0575,
+    "Copper_Stator": 0.0264,
+    "Iron_Stator": 0.0263
+   },
+   "deployment": [
+    [
+     0.6812,
+     0.0767
+    ],
+    [
+     0.6053,
+     0.0627
+    ]
+   ],
+   "table": {
+    "blur": [
+     "classical:unsharp",
+     "none",
+     0.5
+    ],
+    "clean": [
+     "none",
+     "none",
+     0.8
+    ],
+    "lowlight": [
+     "task2_s7_101",
+     "none",
+     0.5
+    ]
+   },
+   "p_harm_reduction": 1.0,
+   "p_all_folds": 0.5735,
+   "p_both": 0.5735,
+   "unsure_share_lowlight": 1.0
+  }
+ },
+ "shrinkage_stress": {
+  "falls": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.013,
+    0.067
+   ],
+   [
+    0.026,
+    0.134
+   ]
+  ],
+  "g4": {
+   "fold_fall_0.0_hr_fall_0.0": 0.80975,
+   "fold_fall_0.013_hr_fall_0.067": 0.45375,
+   "fold_fall_0.026_hr_fall_0.134": 0.0785
+  },
+  "task2_s7_70": {
+   "fold_fall_0.0_hr_fall_0.0": 0.8905,
+   "fold_fall_0.013_hr_fall_0.067": 0.5095,
+   "fold_fall_0.026_hr_fall_0.134": 0.0785
+  }
+ }
+}
