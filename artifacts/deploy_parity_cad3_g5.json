@@ -1,0 +1,33 @@
+{
+ "scope": "implementation parity of the deployment inspector with the recorded confirmation outcomes; not a second evaluation",
+ "bundle_sha256": "4db8c1aea5e6b8533d3f80301f152144746a973a0d9c4982a7952545a48593de",
+ "seal_sha256": "cdeedc38b13543f37dad7a300717b2c4db173b1f7a9072ee6dd99a315fb6d492",
+ "device": "cuda",
+ "states": 3150,
+ "sources": 1050,
+ "identical_states": 3149,
+ "identical_share": 0.9996825396825397,
+ "agreement": {
+  "restoration": 1.0,
+  "second_look": 1.0,
+  "decision": 1.0,
+  "review_verdict": 0.9996825396825397
+ },
+ "max_confidence_gap": 0.01604937121505723,
+ "mean_confidence_gap": 0.00022025913478116764,
+ "max_cost_gap_where_paths_agree": 8.326672684688674e-17,
+ "inspector": {
+  "accuracy": 0.8438095238095238,
+  "automated_coverage": 0.734920634920635,
+  "automated_error_rate": 0.08509719222462198,
+  "mean_cost_units": 0.4491121247425594,
+  "median_seconds": 0.010621549969073385,
+  "p95_seconds": 0.028682999999728048
+ },
+ "recorded": {
+  "accuracy": 0.8438095238095238,
+  "automated_coverage": 0.7352380952380952,
+  "automated_error_rate": 0.08506044905008636,
+  "mean_cost_units": 0.44911212474255935
+ }
+}

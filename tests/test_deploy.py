@@ -1,0 +1,243 @@
+"""The deployment inspector must take the research policy's path and reach its outcome, on a verified bundle only."""
+
+import hashlib
+import json
+from types import SimpleNamespace
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from activevision.deploy import bundle as bundles
+from activevision.deploy import cli
+from activevision.deploy import inspector as runtime
+from activevision.experiments import cad3_g1 as g1
+from activevision.experiments import cad3_g3 as g3
+from activevision.experiments import cad3_g3_gate as gate
+from activevision.experiments import cad3_g4 as g4
+from activevision.experiments import cad3_g5 as g5
+
+BACKBONE = "mobilenetv3_small_tv"  # small, built without a download
+CATEGORIES = ("Copper_Stator", "Iron_Stator")
+R128 = {"classical:clahe": .06, "classical:unsharp": .05, "classical:bilateral": .08, "classical:default": .19}
+R512 = {"classical:clahe": .9, "classical:unsharp": .7, "classical:bilateral": 1.2, "classical:default": 2.8}
+PRICES = {"restoration": {**{f"{r}@{g3.LOOK}": p for r, p in R128.items()},
+                          **{f"{r}@{g3.SECOND}": p for r, p in R512.items()},
+                          **{f"{g5.LEARNED}@{s}": .5 for s in g3.SIZES}}, "second_pass": 1.1, "gate": .07}
+REVIEW = {"threshold": .47, "target_risk": .085, "empirical_risk": .07, "risk_upper_bound": .08, "coverage": .7,
+          "accepted": 7, "calibration_n": 10, "delta": .05}
+TABLES = {
+    "confirmed shape": {"blur": ["classical:unsharp", "none", .5], "clean": ["none", "none", .8],
+                        "lowlight": [g5.LEARNED, "none", .5]},
+    "always a second look": {"blur": ["classical:clahe", "same", 1.], "clean": ["none", "none", 1.],
+                             "lowlight": [g5.LEARNED, "same", 1.]},
+    "unrestored second look": {"blur": [g5.LEARNED, "none", 1.], "clean": ["classical:default", "none", 1.],
+                               "lowlight": ["classical:bilateral", "same", .5]},
+}
+
+
+def _manifest(table, maps, shifts, authorised=True):
+    return {"name": "test", "authorization": {"deployment_authorized": authorised, "status": "TEST", "checks": [],
+                                              "holdout": {"sources": 0, "states": 0}, "scope": "test"},
+            "categories": list(CATEGORIES), "backbone": BACKBONE, "look_px": g3.LOOK, "second_px": g3.SECOND,
+            "table": table, "unseen": list(g5.UNSEEN),
+            "learned": {"name": g5.LEARNED, "restorer": g5.SOURCE_LEARNED, "fusion_weight": g5.FUSION_WEIGHT,
+                        "kappa": g5.KAPPA, "extra_pass_units": g5.EXTRA_PASS},
+            "recalibration": maps, "fusion_shifts": shifts, "review_threshold": REVIEW, "prices": PRICES}
+
+
+@pytest.fixture(scope="module")
+def research(tmp_path_factory):
+    """Random looks and a random restorer, 512 px sources, and the research ledger of every state."""
+    import torch
+    from PIL import Image
+    from activevision.experiments import cad3_g3_restorer as restorer
+    from activevision.models.classifier import BinaryClassifier
+    root = tmp_path_factory.mktemp("research")
+    torch.manual_seed(0)
+    rng = np.random.default_rng(0)
+    looks = {}
+    for c in CATEGORIES:
+        for size in g3.SIZES:
+            looks[c, size] = root / f"{c}_{size}.pt"
+            torch.save({"state_dict": BinaryClassifier(BACKBONE, pretrained=False).state_dict(),
+                        "calibration": {"temperature": 1.3, "threshold": .5}}, looks[c, size])
+    net = restorer.Restorer(unshuffle=4, width=8)
+    torch.save({"state_dict": net.state_dict(), "unshuffle": 4, "width": 8}, root / "restorer.pt")
+    config = SimpleNamespace(backbone=BACKBONE, device="cpu")
+    sources, frames = {}, []
+    for c in CATEGORIES:
+        sources[c] = []
+        for i in range(4):
+            path = root / f"{c}_{i}.png"
+            smooth = np.kron(rng.integers(40, 216, (20, 20, 3)), np.ones((32, 32, 1)))
+            Image.fromarray(np.clip(smooth + rng.normal(0, 12, smooth.shape), 0, 255).astype(np.uint8)).save(path)
+            sources[c].append({"path": str(path), "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                               "label": i % 2})
+        loaded = {size: g3.load_look(looks[c, size], config) for size in g3.SIZES}
+        frames.append(g4.score(loaded, net.eval(), g1.Restorers(), sources[c], c, "development", "cpu"))
+    ledger = pd.concat(frames, ignore_index=True)
+    model = gate.train_recogniser(pd.concat([ledger] * 10, ignore_index=True))
+    # Copper's learned look is pushed far from 0.5 so it is never fused; Iron's stays unsure and always is.
+    maps = {c: {f"{r}@{s}": float(rng.normal(0, .2)) for r in g3.RESTORATIONS for s in g3.SIZES} for c in CATEGORIES}
+    maps["Copper_Stator"][f"{g5.SOURCE_LEARNED}@{g3.LOOK}"] = 3.
+    shifts = {c: float(rng.normal(0, .2)) for c in CATEGORIES}
+    return SimpleNamespace(root=root, looks=looks, sources=sources, ledger=ledger, model=model, maps=maps, shifts=shifts,
+                           recogniser=bundles.recogniser_arrays(gate.FastRecogniser(model)))
+
+
+def _bundle(research, output, table, **kwargs):
+    return bundles.write(output, looks=research.looks, restorer=research.root / "restorer.pt",
+                         recogniser=research.recogniser, manifest=_manifest(table, research.maps, research.shifts),
+                         **kwargs)
+
+
+@pytest.mark.parametrize("name", TABLES)
+def test_the_inspector_takes_the_research_policys_path_and_reaches_its_outcome(research, tmp_path, name):
+    table = TABLES[name]
+    w = g5.prepare(research.ledger, research.maps, research.shifts)
+    policy = g5.TablePolicy(research.model, {k: tuple(v) for k, v in table.items()}, PRICES["gate"])
+    applied = policy.apply(w, PRICES).set_index("state_id")
+    assert set(policy.keys(w)) == {"clean", "lowlight", "blur"}  # every table row is exercised
+    inspector = runtime.Inspector(_bundle(research, tmp_path / "bundle", table), device="cpu")
+    fused = []
+    for c in CATEGORIES:
+        for s in research.sources[c]:
+            capture, digest = runtime.read_capture(s["path"])
+            assert digest == s["source_sha256"]
+            for axis, severity in g4.conditions(digest):
+                d = inspector.inspect(g1.degraded(capture, digest, axis, severity), c)
+                r = applied.loc[g1.state_id(digest, axis, severity)]
+                assert (d.restoration, d.second_look) == (r.restoration, bool(r.reinspect))
+                assert d.confidence == pytest.approx(r.final_conf, abs=1e-4)
+                assert d.cost_units == pytest.approx(r.cost)
+                assert (d.label == "anomalous") == (bool(r.final_correct) == bool(r.label))
+                assert d.automated == (1 - r.final_conf <= REVIEW["threshold"])
+                assert d.verdict == (d.label.upper() if d.automated else "REVIEW")
+                assert set(d.views) == {"capture", "first look"} | ({"second look"} if d.second_look else set())
+                if d.restoration == g5.LEARNED:
+                    fused.append((c, d.fused))
+    assert {f for c, f in fused if c == "Copper_Stator"} == {False}
+    assert {f for c, f in fused if c == "Iron_Stator"} == {True}
+
+
+def test_the_bundled_recogniser_walks_the_same_trees_without_sklearn(research, tmp_path):
+    np.savez(tmp_path / "recogniser.npz", **research.recogniser)
+    rebuilt, x = runtime._recogniser(tmp_path / "recogniser.npz"), gate.matrix(research.ledger)
+    assert [str(rebuilt.predict_one(row)) for row in x] == list(research.model.predict(x))
+
+
+def test_a_bundle_is_written_once_and_loads_only_if_every_file_matches(research, tmp_path):
+    table = TABLES["confirmed shape"]
+    bundle = _bundle(research, tmp_path / "bundle", table)
+    assert bundles.load(bundle.root).sha256 == bundle.sha256
+    assert set(bundle.manifest["files"]) == {"restorer.pt", "recogniser.npz",
+                                             *(f"looks/{c}_{s}.pt" for c in CATEGORIES for s in g3.SIZES)}
+    with pytest.raises(FileExistsError):
+        _bundle(research, bundle.root, table)
+    (bundle.root / "extra.pt").write_bytes(b"x")
+    with pytest.raises(ValueError, match="differ from the manifest"):
+        bundles.load(bundle.root)
+    (bundle.root / "extra.pt").unlink()
+    with open(bundle.root / "restorer.pt", "ab") as handle:
+        handle.write(b"x")
+    with pytest.raises(ValueError, match="bundle file changed: restorer.pt"):
+        bundles.load(bundle.root)
+    with pytest.raises(FileNotFoundError):
+        bundles.load(tmp_path / "missing")
+
+
+def test_a_bundle_whose_policy_was_not_authorised_or_is_not_ours_does_not_load(research, tmp_path):
+    bundle = _bundle(research, tmp_path / "bundle", TABLES["confirmed shape"])
+    manifest = json.loads((bundle.root / bundles.MANIFEST).read_text())
+    for change, message in (({"authorization": {"deployment_authorized": False}}, "not authorised"),
+                            ({"schema": "something_else"}, "not an ActiveVision")):
+        (bundle.root / bundles.MANIFEST).write_text(json.dumps({**manifest, **change}))
+        with pytest.raises(ValueError, match=message):
+            bundles.load(bundle.root)
+
+
+def test_export_requires_the_gates_deployment_authorisation_under_the_same_seal():
+    passed = {"seal_sha256": "s", "deployment_authorized": True, "research_authorized": True,
+              "checks": [{"passed": True}]}
+    bundles.require_authorisation(passed, "s")
+    with pytest.raises(ValueError, match="different seal"):
+        bundles.require_authorisation(passed, "another")
+    for change in ({"deployment_authorized": False}, {"research_authorized": False}, {"checks": [{"passed": False}]}):
+        with pytest.raises(ValueError, match="did not authorise deployment"):
+            bundles.require_authorisation({**passed, **change}, "s")
+    recorded = json.loads((g1.ROOT / "artifacts/cad3_g5_confirmation_result.json").read_text())
+    seal = (g1.ROOT / "artifacts/cad3_g5_confirmation_seal.json").read_bytes().replace(b"\r\n", b"\n")
+    bundles.require_authorisation(recorded, hashlib.sha256(seal).hexdigest())  # g5's record authorises its export
+
+
+def test_the_inspector_refuses_inputs_outside_what_it_was_built_for(research, tmp_path):
+    from PIL import Image
+    inspector = runtime.Inspector(_bundle(research, tmp_path / "bundle", TABLES["confirmed shape"]), device="cpu")
+    capture, digest = runtime.read_capture(research.sources["Copper_Stator"][0]["path"])
+    with pytest.raises(ValueError, match="not in this bundle"):
+        inspector.inspect(capture, "Aluminum_Pc")
+    for wrong in (capture[:256, :256], capture.astype(np.float32), capture[:, :, 0]):
+        with pytest.raises(ValueError, match="512 px uint8 RGB"):
+            inspector.inspect(wrong, "Copper_Stator")
+    Image.fromarray(capture[:300, :300]).save(tmp_path / "small.png")
+    with pytest.raises(ValueError, match="never enlarged"):
+        runtime.read_capture(tmp_path / "small.png")
+    (tmp_path / "broken.png").write_text("not an image")
+    for name in ("small.png", "broken.png"):  # the command line names the file and stops, without a traceback
+        assert cli.main(["inspect", str(tmp_path / name), "--bundle", str(inspector.bundle.root), "--category",
+                         "Copper_Stator", "--device", "cpu"]) == 2
+    inspector.warm_up()
+    assert inspector.inspect(capture, "Copper_Stator").to_dict()["verdict"] in ("NORMAL", "ANOMALOUS", "REVIEW")
+    for axis, severity in (("noise", 4), ("blur", 2), ("lowlight", 6)):
+        with pytest.raises(ValueError, match="only low light and blur"):
+            runtime.simulate(capture, digest, axis, severity)
+    assert np.array_equal(runtime.simulate(capture, digest, "blur", 4), g1.degraded(capture, digest, "blur", 4))
+
+
+def test_the_command_line_inspects_a_folder_and_writes_the_csv_and_the_audit_log(research, tmp_path, capsys):
+    import shutil
+    bundle = _bundle(research, tmp_path / "bundle", TABLES["confirmed shape"])
+    folder = tmp_path / "parts"
+    folder.mkdir()
+    for s in research.sources["Iron_Stator"][:2]:
+        shutil.copy(s["path"], folder)
+    (folder / "notes.txt").write_text("not an image")
+    arguments = ["inspect", str(folder), "--bundle", str(bundle.root), "--category", "Iron_Stator", "--device", "cpu",
+                 "--simulate", "lowlight:4", "--csv", str(tmp_path / "out.csv"), "--audit", str(tmp_path / "audit.jsonl")]
+    assert cli.main(arguments) == 0
+    printed = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    table = pd.read_csv(tmp_path / "out.csv")
+    audit = [json.loads(line) for line in (tmp_path / "audit.jsonl").read_text().splitlines()]
+    assert len(printed) == len(table) == len(audit) == 2
+    assert list(table.verdict) == [p["verdict"] for p in printed] == [a["verdict"] for a in audit]
+    assert {a["bundle_sha256"] for a in audit} == {bundle.sha256} and {a["simulated"] for a in audit} == {"lowlight:4"}
+    assert all(len(a["image_sha256"]) == 64 and a["steps"] for a in audit) and "steps" not in table
+    assert cli.main(arguments) == 0  # the audit log is appended to, never rewritten
+    assert len((tmp_path / "audit.jsonl").read_text().splitlines()) == 4
+    assert cli.main(["verify", "--bundle", str(bundle.root)]) == 0
+    assert json.loads(capsys.readouterr().out.split("\n", 2)[2])["bundle_sha256"] == bundle.sha256
+    assert cli.parse_simulation(None) is None and cli.parse_simulation("blur:3") == ("blur", 3)
+
+
+def test_the_application_self_test_inspects_every_categorys_sample_without_a_window(research, tmp_path):
+    samples = {c: {f"{'anomalous' if s['label'] else 'normal'}_{s['source_sha256'][:8]}.png": s["path"]
+                   for s in research.sources[c][:2]} for c in CATEGORIES}
+    gui = pytest.importorskip("activevision.deploy.gui", reason="needs tkinter", exc_type=ImportError)
+    bundle = _bundle(research, tmp_path / "bundle", TABLES["confirmed shape"], samples=samples)
+    assert [p.name.split("_")[0] for p in bundle.samples("Iron_Stator")] == ["anomalous", "normal"]
+    assert gui.main(["--bundle", str(bundle.root), "--self-test", str(tmp_path / "self_test.json")]) == 0
+    report = json.loads((tmp_path / "self_test.json").read_text())
+    assert report["bundle_sha256"] == bundle.sha256 and len(report["decisions"]) == len(CATEGORIES) * 3
+    assert {d["simulated"] for d in report["decisions"]} == {None, "lowlight:4", "blur:4"}
+    assert gui.truth_of("x/normal_ab12.png") == "normal" and gui.truth_of("anomalous_9.png") == "anomalous"
+    assert gui.truth_of("part_0001.png") is None
+
+
+def test_the_recorded_parity_check_covers_the_whole_holdout_under_the_committed_seal():
+    record = json.loads((g1.ROOT / "artifacts/deploy_parity_cad3_g5.json").read_text())
+    seal = (g1.ROOT / "artifacts/cad3_g5_confirmation_seal.json").read_bytes().replace(b"\r\n", b"\n")
+    assert record["seal_sha256"] == hashlib.sha256(seal).hexdigest()
+    assert (record["states"], record["sources"]) == (3150, 1050)
+    assert record["agreement"]["decision"] == record["agreement"]["restoration"] == 1.
+    assert record["identical_states"] >= record["states"] - 3
