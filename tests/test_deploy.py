@@ -36,14 +36,15 @@ TABLES = {
 }
 
 
-def _manifest(table, maps, shifts, authorised=True):
+def _manifest(table, maps, shifts, envelope, authorised=True):
     return {"name": "test", "authorization": {"deployment_authorized": authorised, "status": "TEST", "checks": [],
                                               "holdout": {"sources": 0, "states": 0}, "scope": "test"},
             "categories": list(CATEGORIES), "backbone": BACKBONE, "look_px": g3.LOOK, "second_px": g3.SECOND,
             "table": table, "unseen": list(g5.UNSEEN),
             "learned": {"name": g5.LEARNED, "restorer": g5.SOURCE_LEARNED, "fusion_weight": g5.FUSION_WEIGHT,
                         "kappa": g5.KAPPA, "extra_pass_units": g5.EXTRA_PASS},
-            "recalibration": maps, "fusion_shifts": shifts, "review_threshold": REVIEW, "prices": PRICES}
+            "recalibration": maps, "fusion_shifts": shifts, "review_threshold": REVIEW, "prices": PRICES,
+            "scope_envelope": envelope}
 
 
 @pytest.fixture(scope="module")
@@ -88,8 +89,9 @@ def research(tmp_path_factory):
 
 def _bundle(research, output, table, **kwargs):
     return bundles.write(output, looks=research.looks, restorer=research.root / "restorer.pt",
-                         recogniser=research.recogniser, manifest=_manifest(table, research.maps, research.shifts),
-                         **kwargs)
+                         recogniser=research.recogniser, **kwargs,
+                         manifest=_manifest(table, research.maps, research.shifts,
+                                            bundles.scope_envelope(research.ledger)))
 
 
 @pytest.mark.parametrize("name", TABLES)
@@ -112,7 +114,7 @@ def test_the_inspector_takes_the_research_policys_path_and_reaches_its_outcome(r
                 assert d.confidence == pytest.approx(r.final_conf, abs=1e-4)
                 assert d.cost_units == pytest.approx(r.cost)
                 assert (d.label == "anomalous") == (bool(r.final_correct) == bool(r.label))
-                assert d.automated == (1 - r.final_conf <= REVIEW["threshold"])
+                assert d.in_scope and d.automated == (1 - r.final_conf <= REVIEW["threshold"])
                 assert d.verdict == (d.label.upper() if d.automated else "REVIEW")
                 assert set(d.views) == {"capture", "first look"} | ({"second look"} if d.second_look else set())
                 if d.restoration == g5.LEARNED:
@@ -195,6 +197,29 @@ def test_the_inspector_refuses_inputs_outside_what_it_was_built_for(research, tm
     assert np.array_equal(runtime.simulate(capture, digest, "blur", 4), g1.degraded(capture, digest, "blur", 4))
 
 
+def test_a_capture_unlike_the_training_states_goes_to_a_person_whatever_the_policy_says(research, tmp_path):
+    inspector = runtime.Inspector(_bundle(research, tmp_path / "bundle", TABLES["confirmed shape"]), device="cpu")
+    envelope = inspector.bundle.manifest["scope_envelope"]
+    x = gate.matrix(research.ledger)
+    assert set(envelope) == set(gate.STATISTICS)
+    for i, name in enumerate(gate.STATISTICS):  # the training range, widened by a tenth of itself on each side
+        low, high = x[:, i].min(), x[:, i].max()
+        assert envelope[name] == pytest.approx([low - .1 * (high - low), high + .1 * (high - low)])
+    static = np.random.default_rng(1).integers(0, 256, (g3.SECOND, g3.SECOND, 3), dtype=np.uint8)
+    d = inspector.inspect(static, "Copper_Stator")
+    assert not d.in_scope and not d.automated and d.verdict == "REVIEW"
+    assert any(step.startswith("Outside the measured scope (") and "v2_noise" in step for step in d.steps)
+    assert d.to_dict()["in_scope"] is False
+
+
+def test_a_folder_naming_another_category_is_reported_as_a_hint(tmp_path):
+    known = ["Copper_Stator", "Iron_Stator"]
+    assert runtime.category_hint(tmp_path / "Iron_Stator" / "test" / "a.png", known, "Copper_Stator") == "Iron_Stator"
+    assert runtime.category_hint(tmp_path / "Iron_Stator" / "a.png", known, "Iron_Stator") is None
+    assert runtime.category_hint(tmp_path / "parts" / "a.png", known, "Copper_Stator") is None
+    assert runtime.category_hint(tmp_path / "Copper_Stator" / "Iron_Stator" / "a.png", known, "Copper_Stator") is None
+
+
 def test_the_command_line_inspects_a_folder_and_writes_the_csv_and_the_audit_log(research, tmp_path, capsys):
     import shutil
     bundle = _bundle(research, tmp_path / "bundle", TABLES["confirmed shape"])
@@ -213,6 +238,13 @@ def test_the_command_line_inspects_a_folder_and_writes_the_csv_and_the_audit_log
     assert list(table.verdict) == [p["verdict"] for p in printed] == [a["verdict"] for a in audit]
     assert {a["bundle_sha256"] for a in audit} == {bundle.sha256} and {a["simulated"] for a in audit} == {"lowlight:4"}
     assert all(len(a["image_sha256"]) == 64 and a["steps"] for a in audit) and "steps" not in table
+    assert all(a["in_scope"] and a["category_hint"] is None for a in audit)
+    wrong = tmp_path / "Copper_Stator"
+    shutil.copytree(folder, wrong)
+    capsys.readouterr()
+    assert cli.main(["inspect", str(wrong), "--bundle", str(bundle.root), "--category", "Iron_Stator",
+                     "--device", "cpu"]) == 0
+    assert capsys.readouterr().err.count("is in a folder named Copper_Stator, but was inspected as Iron_Stator") == 2
     assert cli.main(arguments) == 0  # the audit log is appended to, never rewritten
     assert len((tmp_path / "audit.jsonl").read_text().splitlines()) == 4
     assert cli.main(["verify", "--bundle", str(bundle.root)]) == 0
@@ -241,3 +273,4 @@ def test_the_recorded_parity_check_covers_the_whole_holdout_under_the_committed_
     assert (record["states"], record["sources"]) == (3150, 1050)
     assert record["agreement"]["decision"] == record["agreement"]["restoration"] == 1.
     assert record["identical_states"] >= record["states"] - 3
+    assert record["states_the_scope_guard_sent_to_review"] == 0  # the guard is inert on the confirmed population

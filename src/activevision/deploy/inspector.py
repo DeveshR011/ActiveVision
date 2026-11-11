@@ -12,6 +12,7 @@ import json
 import time
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -35,7 +36,8 @@ class Decision:
     probability: float  # of an anomaly, from the look that decided
     confidence: float
     label: str  # "anomalous" or "normal"
-    automated: bool  # False: confidence is below the review threshold, a person decides
+    in_scope: bool  # False: the capture's statistics are outside anything the policy was built from
+    automated: bool  # False: a person decides (confidence below the review threshold, or out of scope)
     cost_units: float  # one unit is a ResNet-18 pass at 128 px
     seconds: float
     steps: list
@@ -141,6 +143,10 @@ class Inspector:
         restoration, mode, tau = m["table"].get(condition, m["unseen"])
         cost = prices["gate"]
         steps = [f"Gate: capture recognised as {condition} ({cost:.3f} units)"]
+        outside = [name for name in gate.STATISTICS
+                   if not m["scope_envelope"][name][0] <= statistics[name] <= m["scope_envelope"][name][1]]
+        if outside:
+            steps.append(f"Outside the measured scope ({', '.join(outside)}): a person decides, whatever follows")
 
         restored = None
         if restoration == "none":
@@ -185,19 +191,30 @@ class Inspector:
             views["second look"] = sharp
             steps.append(f"Confidence below {tau}: second look, {second} px: P(anomaly) {probability:.3f}, "
                          f"confidence {confidence:.3f} ({paid:.3f} units)")
-        automated = bool(self.review.accept(np.array([1 - confidence]))[0])
+        automated = not outside and bool(self.review.accept(np.array([1 - confidence]))[0])
         steps.append(f"Review threshold: uncertainty {1 - confidence:.3f} against {self.review.threshold}: "
                      + ("decided automatically" if automated else "sent to a person"))
         return Decision(category=category, condition=condition, restoration=restoration, fused=fused, second_look=again,
                         first_probability=first_probability, first_confidence=first_confidence,
                         probability=probability, confidence=confidence,
-                        label="anomalous" if probability >= .5 else "normal", automated=automated,
+                        label="anomalous" if probability >= .5 else "normal", in_scope=not outside,
+                        automated=automated,
                         cost_units=float(cost), seconds=time.perf_counter() - started, steps=steps, views=views)
+
+
+def category_hint(path, categories, chosen):
+    """Another bundled category named by a folder in the file's path, when the chosen one is not: a sign that the
+    wrong category was chosen. Only a hint: nothing checks the image itself against the category."""
+    folders = set(Path(path).resolve().parts)
+    named = [c for c in categories if c in folders]
+    return named[0] if named and chosen not in folders else None
 
 
 def audit_record(bundle, decision, image, image_sha256, simulated=None):
     return {"at": datetime.now(timezone.utc).isoformat(), "bundle_sha256": bundle.sha256, "image": str(image),
-            "image_sha256": image_sha256, "simulated": simulated, **decision.to_dict()}
+            "image_sha256": image_sha256, "simulated": simulated,
+            "category_hint": category_hint(image, bundle.manifest["categories"], decision.category),
+            **decision.to_dict()}
 
 
 def append_jsonl(path, record):

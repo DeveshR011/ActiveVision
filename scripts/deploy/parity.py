@@ -57,6 +57,7 @@ def main(bundle_path, out):
         "bundle_sha256": bundle.sha256, "seal_sha256": bundle.manifest["authorization"]["seal_sha256"],
         "device": inspector.device, "states": int(len(mine)), "sources": int(len(manifest)),
         "identical_states": int(every.sum()), "identical_share": float(every.mean()),
+        "states_the_scope_guard_sent_to_review": int((~mine.in_scope).sum()),
         "agreement": {k: float(v.mean()) for k, v in same.items()},
         "max_confidence_gap": float(np.abs(mine.confidence - theirs.final_conf).max()),
         "mean_confidence_gap": float(np.abs(mine.confidence - theirs.final_conf).mean()),

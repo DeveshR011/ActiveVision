@@ -2,8 +2,8 @@
 
 Layout::
 
-    manifest.json            policy table, recalibration, fusion shifts, review threshold, prices, the authorising
-                             gate result, and the sha256 of every other file
+    manifest.json            policy table, recalibration, fusion shifts, review threshold, scope envelope, prices,
+                             the authorising gate result, and the sha256 of every other file
     looks/<category>_<px>.pt the clean-trained looks (torch state dicts, loaded with ``weights_only``)
     restorer.pt              the learned restorer
     recogniser.npz           the condition recogniser as plain arrays (no pickle)
@@ -105,6 +105,17 @@ def _holdout_samples(seal, per_class):
     return samples
 
 
+def scope_envelope(table, margin=.10):
+    """Each gate statistic's range over the recogniser's training states, widened by ``margin`` of that range. A
+    capture outside it is unlike anything the policy was built from, so the inspector sends it to a person. The
+    check is coarse: it catches captures that are grossly different (heavy noise, for one), not subtle shifts."""
+    from activevision.experiments import cad3_g3_gate as gate
+    x = gate.matrix(table)
+    low, high = x.min(axis=0), x.max(axis=0)
+    pad = margin * (high - low)
+    return {name: [float(a - p), float(b + p)] for name, a, b, p in zip(gate.STATISTICS, low, high, pad)}
+
+
 def require_authorisation(result, seal_sha256):
     """A confirmation result may be exported only if it ran under this seal and the gate authorised deployment."""
     if result.get("seal_sha256") != seal_sha256:
@@ -121,6 +132,7 @@ def export_g5(output, samples_per_class=2):
     from activevision.experiments import cad3_g3_gate as gate
     from activevision.experiments import cad3_g5 as g5
     from activevision.rl.config import load_rl_config
+    import pandas as pd
 
     seal = g5.load_seal(g5.ROOT / g5.SEAL)  # every sealed file and module hash still matches
     seal_sha256 = sha256_file(g5.ROOT / g5.SEAL)
@@ -151,6 +163,7 @@ def export_g5(output, samples_per_class=2):
         "learned": {"name": g5.LEARNED, "restorer": g5.SOURCE_LEARNED, "fusion_weight": g5.FUSION_WEIGHT,
                     "kappa": g5.KAPPA, "extra_pass_units": g5.EXTRA_PASS},
         "recalibration": maps, "fusion_shifts": shifts, "review_threshold": seal["review_threshold"],
+        "scope_envelope": scope_envelope(pd.read_csv(seal["files"]["g4_recogniser_table"]["path"])),
         "prices": policy["costs"], "cost_weight": g5.COST_WEIGHT}
     return write(output, looks=looks, restorer=g5.ROOT / g3.RESTORER,
                  recogniser=recogniser_arrays(gate.FastRecogniser(fitted["policy"].model)), manifest=manifest,

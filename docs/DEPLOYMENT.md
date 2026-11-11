@@ -19,6 +19,18 @@ design and its result are in `docs/superpowers/specs/2026-11-09-cad3-g5-design.m
 6. **Review threshold.** If the final uncertainty is above 0.16, the decision goes to a
    person. Otherwise it is automatic.
 
+Two checks sit around the policy. Neither changes a decision on the confirmed
+population:
+- **Scope guard.** If any of the eight gate statistics falls outside the range of the
+  recogniser's training states, widened by a tenth of that range, the capture goes to a
+  person whatever the policy says. It fired on none of the 3,150 hold-out states. It is
+  coarse: it catches a blank frame, pure static and some very heavy noise, but not
+  JPEG artefacts, low resolution or moderate noise.
+- **Category hint.** If the file sits in a folder named after a different category
+  than the one chosen, the command and the application say so. Nothing checks the
+  image itself against the category, so choosing the wrong category still gives a
+  confident and meaningless answer.
+
 ## What was measured
 
 On the sealed hold-out (1,050 parts, 3,150 captures; a third each clean, low light and
@@ -32,7 +44,7 @@ blur), read once:
 | captures restored | 66.9% |
 | restorations that broke a correct answer | 2.4% (4.6% if every option were applied to every capture) |
 | mean cost | 0.45 units (1 unit = one ResNet-18 pass at 128 px) |
-| time per capture, RTX 4050 | median 11 ms, 95th percentile 29 ms |
+| time per capture, RTX 4050 | median about 10 ms, 95th percentile under 30 ms |
 
 The timing comes from the parity run (`artifacts/deploy_parity_cad3_g5.json`). The
 other figures are the confirmation's (`artifacts/cad3_g5_confirmation_result.json`).
@@ -55,8 +67,12 @@ other figures are the confirmation's (`artifacts/cad3_g5_confirmation_result.jso
   on clean captures. Only 61% of low-light captures were decided automatically.
 - **Narrow margins.** One category fold (Copper_Stator) passed its floor by 0.004, and
   the automatic error rate was 0.015 under its ceiling.
-- **Outside the scope,** the policy still returns an answer. Nothing measured says how
-  good it is.
+- **Outside the scope,** the policy still returns an answer unless the scope guard
+  catches it, and the guard catches only gross cases. Nothing measured says how good
+  that answer is.
+- **Licence.** 3CAD's authors state no licence. The weights and the bundled samples
+  derive from it, so the bundle and the application are for research and demonstration
+  only, and are not to be shared further without the authors' permission.
 
 ## Install
 

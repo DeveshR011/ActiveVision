@@ -242,19 +242,24 @@ class App:
             if simulation:
                 capture = runtime.simulate(capture, digest, *simulation)
             decision = self.inspector.inspect(capture, category)
-            runtime.append_jsonl(self.audit, runtime.audit_record(
-                self.inspector.bundle, decision, image, digest, f"{simulation[0]}:{simulation[1]}" if simulation else None))
-            return decision, truth_of(image)
+            record = runtime.audit_record(self.inspector.bundle, decision, image, digest,
+                                          f"{simulation[0]}:{simulation[1]}" if simulation else None)
+            runtime.append_jsonl(self.audit, record)
+            return decision, truth_of(image), record["category_hint"]
         self._run("decision", work)
 
     def _on_decision(self, value):
-        decision, truth = value
+        decision, truth, hint = value
         for key in self.panels:
             self._show(key, decision.views.get(key))
         self.verdict.configure(text=HEADLINES[decision.verdict], bg=COLOURS[decision.verdict])
         lines = [f"The policy calls this part {decision.label} with confidence {decision.confidence:.1%}."]
-        if not decision.automated:
+        if not decision.in_scope:
+            lines.append("This capture is unlike anything the policy was measured on, so a person decides.")
+        elif not decision.automated:
             lines.append("That is below the review threshold, so a person decides.")
+        if hint:
+            lines.append(f"Check the category: the file is in a folder named {hint}, but {decision.category} is selected.")
         if truth:
             lines.append(f"Known label: {truth}." + (
                 " The automatic decision is " + ("correct." if truth == decision.label else "wrong.")

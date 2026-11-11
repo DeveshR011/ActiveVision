@@ -53,6 +53,9 @@ def inspect_files(inspector, paths, category, simulation=None, audit=None):
                                       f"{simulation[0]}:{simulation[1]}" if simulation else None)
         if audit:
             runtime.append_jsonl(audit, record)
+        if record["category_hint"]:
+            print(f"activevision: {path} is in a folder named {record['category_hint']}, but was inspected as "
+                  f"{category}", file=sys.stderr)
         yield record
 
 
@@ -111,7 +114,8 @@ def main(argv=None):
                                     parse_simulation(args.simulate), args.audit):
             records.append(record)
             print(json.dumps({k: record[k] for k in ("image", "verdict", "label", "confidence", "condition",
-                                                     "restoration", "fused", "second_look", "cost_units")}), flush=True)
+                                                     "restoration", "fused", "second_look", "in_scope",
+                                                     "cost_units")}), flush=True)
     except ValueError as error:
         print(f"activevision: {error}", file=sys.stderr)
         return 2

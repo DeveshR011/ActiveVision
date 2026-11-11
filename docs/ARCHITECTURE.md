@@ -103,4 +103,5 @@ its gate cannot reach step 5.
   shows it: seven 3CAD categories, captures of 512 px or more, clean, low-light or
   blurred. An image outside that scope still gets an answer, and nothing measured says
   how good that answer is.
-- It does not decide everything. Decisions below the review threshold go to a person.
+- It does not decide everything. Decisions below the review threshold go to a person, and so does a capture whose
+  gate statistics fall outside the range the policy was built from.
