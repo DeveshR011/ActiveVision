@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "activevision"
-version = "0.1.0"
+version = "1.0.0"
 description = "Cost-aware visual inspection with gated generative restoration"
 requires-python = ">=3.14"
 dependencies = [
@@ -39,10 +39,17 @@ restoration = [
     "timm>=1.0,<2.0",
     "transformers>=5.2,<6.0",
 ]
+# What `activevision inspect` and the application need besides torch and torchvision: the looks are timm ResNet-18s.
+deploy = [
+    "timm>=1.0,<2.0",
+]
 dev = [
     "pytest>=9.0",
     "ruff>=0.12",
 ]
+
+[project.scripts]
+activevision = "activevision.deploy.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -56,6 +63,10 @@ select = ["E4", "E7", "E9", "F"]
 [tool.ruff.lint.per-file-ignores]
 # The g1 runner contract binds this file's bytes as they ran; its one unused import stays.
 "src/activevision/experiments/cad3_g1.py" = ["F401"]
+# The g3, g4 and g5 seals hash every exploration script in these folders as it ran; editing them would void the
+# seals, so their unused imports, combined imports and ambiguous names stay.
+"scripts/exploration/cad3_g3/*.py" = ["E401", "E741", "F401"]
+"scripts/exploration/cad3_g4/*.py" = ["F401"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

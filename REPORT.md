@@ -1,6 +1,6 @@
 # ActiveVision: research report
 
-Status on 2026-11-08. Every number here comes from a record in this repository;
+Status on 2026-11-11. Every number here comes from a record in this repository;
 section 9 lists them. `RESULTS.md` covers the MVTec phase in more depth, and
 `RESUME.md` lists every stage.
 
@@ -18,17 +18,17 @@ images were scored.
 |---|---|
 | Selective re-inspection beats fixed inspection | **Passed on VisA**, first sealed evaluation, 252 sources: gain over STOP 0.081, over a tuned cascade +0.016, harm 3.7%. The cascade margin's 95% bootstrap interval, −0.013 to +0.043, includes zero. |
 | A sharper second look pays | **Development only, on 3CAD.** A 512 px second look lifted accuracy from 80.3% to 90.3% for about one first look's cost. A plain confidence cascade turns it into +0.074 over STOP, and no policy beat that cascade. Not sealed. |
-| Restoration is worth its cost | **Not shown.** Generative restoration cannot pay at the frozen cost weight. Gated classical restoration fixed more than it broke on MVTec, but gained 0.008 against the pre-registered 0.015. On MPDD it did not pay. On 3CAD it added nothing once a second look was available. |
+| Restoration is worth its cost | **Passed on 3CAD (g5), for cheap restoration only.** On a sealed hold-out of 1,050 parts, a policy that restores blurred and low-light captures beat a tuned cascade by 0.037 (95% bootstrap 0.026 to 0.049). Its restorations fixed 9.2% of the captures they touched and broke 2.4%. The restorers are unsharp masking and a small task-trained network. Generative restoration cannot pay at the frozen cost weight. Gated classical restoration fixed more than it broke on MVTec, but gained 0.008 against the pre-registered 0.015. On MPDD it did not pay. On 3CAD it added nothing once a second look was available. |
 | Restoration disagreement flags unreliable answers | **Not shown.** Cheap parameter jitter beat diffusion on every metric, and neither reached the pre-registered recall. |
-| Policies transfer to unseen categories | **Not shown.** Category-held-out gain failed on MVTec, MPDD and 3CAD, and trailed the cascade in an exploratory VisA check. |
-| Autonomous decisions meet a 10% selective-risk target | **Not measured** on any sealed population. In 3CAD development data it sat at the limit: 0.080–0.114 for the policy, 0.083–0.099 for the plain cascade. |
+| Policies transfer to unseen categories | **Passed on 3CAD (g5), for the policy table only.** A table fitted on six categories gained at least 0.014 over STOP on the seventh, in all seven folds. Each category still has its own classifiers. Category-held-out gain failed on MVTec, MPDD and 3CAD g1 and g2, and trailed the cascade in an exploratory VisA check. |
+| Autonomous decisions meet a 10% selective-risk target | **Passed on 3CAD (g5).** 73.5% of hold-out captures were decided automatically, and 8.5% of those were wrong. The margin under the 10% ceiling is 0.015. |
 
-Four of the gate's eleven checks have passed on sealed data, all in the inspection
-group. The research gate, which would authorize PPO training, and the deployment gate
-stay closed. Both 3CAD attempts stopped in development. Upper bounds computed on
-3CAD's development data show its research checks are out of reach with the current
-looks and classical restoration. The RL controller has not been trained under the
-protocol, and the protocol does not authorize a publication claim.
+One design has passed all eleven checks of the gate on sealed data: 3CAD g5, on
+2026-11-09 (section 3.9). That authorizes the research claim and deployment within
+g5's scope: seven 3CAD categories under clean, low-light and blurred captures, with
+synthetic degradation. It does not carry to other datasets. Before g5, four of the
+eleven checks had passed on sealed data, all in the inspection group, on VisA. The RL
+controller has still not been trained.
 
 ## 1. The question and the gate
 
@@ -280,24 +280,75 @@ With these looks and classical restoration, v5's research checks are out of reac
 development numbers are optimistic. Neither attempt read the calibration or hold-out
 pools.
 
+### 3.9 3CAD g3 to g5: restoration in front of clean-trained looks passes the gate
+
+g1 and g2 trained each look on degraded images, so restoration had nothing left to
+fix. g3 changed the premise: each category's looks are trained on clean images only,
+recalibrated per category, and a restorer in front of them undoes the degradation. A
+small recogniser names the capture condition from eight image statistics, and a table
+maps the condition to a restoration, a second-look mode and a confidence bound.
+
+| design | population | what happened |
+|---|---|---|
+| g3 | eleven states per source, all five degradation axes | Sealed, never confirmed. Development passed, but a forecast on calibration put the chance of seven passing category folds near 0.02, and the owner kept the hold-out unread. |
+| g4 | clean, low light and blur, each fault at a hashed severity of 3 to 5 | Sealed, then retired. Its calibration screen passed, with restoration harm reduction at 0.260 against 0.25. |
+| g5 | g4's | **Confirmed.** g4 with the learned look fused with STOP's look when unsure. |
+
+g5's one change came from diagnosing g4's harm: almost all of it was the learned
+restorer on low light. When the restored look's confidence is below 0.7, g5 lets it
+vote with the unrestored look, for one more 128 px pass.
+
+The owner authorized one confirmation on 2026-11-09. It was the first read of the 3CAD
+hold-out by any design: 1,050 sources, 3,150 states, nothing refitted.
+
+| check | hold-out | required |
+|---|---|---|
+| gain over STOP | 0.037 (95% bootstrap 0.027 to 0.048) | ≥ 0.01 |
+| gain over the cascade | 0.037 (0.026 to 0.049) | ≥ 0.005 |
+| harmful-action rate | 0.022 | ≤ 0.10 |
+| confirmation sources | 1,050 | ≥ 250 |
+| restoration harm reduction | 0.482 | ≥ 0.25 |
+| share of states restored | 0.669 | ≥ 0.03 |
+| restorations per category | 300 | ≥ 3 |
+| sequential headroom | 0.108 | ≥ 0.02 |
+| category-held-out folds | 7 of 7, lowest 0.014 (Copper_Stator) | each ≥ 0.01 |
+| selective risk | 0.085 | ≤ 0.10 |
+| coverage | 0.735 | ≥ 0.50 |
+
+Accuracy rose from 0.784 for one look to 0.844 for the policy; the cascade reached
+0.787.
+
+Two things limit how far this result reaches:
+- **Narrow margins.** The Copper_Stator fold passed by 0.004, and selective risk by
+  0.015.
+- **Selection.** Five designs explored the development pool, and g5 was chosen after
+  g4's calibration results were known. The hold-out was unread until the confirmation,
+  and it was read once, so the result itself is not selected. A second 3CAD design
+  could not be tested without new hold-out data.
+
+The confirmed policy is deployable as built. `activevision.deploy` exports it and runs
+it one capture at a time. On all 3,150 hold-out states its decisions matched the
+recorded outcomes, and 3,149 states matched in every respect
+(`artifacts/deploy_parity_cad3_g5.json`).
+
 ## 4. Scorecard
 
 | check | sealed evidence | best development evidence |
 |---|---|---|
-| gain over STOP | ✅ 0.081, VisA v5 | |
-| gain over the cascade | ✅ +0.016, VisA v5 | |
-| harmful-action rate | ✅ 3.7%, VisA v5 | |
-| sources | ✅ 252, VisA v5 | |
-| restoration harm reduction | none | 0.60, r1 |
-| restoration coverage | none | 22–80%, r1, m1 and 3CAD |
-| restorations per category | none | ≥ 85, r1 |
-| sequential headroom | none | about 0.19, m1 |
-| category-held-out folds | none | ❌ at best 4 of 7, 3CAD g2 |
-| selective risk | none | ⚠️ 0.080–0.114, 3CAD g2 (≤ 0.10 one way only) |
-| coverage | none | 0.77–0.89, 3CAD g2 |
+| gain over STOP | ✅ 0.081, VisA v5; ✅ 0.037, 3CAD g5 | |
+| gain over the cascade | ✅ +0.016, VisA v5; ✅ +0.037, 3CAD g5 | |
+| harmful-action rate | ✅ 3.7%, VisA v5; ✅ 2.2%, 3CAD g5 | |
+| sources | ✅ 252, VisA v5; ✅ 1,050, 3CAD g5 | |
+| restoration harm reduction | ✅ 0.482, 3CAD g5 | 0.60, r1 |
+| restoration coverage | ✅ 66.9%, 3CAD g5 | 22–80%, r1, m1 and 3CAD |
+| restorations per category | ✅ 300, 3CAD g5 | ≥ 85, r1 |
+| sequential headroom | ✅ 0.108, 3CAD g5 | about 0.19, m1 |
+| category-held-out folds | ✅ 7 of 7, 3CAD g5 | ❌ at best 4 of 7, 3CAD g2 |
+| selective risk | ✅ 0.085, 3CAD g5 | ⚠️ 0.080–0.114, 3CAD g2 (≤ 0.10 one way only) |
+| coverage | ✅ 0.735, 3CAD g5 | 0.77–0.89, 3CAD g2 |
 
-The restoration rows are met in development only alongside a gain too small (r1) or
-negative (m1, 3CAD) to pass the development rules.
+Before g5, the restoration rows were met in development only alongside a gain too
+small (r1) or negative (m1, 3CAD g1 and g2) to pass the development rules.
 
 ## 5. What can and cannot be claimed
 
@@ -319,14 +370,21 @@ Supported, within the stated scope:
    look lifted accuracy from 80.3% to 90.3% for about one first look's cost. A
    confidence cascade turns it into +0.074 over STOP. This is not sealed, and v5
    cannot credit it, because the cascade is v5's baseline.
+7. **Restoration in front of clean-trained looks, on 3CAD.** g5 passed all eleven
+   checks on a sealed hold-out (section 3.9). Within its scope, cheap restoration
+   chosen by capture condition improves inspection on unseen images, beats a tuned
+   cascade, holds up when the table is fitted without the tested category, and
+   supports automatic decisions at 8.5% error for 73.5% of captures.
 
 Not supported:
 - a trained RL controller;
-- restoration improving inspection on unseen images;
-- a policy beating a confidence cascade on 3CAD: in-sample bounds rule it out with
-  the current looks;
-- transfer to unseen categories or datasets;
-- autonomous deployment at a guaranteed error rate.
+- generative restoration paying for itself;
+- g5's result on other datasets, on other degradations, or on real rather than
+  synthetic low light and blur;
+- transfer of the classifiers themselves to unseen categories: each 3CAD category has
+  its own looks;
+- a policy beating a confidence cascade with degradation-trained looks: in-sample
+  bounds ruled it out for g1 and g2.
 
 ## 6. Limitations
 
@@ -346,19 +404,17 @@ Not supported:
 ## 7. Evidence still unread
 
 - 297 hold-out and 149 calibration sources on MPDD;
-- 300 hold-out sources on MVTec r1;
-- 1,050 hold-out and 840 calibration sources on 3CAD.
+- 300 hold-out sources on MVTec r1.
 
-Any further attempt should be pre-registered before it reads them. 3CAD already tried
-stronger and degradation-aware classifiers and a sharper second look. The candidates
-left:
-- real rather than synthetic degradation, where restoration has something to undo;
-- restoration decided from what the first look shows, not only from image
-  statistics;
-- a claim for the 3CAD resolution cascade itself, pre-registered apart from v5. v5
-  cannot credit it, because the cascade is v5's baseline.
+3CAD's 1,050 hold-out sources were read on 2026-11-09 by g5's confirmation, and its
+840 calibration sources were used by g3, g4 and g5. Neither can test another design.
 
-PPO stays behind the research gate.
+Any further attempt should be pre-registered before it reads the MPDD or MVTec pools.
+The candidates left:
+- real rather than synthetic degradation, on new 3CAD-like data;
+- g5's design on MPDD, whose hold-out is unread;
+- PPO, which the research gate now authorizes on 3CAD. It has not been started, and it
+  would need its own evaluation data.
 
 ## 8. Integrity record
 
@@ -366,9 +422,14 @@ PPO stays behind the research gate.
   - the MVTec frozen test, which the first estimator failed (the corrected re-test is
     regression evidence);
   - VisA v4, `NO_GO`;
-  - VisA v5, pass.
+  - VisA v5, pass;
+  - 3CAD g5, pass on all eleven checks. Its registry records one generation and one
+    evaluation reservation, and no earlier 3CAD registry records any.
 - **Development stops.** VisA v1 (at calibration), VisA v2, MVTec r1, MPDD m1, and
   3CAD g1 and g2.
+- **Sealed and never confirmed.** 3CAD g3 (the owner kept the hold-out unread) and
+  3CAD g4 (retired when g5 was sealed, by a rule fixed before any g5 calibration
+  outcome existed). Only one design could read the hold-out, and only g5 did.
 - **3CAD g1 restart.** g1's first run crashed when 16 data-loading workers exhausted
   the Windows paging file. It was restarted with 4, before any classifier or outcome
   existed, and the change is recorded in its design.
@@ -392,6 +453,9 @@ PPO stays behind the research gate.
 | MPDD m1 | `artifacts/mpdd_m1_development_result.json`, `artifacts/mpdd_m1_contract_amendment.json` |
 | 3CAD g1 | `artifacts/cad3_g1_development_result.json`, `artifacts/exploration/3cad_data_audit.json` |
 | 3CAD g2 | `artifacts/cad3_g2_development_result.json`, `artifacts/exploration/g2_development_bounds.json` |
+| 3CAD g3, g4 and g5 | their designs in `docs/superpowers/specs/`, each with dated results; `artifacts/exploration/g3_calibration_forecast.json`, `g4_holdout_forecast.json`, `g5_holdout_forecast.json` |
+| 3CAD g5 confirmation | `artifacts/cad3_g5_confirmation_result.json`, `artifacts/cad3_g5_confirmation_seal.json`, `artifacts/cad3_attempts_g5/` |
+| Deployment parity | `artifacts/deploy_parity_cad3_g5.json` |
 | Exploratory checks on used data | `artifacts/exploration/` |
 | Designs | `docs/superpowers/specs/` |
 | Gate | `configs/voi_protocol_v5.yaml`, `src/activevision/decision/gates.py` |

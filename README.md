@@ -1,15 +1,66 @@
 # ActiveVision
 
-Cost-aware visual inspection with gated generative restoration. An RL agent
-decides where to look, whether to invoke restoration (classical, GAN, or
-diffusion), and when to stop. It trades accuracy against compute and flags its
-own predictions as unreliable when restoration changes the answer.
+Cost-aware visual inspection. A policy decides, for each part image, whether to
+restore it, whether to look again at higher resolution, and whether to decide
+automatically or hand the part to a person. Every policy must pass a frozen gate on
+images it has never seen before it may be used.
 
-> **Status, 2026-11-08.** This describes the design, not what was established.
-> Selective re-inspection passed a sealed test on held-out VisA images. Restoration,
-> transfer to unseen categories and deployment safety did not pass, so the RL agent
-> was never authorized for training. Two attempts on 3CAD, a fourth dataset, stopped
-> in development. [REPORT.md](REPORT.md) gives the evidence.
+The project began as a reinforcement-learning design: an agent choosing where to look
+and when to call classical, GAN or diffusion restoration. That agent was never
+trained, because the cheaper policies had to pass the gate first. Most of this
+repository is the record of those experiments. The policy that did pass is a small
+table policy with cheap restoration, and it is the part you can run.
+
+> **Status, 2026-11-11.** One inspection policy has passed every check of the frozen
+> gate and is deployable: **3CAD g5** passed all eleven checks on a sealed hold-out of
+> 1,050 parts that no design had read (`CAD3_G5_RESEARCH_AND_DEPLOYMENT_GO`). The claim
+> covers seven 3CAD part categories under clean, low-light and blurred captures. It
+> does not cover other datasets or degradations, and the RL agent has not been
+> trained. [REPORT.md](REPORT.md) gives the evidence, including what did not pass.
+
+![The ActiveVision application sending an unsure decision to review](docs/images/app_review.png)
+
+## Use the confirmed policy
+
+The deployable policy recognises the capture condition, restores only when its table
+says so, looks at 128 px, looks again at 512 px when unsure, and sends decisions below
+its confidence threshold to a person. On the hold-out it decided 73.5% of captures
+automatically with 8.5% of those wrong, in about 10 ms per capture on an RTX 4050.
+It misses defects more often than it raises false alarms: read
+[the limits](docs/DEPLOYMENT.md#limits-of-the-claim) before relying on it.
+
+Export the policy from its sealed research artifacts. This refuses unless the seal
+still verifies and the recorded confirmation authorised deployment:
+
+```bash
+activevision export-bundle outputs/deploy/cad3_g5
+```
+
+Inspect one image, or a folder:
+
+```bash
+activevision inspect part.png --category Copper_Stator
+```
+
+```bash
+activevision inspect parts/ --category Copper_Stator --csv results.csv --audit audit.jsonl
+```
+
+Open the desktop application:
+
+```bash
+activevision gui
+```
+
+Build the Windows application (`dist/app/ActiveVision/ActiveVision.exe`):
+
+```bash
+py -3.14 packaging/build_exe.py
+```
+
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) covers the bundle, the application, the audit
+log and the limits of the claim. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows how
+research and deployment are wired together.
 
 ## Environment
 
@@ -38,10 +89,39 @@ py -3.14 -m pip install -e ".[rl,restoration,dev]"
 | `src/activevision/models/` | Backbone factory (MobileNetV3-Small default; ResNet18 / ViT-S / DeiT-S ablations) and the binary classifier |
 | `src/activevision/rl/` | Action space, reward, Gymnasium env, PPO, batched-inference seam |
 | `src/activevision/restoration/` | Tier 1 classical, Tier 2 spandrel, Tier 3 distilled latent diffusion, consistency scorer, gating |
-| `src/activevision/experiments/` | Baseline A, defect stats, the oracle-crop kill check |
+| `src/activevision/decision/` | The frozen gate, the protocol, selective thresholds and the earlier VOI policies |
+| `src/activevision/experiments/` | One runner per experiment, from the MVTec baselines to the VisA, MPDD and 3CAD designs |
+| `src/activevision/experiments/cad3_g*.py` | The pre-registered 3CAD designs; g5 is the confirmed one. Sealed: never edited. |
+| `src/activevision/deploy/` | Deployment: the hash-verified bundle, the inspector, the `activevision` command and the desktop application |
+| `packaging/` | Builds the Windows application |
 | `scripts/` | Preflight checklist, synthetic data, backbone benchmark |
 
-## Running it
+## Data and licences
+
+No dataset is included, and none is downloaded by this project's code.
+
+| dataset | terms | used for |
+|---|---|---|
+| MVTec AD | CC BY-NC-SA 4.0: non-commercial, with attribution | the first phases |
+| MPDD | CC BY-NC-SA 4.0 | the m1 restoration experiment |
+| VisA | see the dataset's own terms | the re-inspection experiments |
+| 3CAD (Yang et al., AAAI 2025) | **the authors state no licence** | the confirmed g5 policy |
+
+Because 3CAD has no stated licence, everything derived from it is for research and
+demonstration only until its authors say otherwise:
+- the g5 weights in the deployment bundle;
+- the sample images `export-bundle` copies into the bundle (`--samples 0` leaves them
+  out);
+- the two screenshots in `docs/images/`, which each show one 3CAD image.
+
+Do not share the bundle or the application folder outside that use, and do not make
+this repository public with those screenshots, without the authors' permission. This
+project's own code has no licence file yet; that choice is the owner's.
+
+## Research: running the earlier phases
+
+These commands belong to the MVTec phase that came before the gate. The 3CAD designs
+are run stage by stage, as their specs in `docs/superpowers/specs/` describe.
 
 ```bash
 py -3.14 scripts/make_synthetic_data.py

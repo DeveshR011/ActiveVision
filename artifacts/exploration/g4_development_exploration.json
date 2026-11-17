@@ -1,0 +1,469 @@
+{
+ "scope": "report-only exploration for g4; development, validation and training pools; never calibration or the hold-out (the g3 calibration forecast is recorded separately)",
+ "g1_population": {
+  "g3_fold_vs_validation_table_vs_in_sample": {
+   "Aluminum_Camera_Cover": {
+    "cascade": -0.0022,
+    "g3": 0.0253,
+    "val": 0.0322,
+    "own": 0.0322
+   },
+   "Aluminum_Ipad": {
+    "cascade": 0.0002,
+    "g3": 0.0294,
+    "val": 0.0262,
+    "own": 0.0456
+   },
+   "Aluminum_Middle_Frame": {
+    "cascade": -0.0279,
+    "g3": 0.021,
+    "val": 0.014,
+    "own": 0.0286
+   },
+   "Aluminum_New_Ipad": {
+    "cascade": -0.0063,
+    "g3": 0.0176,
+    "val": 0.017,
+    "own": 0.0266
+   },
+   "Aluminum_Pc": {
+    "cascade": 0.0008,
+    "g3": 0.0221,
+    "val": 0.0195,
+    "own": 0.0332
+   },
+   "Copper_Stator": {
+    "cascade": 0.0544,
+    "g3": 0.0507,
+    "val": 0.0828,
+    "own": 0.0983
+   },
+   "Iron_Stator": {
+    "cascade": 0.0036,
+    "g3": 0.0186,
+    "val": 0.0182,
+    "own": 0.0367
+   }
+  },
+  "fusion_min_fold": {
+   "0.0": 0.0176,
+   "0.3": 0.0165,
+   "0.5": 0.0168,
+   "0.7": 0.0178
+  },
+  "ceilings": {
+   "Aluminum_Camera_Cover": {
+    "oracle": 0.1006,
+    "own_axis": 0.032,
+    "fold_axis": 0.0267,
+    "own_condition": 0.0352,
+    "fold_condition": 0.03
+   },
+   "Aluminum_Ipad": {
+    "oracle": 0.1058,
+    "own_axis": 0.0463,
+    "fold_axis": 0.0278,
+    "own_condition": 0.052,
+    "fold_condition": 0.0307
+   },
+   "Aluminum_Middle_Frame": {
+    "oracle": 0.126,
+    "own_axis": 0.029,
+    "fold_axis": 0.0185,
+    "own_condition": 0.0339,
+    "fold_condition": 0.0024
+   },
+   "Aluminum_New_Ipad": {
+    "oracle": 0.0879,
+    "own_axis": 0.0249,
+    "fold_axis": 0.0185,
+    "own_condition": 0.0334,
+    "fold_condition": 0.0221
+   },
+   "Aluminum_Pc": {
+    "oracle": 0.1349,
+    "own_axis": 0.03,
+    "fold_axis": 0.0251,
+    "own_condition": 0.0339,
+    "fold_condition": 0.0179
+   },
+   "Copper_Stator": {
+    "oracle": 0.2614,
+    "own_axis": 0.0965,
+    "fold_axis": 0.0262,
+    "own_condition": 0.1123,
+    "fold_condition": 0.0531
+   },
+   "Iron_Stator": {
+    "oracle": 0.1508,
+    "own_axis": 0.0389,
+    "fold_axis": 0.0272,
+    "own_condition": 0.0465,
+    "fold_condition": 0.0272
+   }
+  },
+  "cheap_gates": {
+   "g3": {
+    "price": 0.1014,
+    "axis_accuracy": 0.839,
+    "min_fold": 0.0177,
+    "mean_fold": 0.0264
+   },
+   "hist_lap_300_6": {
+    "price": 0.0591,
+    "axis_accuracy": 0.7384,
+    "min_fold": 0.0143,
+    "mean_fold": 0.0243
+   },
+   "hist_lap_100_3": {
+    "price": 0.0443,
+    "axis_accuracy": 0.6974,
+    "min_fold": 0.0104,
+    "mean_fold": 0.0226
+   },
+   "hist_lap_sharp_100_3": {
+    "price": 0.0588,
+    "axis_accuracy": 0.7298,
+    "min_fold": 0.0178,
+    "mean_fold": 0.0259
+   },
+   "hist_100_3": {
+    "price": 0.0304,
+    "axis_accuracy": 0.6018,
+    "min_fold": -0.005,
+    "mean_fold": 0.0168
+   }
+  }
+ },
+ "severity_probe": {
+  "sample": "40 normal + 20 anomalous development sources per category, first look only, weighted to 1/3 anomalous",
+  "loss_mean_over_categories": {
+   "blur": {
+    "1": -0.0095,
+    "2": -0.0,
+    "3": 0.0048,
+    "4": 0.0643,
+    "5": 0.0976
+   },
+   "downsample": {
+    "1": -0.0095,
+    "2": -0.0048,
+    "3": -0.0071,
+    "4": 0.0024,
+    "5": 0.0643
+   },
+   "jpeg": {
+    "1": 0.0024,
+    "2": 0.0071,
+    "3": -0.0,
+    "4": 0.0071,
+    "5": 0.0786
+   },
+   "lowlight": {
+    "1": 0.069,
+    "2": 0.1381,
+    "3": 0.1786,
+    "4": 0.1952,
+    "5": 0.1929
+   },
+   "noise": {
+    "1": 0.0,
+    "2": -0.0048,
+    "3": 0.0167,
+    "4": 0.031,
+    "5": 0.069
+   }
+  },
+  "task2_gain_mean_over_categories": {
+   "blur": {
+    "1": -0.0024,
+    "2": 0.0024,
+    "3": -0.0024,
+    "4": 0.031,
+    "5": 0.031
+   },
+   "downsample": {
+    "1": -0.0048,
+    "2": 0.0024,
+    "3": -0.0071,
+    "4": 0.0071,
+    "5": 0.0048
+   },
+   "jpeg": {
+    "1": -0.0095,
+    "2": -0.0024,
+    "3": -0.0071,
+    "4": -0.0024,
+    "5": 0.0071
+   },
+   "lowlight": {
+    "1": 0.0452,
+    "2": 0.119,
+    "3": 0.1524,
+    "4": 0.1667,
+    "5": 0.131
+   },
+   "noise": {
+    "1": 0.0,
+    "2": -0.0167,
+    "3": -0.0143,
+    "4": 0.0048,
+    "5": 0.019
+   }
+  }
+ },
+ "narrowed_one_to_six": {
+  "gain_over_stop": 0.0506,
+  "gain_over_cascade_at_mix": 0.0491,
+  "harm_at_half_anomalous": 0.0291,
+  "restoration_rate": 0.8566,
+  "restoration_harm_reduction": 0.2162,
+  "min_restorations_per_category": 1074,
+  "sequential_oracle_gain": 0.1203,
+  "report_only_gain_over_best_fixed": 0.0093,
+  "failed": [
+   "restoration_harm_reduction",
+   "leave_one_category_out"
+  ],
+  "loco_gain_over_stop": {
+   "Aluminum_Camera_Cover": 0.067,
+   "Aluminum_Ipad": 0.0508,
+   "Aluminum_Middle_Frame": 0.0514,
+   "Aluminum_New_Ipad": 0.0826,
+   "Aluminum_Pc": 0.0458,
+   "Copper_Stator": 0.0014,
+   "Iron_Stator": 0.0502
+  },
+  "deployment_halves": [
+   {
+    "evaluation_coverage": 0.5668,
+    "evaluation_selective_risk": 0.0725
+   },
+   {
+    "evaluation_coverage": 0.5623,
+    "evaluation_selective_risk": 0.0753
+   }
+  ],
+  "table": {
+   "blur": [
+    "classical:unsharp",
+    "none",
+    0.5
+   ],
+   "clean": [
+    "none",
+    "none",
+    0.7
+   ],
+   "lowlight": [
+    "task2",
+    "none",
+    0.5
+   ]
+  },
+  "fold_by_axis": {
+   "Aluminum_Camera_Cover": {
+    "blur": 0.0162,
+    "clean": 0.0036,
+    "lowlight": 0.139
+   },
+   "Aluminum_Ipad": {
+    "blur": -0.0078,
+    "clean": 0.0234,
+    "lowlight": 0.1186
+   },
+   "Aluminum_Middle_Frame": {
+    "blur": 0.018,
+    "clean": -0.0223,
+    "lowlight": 0.1094
+   },
+   "Aluminum_New_Ipad": {
+    "blur": 0.0388,
+    "clean": 0.0502,
+    "lowlight": 0.1372
+   },
+   "Aluminum_Pc": {
+    "blur": 0.002,
+    "clean": -0.0356,
+    "lowlight": 0.1168
+   },
+   "Copper_Stator": {
+    "blur": -0.0044,
+    "clean": 0.1174,
+    "lowlight": -0.0314
+   },
+   "Iron_Stator": {
+    "blur": 0.0182,
+    "clean": 0.0239,
+    "lowlight": 0.0909
+   }
+  },
+  "bootstrap": {
+   "p_all_folds_ge_0.01": 0.2255,
+   "p_all_folds_ge_0.015": 0.122
+  },
+  "axis_accuracy": 0.9988,
+  "gate_price": 0.1021
+ },
+ "fault_balanced": {
+  "gain_over_stop": 0.0503,
+  "gain_over_cascade_at_mix": 0.0498,
+  "harm_at_half_anomalous": 0.027,
+  "restoration_rate": 0.6672,
+  "restoration_harm_reduction": 0.3285,
+  "min_restorations_per_category": 359,
+  "sequential_oracle_gain": 0.1075,
+  "report_only_gain_over_best_fixed": 0.0245,
+  "failed": [],
+  "loco_gain_over_stop": {
+   "Aluminum_Camera_Cover": 0.0591,
+   "Aluminum_Ipad": 0.0434,
+   "Aluminum_Middle_Frame": 0.0478,
+   "Aluminum_New_Ipad": 0.0572,
+   "Aluminum_Pc": 0.0709,
+   "Copper_Stator": 0.0472,
+   "Iron_Stator": 0.036
+  },
+  "deployment_halves": [
+   {
+    "evaluation_coverage": 0.6731,
+    "evaluation_selective_risk": 0.0744
+   },
+   {
+    "evaluation_coverage": 0.6386,
+    "evaluation_selective_risk": 0.0676
+   }
+  ],
+  "table": {
+   "blur": [
+    "classical:unsharp",
+    "none",
+    0.5
+   ],
+   "clean": [
+    "none",
+    "none",
+    0.8
+   ],
+   "lowlight": [
+    "task2",
+    "none",
+    0.5
+   ]
+  },
+  "fold_by_axis": {
+   "Aluminum_Camera_Cover": {
+    "blur": 0.0199,
+    "clean": -0.0038,
+    "lowlight": 0.1612
+   },
+   "Aluminum_Ipad": {
+    "blur": -0.0023,
+    "clean": 0.0157,
+    "lowlight": 0.1168
+   },
+   "Aluminum_Middle_Frame": {
+    "blur": 0.0366,
+    "clean": -0.0156,
+    "lowlight": 0.1223
+   },
+   "Aluminum_New_Ipad": {
+    "blur": 0.0199,
+    "clean": 0.0015,
+    "lowlight": 0.1501
+   },
+   "Aluminum_Pc": {
+    "blur": 0.02,
+    "clean": 0.0427,
+    "lowlight": 0.1501
+   },
+   "Copper_Stator": {
+    "blur": -0.0189,
+    "clean": 0.1883,
+    "lowlight": -0.0277
+   },
+   "Iron_Stator": {
+    "blur": 0.0199,
+    "clean": -0.0176,
+    "lowlight": 0.1057
+   }
+  },
+  "bootstrap": {
+   "p_all_folds_ge_0.01": 0.9275,
+   "p_all_folds_ge_0.015": 0.8705
+  },
+  "axis_accuracy": 0.9989,
+  "gate_price": 0.1021,
+  "holdout_size_bootstrap": {
+   "draws": 4000,
+   "seed": 20261109,
+   "per_category_sample": "100 normal + 50 anomalous",
+   "gate_price": 0.1021,
+   "categories": {
+    "Aluminum_Camera_Cover": {
+     "fold_at_mix": 0.0591,
+     "spread_sd": 0.012,
+     "interval_95": [
+      0.0359,
+      0.083
+     ]
+    },
+    "Aluminum_Ipad": {
+     "fold_at_mix": 0.0434,
+     "spread_sd": 0.0114,
+     "interval_95": [
+      0.0209,
+      0.066
+     ]
+    },
+    "Aluminum_Middle_Frame": {
+     "fold_at_mix": 0.0478,
+     "spread_sd": 0.0139,
+     "interval_95": [
+      0.0216,
+      0.0752
+     ]
+    },
+    "Aluminum_New_Ipad": {
+     "fold_at_mix": 0.0572,
+     "spread_sd": 0.0108,
+     "interval_95": [
+      0.036,
+      0.0782
+     ]
+    },
+    "Aluminum_Pc": {
+     "fold_at_mix": 0.0709,
+     "spread_sd": 0.0142,
+     "interval_95": [
+      0.0424,
+      0.0984
+     ]
+    },
+    "Copper_Stator": {
+     "fold_at_mix": 0.0472,
+     "spread_sd": 0.0153,
+     "interval_95": [
+      0.0174,
+      0.0775
+     ]
+    },
+    "Iron_Stator": {
+     "fold_at_mix": 0.036,
+     "spread_sd": 0.0135,
+     "interval_95": [
+      0.0089,
+      0.0617
+     ]
+    }
+   },
+   "p_all_seven_ge_0.01": 0.9605,
+   "p_all_seven_ge_0.015": 0.9067,
+   "p_all_seven_ge_0.01_if_every_fold_falls_by": {
+    "0.01": 0.805,
+    "0.02": 0.459,
+    "0.03": 0.0975
+   }
+  }
+ }
+}

@@ -1,0 +1,381 @@
+{
+ "schema": "cad3_g3_exploration_v1",
+ "population": "g1 development pool only (1,260 sources, 13,860 states)",
+ "status": "report-only exploration; heavily forked; not evidence",
+ "common": {
+  "menu": [
+   "none",
+   "classical:clahe",
+   "classical:unsharp",
+   "classical:bilateral",
+   "classical:default",
+   "task2"
+  ],
+  "gate_price_units": 0.1003,
+  "gate": "features_v3 statistics + HistGB(300, depth 6) recogniser, vectorised",
+  "task2_price_units": 0.497,
+  "second_look_price_units": 1.088,
+  "review_target": 0.085,
+  "loco_margin": 0.015,
+  "category_fold_floor_frozen_v5": 0.01
+ },
+ "designs": {
+  "task2, no recalibration, global table, one tau": {
+   "gain_over_stop": 0.0195,
+   "gain_over_cascade_at_mix": 0.0197,
+   "harm_at_half_anomalous": 0.028,
+   "restoration_rate": 0.3825,
+   "restoration_harm_reduction": 0.3383,
+   "min_restored_per_category": 734,
+   "headroom": 0.1415,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0249,
+    "Aluminum_Ipad": 0.0278,
+    "Aluminum_Middle_Frame": 0.0029,
+    "Aluminum_New_Ipad": 0.0165,
+    "Aluminum_Pc": 0.0095,
+    "Copper_Stator": 0.0017,
+    "Iron_Stator": 0.0189
+   },
+   "deployment": [
+    {
+     "evaluation_coverage": 0.679,
+     "evaluation_selective_risk": 0.0785
+    },
+    {
+     "evaluation_coverage": 0.682,
+     "evaluation_selective_risk": 0.0744
+    }
+   ],
+   "restorations_used": {
+    "none": 8558,
+    "task2": 2537,
+    "classical:unsharp": 2484,
+    "classical:bilateral": 281
+   },
+   "failed": [
+    "leave_one_category_out"
+   ]
+  },
+  "task2, restored looks recalibrated (Platt), global": {
+   "gain_over_stop": 0.0332,
+   "gain_over_cascade_at_mix": 0.0334,
+   "harm_at_half_anomalous": 0.0652,
+   "restoration_rate": 0.9102,
+   "restoration_harm_reduction": 0.1802,
+   "min_restored_per_category": 1764,
+   "headroom": 0.143,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0383,
+    "Aluminum_Ipad": 0.0306,
+    "Aluminum_Middle_Frame": -0.0044,
+    "Aluminum_New_Ipad": 0.0276,
+    "Aluminum_Pc": 0.0099,
+    "Copper_Stator": 0.0787,
+    "Iron_Stator": 0.0168
+   },
+   "deployment": [
+    {
+     "evaluation_coverage": 0.7198,
+     "evaluation_selective_risk": 0.0765
+    },
+    {
+     "evaluation_coverage": 0.7271,
+     "evaluation_selective_risk": 0.077
+    }
+   ],
+   "restorations_used": {
+    "classical:unsharp": 8557,
+    "task2": 2537,
+    "classical:bilateral": 1521,
+    "none": 1245
+   },
+   "failed": [
+    "harm_at_half_anomalous",
+    "restoration_harm_reduction",
+    "leave_one_category_out"
+   ]
+  },
+  "task2, restored looks recalibrated (shift), global": {
+   "gain_over_stop": 0.0297,
+   "gain_over_cascade_at_mix": 0.0298,
+   "harm_at_half_anomalous": 0.0611,
+   "restoration_rate": 0.8677,
+   "restoration_harm_reduction": 0.1993,
+   "min_restored_per_category": 1668,
+   "headroom": 0.148,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0297,
+    "Aluminum_Ipad": 0.03,
+    "Aluminum_Middle_Frame": 0.009,
+    "Aluminum_New_Ipad": 0.0299,
+    "Aluminum_Pc": 0.0024,
+    "Copper_Stator": 0.055,
+    "Iron_Stator": 0.0189
+   },
+   "deployment": [
+    {
+     "evaluation_coverage": 0.7226,
+     "evaluation_selective_risk": 0.0888
+    },
+    {
+     "evaluation_coverage": 0.663,
+     "evaluation_selective_risk": 0.0682
+    }
+   ],
+   "restorations_used": {
+    "classical:unsharp": 8482,
+    "task2": 2537,
+    "none": 1834,
+    "classical:bilateral": 1007
+   },
+   "failed": [
+    "harm_at_half_anomalous",
+    "restoration_harm_reduction",
+    "leave_one_category_out"
+   ]
+  },
+  "task2, every look recalibrated (Platt, pooled), global": {
+   "gain_over_stop": 0.0231,
+   "gain_over_cascade_at_mix": 0.017,
+   "harm_at_half_anomalous": 0.0248,
+   "restoration_rate": 0.5984,
+   "restoration_harm_reduction": 0.4422,
+   "min_restored_per_category": 1140,
+   "headroom": 0.1163,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0298,
+    "Aluminum_Ipad": 0.0302,
+    "Aluminum_Middle_Frame": 0.0105,
+    "Aluminum_New_Ipad": 0.0224,
+    "Aluminum_Pc": 0.0284,
+    "Copper_Stator": -0.0107,
+    "Iron_Stator": 0.019
+   },
+   "deployment": [
+    {
+     "evaluation_coverage": 0.734,
+     "evaluation_selective_risk": 0.0802
+    },
+    {
+     "evaluation_coverage": 0.7042,
+     "evaluation_selective_risk": 0.0737
+    }
+   ],
+   "restorations_used": {
+    "classical:unsharp": 5757,
+    "none": 5566,
+    "task2": 2537
+   },
+   "failed": [
+    "leave_one_category_out"
+   ]
+  },
+  "task2, every look recalibrated (shift, pooled), global": {
+   "gain_over_stop": 0.0236,
+   "gain_over_cascade_at_mix": 0.0171,
+   "harm_at_half_anomalous": 0.0201,
+   "restoration_rate": 0.4852,
+   "restoration_harm_reduction": 0.4224,
+   "min_restored_per_category": 925,
+   "headroom": 0.1198,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0258,
+    "Aluminum_Ipad": 0.0279,
+    "Aluminum_Middle_Frame": 0.018,
+    "Aluminum_New_Ipad": 0.014,
+    "Aluminum_Pc": 0.0252,
+    "Copper_Stator": -0.0102,
+    "Iron_Stator": 0.0219
+   },
+   "deployment": [
+    {
+     "evaluation_coverage": 0.7273,
+     "evaluation_selective_risk": 0.081
+    },
+    {
+     "evaluation_coverage": 0.6867,
+     "evaluation_selective_risk": 0.0719
+    }
+   ],
+   "restorations_used": {
+    "none": 7135,
+    "classical:unsharp": 4188,
+    "task2": 2537
+   },
+   "failed": [
+    "leave_one_category_out"
+   ]
+  },
+  "task2, every look recalibrated (Platt, by recognised axis), global": {
+   "gain_over_stop": 0.0238,
+   "gain_over_cascade_at_mix": 0.0192,
+   "harm_at_half_anomalous": 0.026,
+   "restoration_rate": 0.5984,
+   "restoration_harm_reduction": 0.3169,
+   "min_restored_per_category": 1140,
+   "headroom": 0.1194,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0374,
+    "Aluminum_Ipad": 0.0291,
+    "Aluminum_Middle_Frame": -0.0331,
+    "Aluminum_New_Ipad": 0.0233,
+    "Aluminum_Pc": 0.0087,
+    "Copper_Stator": 0.0257,
+    "Iron_Stator": 0.0229
+   },
+   "deployment": [
+    {
+     "evaluation_coverage": 0.775,
+     "evaluation_selective_risk": 0.0792
+    },
+    {
+     "evaluation_coverage": 0.7524,
+     "evaluation_selective_risk": 0.073
+    }
+   ],
+   "restorations_used": {
+    "classical:unsharp": 5757,
+    "none": 5566,
+    "task2": 2537
+   },
+   "failed": [
+    "leave_one_category_out"
+   ]
+  },
+  "task2, every look recalibrated (shift, pooled), per-condition table, pooled mean": {
+   "gain_over_stop": 0.0275,
+   "gain_over_cascade_at_mix": 0.0209,
+   "harm_at_half_anomalous": 0.0269,
+   "restoration_rate": 0.5209,
+   "restoration_harm_reduction": 0.434,
+   "min_restored_per_category": 1002,
+   "headroom": 0.116,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0253,
+    "Aluminum_Ipad": 0.0335,
+    "Aluminum_Middle_Frame": 0.0097,
+    "Aluminum_New_Ipad": 0.0183,
+    "Aluminum_Pc": 0.0148,
+    "Copper_Stator": 0.0318,
+    "Iron_Stator": 0.0231
+   },
+   "deployment": [
+    {
+     "evaluation_coverage": 0.7519,
+     "evaluation_selective_risk": 0.0795
+    },
+    {
+     "evaluation_coverage": 0.724,
+     "evaluation_selective_risk": 0.0744
+    }
+   ],
+   "restorations_used": {
+    "none": 6640,
+    "classical:unsharp": 4683,
+    "task2": 2537
+   },
+   "failed": [
+    "leave_one_category_out"
+   ]
+  },
+  "task2, every look recalibrated (Platt, pooled), per-condition table, pooled mean": {
+   "gain_over_stop": 0.0237,
+   "gain_over_cascade_at_mix": 0.0176,
+   "harm_at_half_anomalous": 0.0306,
+   "restoration_rate": 0.5572,
+   "restoration_harm_reduction": 0.4205,
+   "min_restored_per_category": 1065,
+   "headroom": 0.1157,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.0236,
+    "Aluminum_Ipad": 0.0314,
+    "Aluminum_Middle_Frame": -0.0115,
+    "Aluminum_New_Ipad": 0.0251,
+    "Aluminum_Pc": 0.0156,
+    "Copper_Stator": 0.0038,
+    "Iron_Stator": 0.0173
+   },
+   "deployment": [
+    {
+     "evaluation_coverage": 0.7574,
+     "evaluation_selective_risk": 0.0826
+    },
+    {
+     "evaluation_coverage": 0.7105,
+     "evaluation_selective_risk": 0.0713
+    }
+   ],
+   "restorations_used": {
+    "none": 6137,
+    "classical:unsharp": 5186,
+    "task2": 2537
+   },
+   "failed": [
+    "leave_one_category_out"
+   ]
+  },
+  "task2, every look recalibrated (shift, pooled), per-condition table, trimmed mean (g3 draft)": {
+   "gain_over_stop": 0.0249,
+   "gain_over_cascade_at_mix": 0.0184,
+   "harm_at_half_anomalous": 0.0204,
+   "restoration_rate": 0.5105,
+   "restoration_harm_reduction": 0.4432,
+   "min_restored_per_category": 984,
+   "headroom": 0.1185,
+   "loco": {
+    "Aluminum_Camera_Cover": 0.026,
+    "Aluminum_Ipad": 0.0301,
+    "Aluminum_Middle_Frame": 0.0217,
+    "Aluminum_New_Ipad": 0.0183,
+    "Aluminum_Pc": 0.0228,
+    "Copper_Stator": 0.0514,
+    "Iron_Stator": 0.0193
+   },
+   "deployment": [
+    {
+     "evaluation_coverage": 0.7558,
+     "evaluation_selective_risk": 0.0806
+    },
+    {
+     "evaluation_coverage": 0.732,
+     "evaluation_selective_risk": 0.074
+    }
+   ],
+   "restorations_used": {
+    "none": 6784,
+    "classical:unsharp": 4539,
+    "task2": 2537
+   },
+   "failed": []
+  }
+ },
+ "bootstrap_g3_draft": {
+  "method": "per category, 4,000 draws of 100 normal + 50 anomalous development sources with replacement, held-out-category policy",
+  "by_gate_price": {
+   "0.1003": {
+    "all_ge_0.01": 0.705,
+    "all_ge_0.015": 0.321
+   },
+   "0.13": {
+    "all_ge_0.01": 0.604,
+    "all_ge_0.015": 0.219
+   },
+   "0.16": {
+    "all_ge_0.01": 0.482,
+    "all_ge_0.015": 0.129
+   }
+  },
+  "median_table_instead": {
+   "all_ge_0.01": 0.017,
+   "all_ge_0.015": 0.001
+  }
+ },
+ "earlier_exploration": "outputs/exploration/clean_pilot/summary_g3_pilot.json (gitignored): classical-only, exposure, L1 and task v1 restorers, recogniser variants, before the recogniser was priced",
+ "pricing_findings": {
+  "sklearn_single_row_predict_units": 16.37,
+  "vectorised_depth6_gate_units": 0.1003,
+  "vectorised_unlimited_depth_gate_units": 0.1689,
+  "statistics_only_units": 0.0501
+ }
+}

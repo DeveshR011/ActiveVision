@@ -1,0 +1,75 @@
+{
+ "pool": "calibration (840 sources, 9,240 states)",
+ "report_only": true,
+ "categories": {
+  "Aluminum_Camera_Cover": {
+   "fold_gain": 0.02051898600453135,
+   "interval_95": [
+    0.0036294308493918415,
+    0.03549485427693951
+   ],
+   "p_calibration_resample_ge_.01": 0.8865,
+   "p_holdout_fold_ge_.01_normal_approx": 0.8317423081565823
+  },
+  "Aluminum_Ipad": {
+   "fold_gain": 0.043880145125073385,
+   "interval_95": [
+    0.02499356745237362,
+    0.06362477603996762
+   ],
+   "p_calibration_resample_ge_.01": 1.0,
+   "p_holdout_fold_ge_.01_normal_approx": 0.9950417432497594
+  },
+  "Aluminum_Middle_Frame": {
+   "fold_gain": 0.00771013650464731,
+   "interval_95": [
+    -0.01606810931109398,
+    0.029517207617848505
+   ],
+   "p_calibration_resample_ge_.01": 0.4385,
+   "p_holdout_fold_ge_.01_normal_approx": 0.44094453411971335
+  },
+  "Aluminum_New_Ipad": {
+   "fold_gain": 0.015331266897112136,
+   "interval_95": [
+    -0.001046441080208684,
+    0.031540676892048
+   ],
+   "p_calibration_resample_ge_.01": 0.733,
+   "p_holdout_fold_ge_.01_normal_approx": 0.6830205822397079
+  },
+  "Aluminum_Pc": {
+   "fold_gain": 0.02773812517844116,
+   "interval_95": [
+    0.0051713760319687906,
+    0.05096047335328691
+   ],
+   "p_calibration_resample_ge_.01": 0.935,
+   "p_holdout_fold_ge_.01_normal_approx": 0.8767389990674581
+  },
+  "Copper_Stator": {
+   "fold_gain": 0.01732575000469274,
+   "interval_95": [
+    -0.014355185524814344,
+    0.04926690468708683
+   ],
+   "p_calibration_resample_ge_.01": 0.677,
+   "p_holdout_fold_ge_.01_normal_approx": 0.6321081108665851
+  },
+  "Iron_Stator": {
+   "fold_gain": -0.009291929092492868,
+   "interval_95": [
+    -0.0333895021049428,
+    0.013836070563206827
+   ],
+   "p_calibration_resample_ge_.01": 0.0605,
+   "p_holdout_fold_ge_.01_normal_approx": 0.127595536753488
+  }
+ },
+ "gain_over_stop": 0.016990001879570896,
+ "gain_over_cascade": 0.005716977658622859,
+ "harmful_action_rate": 0.03051948051948052,
+ "p_holdout_gain_over_cascade_ge_.005_normal_approx": 0.5527498594412857,
+ "p_holdout_all_seven_folds_normal_approx_independent": 0.01762564503293477,
+ "method": "normal approximation: calibration mean as the estimate, variance of the calibration mean plus the hold-out sampling variance (150 sources per category, 1,050 overall); categories treated as independent"
+}
