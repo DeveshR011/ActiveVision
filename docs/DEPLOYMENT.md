@@ -71,7 +71,7 @@ The timings come from the parity runs (`artifacts/deploy_parity_cad3_g5.json` an
   called normal (146 of 704); among those on normal captures, 3.2% were called
   anomalous (51 of 1,612). Where a missed defect costs more than a false alarm,
   inspect with the critical-part switch. A design that halves missed defects at a
-  smaller cost in coverage is drafted in
+  smaller cost in coverage is pre-registered as g6 in
   `docs/superpowers/specs/2026-11-17-cad3-g6-design.md`. It needs new data to be tested.
 - **Uneven across categories and conditions.** The automatic error rate was 12.6% on
   Iron_Stator and 10.1% on blurred captures, against 5.8% on Aluminum_New_Ipad and 7.4%
