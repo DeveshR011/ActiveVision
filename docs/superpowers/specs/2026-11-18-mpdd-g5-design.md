@@ -490,3 +490,73 @@ Each item names the choice made, then the alternative not taken.
 11. **No tuning on MPDD outcomes.** w = 0.7, κ = 0.7, the table rule and g1's pooled
     margins keep their 3CAD values. The owner decides on confirmation with the
     development bootstrap and calibration forecast in hand.
+
+## Result, 2026-11-18: `DEVELOPMENT_NO_GO`
+
+MPDD g5 stopped at its development rules. Nothing was sealed. No calibration or hold-out
+image was scored, and `confirm` cannot run. Record:
+`artifacts/mpdd_g5_development_result.json`. Runner: commit `d88b799`.
+
+**No change after pre-registration.** The runner implements the design as written.
+Details the design left open:
+- The look flip seed is `clean_pilot.py`'s (20261108), and the recogniser table seed is
+  g4's (20261109).
+- Category `i` (alphabetical) bootstraps from `default_rng([20261118, i])`.
+
+**What ran, in order.**
+
+| stage | result |
+|---|---|
+| plan | m1's plan bound by hash. Its pool sizes match section C exactly. |
+| audit | `AUDIT_PASS`. All 1,346 files are 1024 × 1024, so nothing was excluded. The hold-out keeps 297 sources at mix 84 / 297. Near-copies were recorded, not excluded: 9 groups of 2 or 3 sources (7 `bracket_white`, 2 `bracket_black`). 8 groups span pools, 3 include a hold-out source, and 1 spans labels (a calibration normal and a development anomaly). |
+| costs | Recogniser on 493 × 7 = 3,451 training states. Gate price 0.0732, against 0.074 on 3CAD. Priced before any scoring. |
+| train | 12 looks, the last of 30 epochs each, on 92 to 189 training sources with 60 positives per category. |
+| run | 366 validation and 855 development states |
+| fit | `DEVELOPMENT_NO_GO` |
+
+**The looks are much stronger than m1's.** STOP's 128 px look was right on 83.5% of
+development states, against m1's 71.8%. On clean development states its AUROC was at
+least 0.97 in four categories, 0.92 in `bracket_white` and 0.79 in `bracket_black`.
+Recalibration was cross-fitted as section D sets out.
+
+**Development rules, out of fold.**
+
+| rule | required | MPDD g5 | |
+|---|---|---|---|
+| harm, reweighted to 50% anomalous | ≤ 0.05 | 0.007 | pass |
+| gain over the cascade at the hold-out mix | ≥ 0.015 | −0.006 | **fail** |
+| restoration rate | ≥ 5% | 6.7% | pass |
+| restorations fix more than they break, net utility > 0 | required | fixed 0%, broke 1.8%, net −0.020 | **fail** |
+| restoration harm reduction | ≥ 0.25 | 0.64 | pass |
+| restored states in every category | ≥ 10 | 7 | **fail** |
+| sequential headroom | ≥ 0.03 | 0.115 | pass |
+| category folds, 95% upper bound | ≥ 0.015 each | all six below, highest −0.0002 (`connector`) | **fail** |
+| deployment feasibility | both halves | one half supported no threshold; the other covered 0.44 | **fail** |
+
+The policy's gain over STOP was −0.006. The cascade's τ was 0.5 in every fold, so it
+never took a second look, and its gain over STOP was 0. The policy restored 57 states,
+all with unsharp masking, and fixed none of them. It also paid the gate's 0.0037 on
+every state. Every category-fold point estimate was negative (−0.004 to −0.044).
+
+**Why, report-only, computed after the stop from development alone.** Fit the shifts on
+validation and all of development, then pick each axis's best candidate on the same
+states it is scored on. That optimistic ceiling for any per-axis table still ends
+0.0009 below STOP after the gate.
+
+| axis | STOP, 128 px | best restored first look | 512 px second look, unrestored |
+|---|---|---|---|
+| clean | 0.902 | none | 0.909 |
+| blur | 0.870 | unsharp 0.874 | 0.811 |
+| low light | 0.786 | CLAHE and default 0.779, `task2_fused` 0.775 | 0.621 |
+
+On MPDD no restoration improves the 128 px look under low light, including 3CAD's
+`task2`. Under degradation the clean-trained 512 px looks lose more than the 128 px
+view does. Neither restoration nor a second look pays its price, so the design has
+nothing to sell on MPDD at the frozen cost weight. That answers the question this
+design asked: **g5's design does not carry to MPDD with clean-trained looks.**
+
+**What this leaves.**
+- MPDD's hold-out (297 sources) and calibration pool (149) are still unscored. The audit
+  read their headers and 16 × 16 thumbnails. Any later MPDD design must disclose both
+  m1's and MPDD g5's development stops, and this section's diagnosis.
+- 3CAD g5's result is untouched.
