@@ -412,6 +412,11 @@ Not supported:
 Any further attempt should be pre-registered before it reads the MPDD or MVTec pools.
 The candidates left:
 - real rather than synthetic degradation, on new 3CAD-like data;
+- fewer missed defects. g5 passed automatically 13.9% of anomalous captures. A draft g6
+  (`docs/superpowers/specs/2026-11-17-cad3-g6-design.md`, not approved) keeps g5 and
+  gives NORMAL and ANOMALOUS calls their own review thresholds. On development data it
+  roughly halves that rate, at about 0.59 automatic coverage instead of 0.73. It
+  needs new labelled 3CAD-like data to be tested;
 - g5's design on MPDD, whose hold-out is unread;
 - PPO, which the research gate now authorizes on 3CAD. It has not been started, and it
   would need its own evaluation data.
