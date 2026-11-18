@@ -287,6 +287,11 @@ This copies every file the g5 seal, the g5 plan or the g4 plan binds, the g4 and
 stage folders, the seal and both bundles into a new folder, then re-hashes every copy.
 Use a different disk from the repository's, and keep one copy off the machine.
 
+The off-machine copy of the 2026-11-17 backup is the draft release
+`sealed-backup-2026-11-17` of this private repository. Its notes say how to restore from
+it. Only people who can push to the repository can see a draft release, and it stays a
+draft if the repository is made public. Never publish it, because 3CAD has no licence.
+
 ```bash
 py -3.14 -I -m activevision.repro verify E:/ActiveVision-backup
 ```
