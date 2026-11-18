@@ -7,7 +7,11 @@ decision, confidence, cost and review verdict are compared with the recorded one
 under mixed precision, so probabilities can differ in the third decimal; a state whose confidence sits that close to a
 threshold may take a different path.
 
+Either runtime: a PyTorch bundle runs on the GPU when there is one, an ONNX bundle on ONNX Runtime (the CPU here).
+
 Run from the repository root: py -3.14 -I scripts/deploy/parity.py <bundle> <out.json>
+    artifacts/deploy_parity_cad3_g5.json        outputs/deploy/cad3_g5       (PyTorch)
+    artifacts/deploy_parity_cad3_g5_onnx.json   outputs/deploy/cad3_g5_onnx  (ONNX)
 """
 import json
 import sys

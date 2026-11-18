@@ -1,0 +1,156 @@
+{
+ "scope": "exploration on g4's development ledger under g5's policy; report-only, fits nothing that is kept",
+ "states": 3780,
+ "sources": 1260,
+ "anomalous_share": 0.3333333333333333,
+ "g5_review_threshold": 0.16,
+ "g5_as_confirmed": {
+  "coverage": 0.7264550264550265,
+  "automatic_error_rate": 0.08266569555717407,
+  "escape_rate": 0.1388888888888889,
+  "missed_among_automatic_anomalous": 0.214987714987715,
+  "false_alarm_among_automatic_normal_parts": 0.026915113871635612
+ },
+ "by_target": {
+  "0.02": {
+   "whole_development": {
+    "t_normal": 0.01,
+    "t_anomalous": 0.32,
+    "coverage": 0.3970899470899471,
+    "automatic_error_rate": 0.072618254497002,
+    "escape_rate": 0.011904761904761904,
+    "missed_among_automatic_anomalous": 0.01937984496124031,
+    "false_alarm_among_automatic_normal_parts": 0.12929848693259974
+   },
+   "fit_on_half_0_judged_on_half_1": {
+    "t_normal": 0.01,
+    "t_anomalous": 0.31,
+    "coverage": 0.39656044511886696,
+    "automatic_error_rate": 0.07653061224489796,
+    "escape_rate": 0.013636363636363636,
+    "missed_among_automatic_anomalous": 0.021686746987951807,
+    "false_alarm_among_automatic_normal_parts": 0.13821138211382114
+   },
+   "fit_on_half_1_judged_on_half_0": {
+    "t_normal": null,
+    "t_anomalous": null
+   }
+  },
+  "0.03": {
+   "whole_development": {
+    "t_normal": 0.01,
+    "t_anomalous": 0.32,
+    "coverage": 0.3970899470899471,
+    "automatic_error_rate": 0.072618254497002,
+    "escape_rate": 0.011904761904761904,
+    "missed_among_automatic_anomalous": 0.01937984496124031,
+    "false_alarm_among_automatic_normal_parts": 0.12929848693259974
+   },
+   "fit_on_half_0_judged_on_half_1": {
+    "t_normal": 0.02,
+    "t_anomalous": 0.34,
+    "coverage": 0.45776428932726354,
+    "automatic_error_rate": 0.07955801104972375,
+    "escape_rate": 0.02878787878787879,
+    "missed_among_automatic_anomalous": 0.044186046511627906,
+    "false_alarm_among_automatic_normal_parts": 0.11157894736842106
+   },
+   "fit_on_half_1_judged_on_half_0": {
+    "t_normal": 0.01,
+    "t_anomalous": 0.19,
+    "coverage": 0.36605657237936773,
+    "automatic_error_rate": 0.045454545454545456,
+    "escape_rate": 0.01,
+    "missed_among_automatic_anomalous": 0.018691588785046728,
+    "false_alarm_among_automatic_normal_parts": 0.07079646017699115
+   }
+  },
+  "0.05": {
+   "whole_development": {
+    "t_normal": 0.03,
+    "t_anomalous": 0.34,
+    "coverage": 0.5015873015873016,
+    "automatic_error_rate": 0.07383966244725738,
+    "escape_rate": 0.03253968253968254,
+    "missed_among_automatic_anomalous": 0.05093167701863354,
+    "false_alarm_among_automatic_normal_parts": 0.09074243813015583
+   },
+   "fit_on_half_0_judged_on_half_1": {
+    "t_normal": 0.03,
+    "t_anomalous": 0.31,
+    "coverage": 0.5053110773899848,
+    "automatic_error_rate": 0.07307307307307308,
+    "escape_rate": 0.03333333333333333,
+    "missed_among_automatic_anomalous": 0.0514018691588785,
+    "false_alarm_among_automatic_normal_parts": 0.0893169877408056
+   },
+   "fit_on_half_1_judged_on_half_0": {
+    "t_normal": 0.03,
+    "t_anomalous": 0.2,
+    "coverage": 0.46422628951747086,
+    "automatic_error_rate": 0.053763440860215055,
+    "escape_rate": 0.03166666666666667,
+    "missed_among_automatic_anomalous": 0.05604719764011799,
+    "false_alarm_among_automatic_normal_parts": 0.05220883534136546
+   }
+  },
+  "0.075": {
+   "whole_development": {
+    "t_normal": 0.05,
+    "t_anomalous": 0.32,
+    "coverage": 0.5722222222222222,
+    "automatic_error_rate": 0.07489597780859916,
+    "escape_rate": 0.05396825396825397,
+    "missed_among_automatic_anomalous": 0.08222490931076179,
+    "false_alarm_among_automatic_normal_parts": 0.07035928143712575
+   },
+   "fit_on_half_0_judged_on_half_1": {
+    "t_normal": 0.06,
+    "t_anomalous": 0.26,
+    "coverage": 0.6074860900354072,
+    "automatic_error_rate": 0.07826810990840966,
+    "escape_rate": 0.07121212121212121,
+    "missed_among_automatic_anomalous": 0.10755148741418764,
+    "false_alarm_among_automatic_normal_parts": 0.061518324607329845
+   },
+   "fit_on_half_1_judged_on_half_0": {
+    "t_normal": 0.05,
+    "t_anomalous": 0.19,
+    "coverage": 0.5241264559068219,
+    "automatic_error_rate": 0.05714285714285714,
+    "escape_rate": 0.05,
+    "missed_among_automatic_anomalous": 0.08695652173913043,
+    "false_alarm_among_automatic_normal_parts": 0.04
+   }
+  },
+  "0.1": {
+   "whole_development": {
+    "t_normal": 0.07,
+    "t_anomalous": 0.22,
+    "coverage": 0.6044973544973545,
+    "automatic_error_rate": 0.07527352297592997,
+    "escape_rate": 0.07698412698412699,
+    "missed_among_automatic_anomalous": 0.1214017521902378,
+    "false_alarm_among_automatic_normal_parts": 0.05047106325706595
+   },
+   "fit_on_half_0_judged_on_half_1": {
+    "t_normal": 0.07,
+    "t_anomalous": 0.24,
+    "coverage": 0.6292362164896308,
+    "automatic_error_rate": 0.08118971061093247,
+    "escape_rate": 0.08181818181818182,
+    "missed_among_automatic_anomalous": 0.12272727272727273,
+    "false_alarm_among_automatic_normal_parts": 0.05845771144278607
+   },
+   "fit_on_half_1_judged_on_half_0": {
+    "t_normal": 0.06,
+    "t_anomalous": 0.17,
+    "coverage": 0.5468663338879645,
+    "automatic_error_rate": 0.055780933062880324,
+    "escape_rate": 0.056666666666666664,
+    "missed_among_automatic_anomalous": 0.09855072463768116,
+    "false_alarm_among_automatic_normal_parts": 0.0327613104524181
+   }
+  }
+ }
+}

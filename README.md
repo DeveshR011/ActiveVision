@@ -27,7 +27,8 @@ says so, looks at 128 px, looks again at 512 px when unsure, and sends decisions
 its confidence threshold to a person. On the hold-out it decided 73.5% of captures
 automatically with 8.5% of those wrong, in about 10 ms per capture on an RTX 4050.
 It misses defects more often than it raises false alarms: read
-[the limits](docs/DEPLOYMENT.md#limits-of-the-claim) before relying on it.
+[the limits](docs/DEPLOYMENT.md#limits-of-the-claim) before relying on it, and inspect
+critical parts with `--critical`, which sends every NORMAL to a person.
 
 Export the policy from its sealed research artifacts. This refuses unless the seal
 still verifies and the recorded confirmation authorised deployment:
@@ -46,16 +47,39 @@ activevision inspect part.png --category Copper_Stator
 activevision inspect parts/ --category Copper_Stator --csv results.csv --audit audit.jsonl
 ```
 
+Record what a person found, as labelled data for a later design:
+
+```bash
+activevision review part.png --category Copper_Stator --label anomalous
+```
+
 Open the desktop application:
 
 ```bash
 activevision gui
 ```
 
-Build the Windows application (`dist/app/ActiveVision/ActiveVision.exe`):
+Convert the bundle for ONNX Runtime, then build the Windows application on it
+(`dist/app/ActiveVision/ActiveVision.exe`, no PyTorch inside; `--runtime torch` builds
+the GPU version):
+
+```bash
+activevision export-onnx outputs/deploy/cad3_g5 outputs/deploy/cad3_g5_onnx
+```
 
 ```bash
 py -3.14 packaging/build_exe.py
+```
+
+Check the environment against the lock, and back up the sealed files git does not
+hold, to another disk:
+
+```bash
+py -3.14 -I -m activevision.repro check
+```
+
+```bash
+py -3.14 -I -m activevision.repro backup E:/ActiveVision-backup
 ```
 
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) covers the bundle, the application, the audit
@@ -80,6 +104,10 @@ bare `python` resolves to a 3.13 shim with no torch.
 py -3.14 -m pip install -e ".[rl,restoration,dev]"
 ```
 
+`lock-windows-cuda.txt` pins the exact package set the confirmed policy and its
+deployment run on; `py -3.14 -I -m activevision.repro check` compares this machine
+with it.
+
 ## Layout
 
 | Path | What it is |
@@ -92,7 +120,8 @@ py -3.14 -m pip install -e ".[rl,restoration,dev]"
 | `src/activevision/decision/` | The frozen gate, the protocol, selective thresholds and the earlier VOI policies |
 | `src/activevision/experiments/` | One runner per experiment, from the MVTec baselines to the VisA, MPDD and 3CAD designs |
 | `src/activevision/experiments/cad3_g*.py` | The pre-registered 3CAD designs; g5 is the confirmed one. Sealed: never edited. |
-| `src/activevision/deploy/` | Deployment: the hash-verified bundle, the inspector, the `activevision` command and the desktop application |
+| `src/activevision/deploy/` | Deployment: the hash-verified bundle, its ONNX conversion, the inspector on either runtime, the review log, the `activevision` command and the desktop application |
+| `src/activevision/repro.py` | The environment lock and the backup, verify and restore of the sealed files |
 | `packaging/` | Builds the Windows application |
 | `scripts/` | Preflight checklist, synthetic data, backbone benchmark |
 

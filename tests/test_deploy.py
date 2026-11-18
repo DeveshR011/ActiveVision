@@ -266,6 +266,156 @@ def test_the_application_self_test_inspects_every_categorys_sample_without_a_win
     assert gui.truth_of("part_0001.png") is None
 
 
+def test_the_torch_free_copies_compute_exactly_what_the_research_helpers_do(research, tmp_path):
+    import torch
+    from activevision import artifacts
+    from activevision.data.mvtec import IMAGENET_MEAN, IMAGENET_STD, to_tensor
+    from activevision.deploy import mirror
+    from activevision.experiments import restoration_r1 as r1
+    assert (mirror.SOURCE, mirror.G1_REINSPECT, mirror.EPS) == (g1.SOURCE, g1.REINSPECT, g3.EPS)
+    assert (mirror.IMAGENET_MEAN, mirror.IMAGENET_STD, mirror.CLASSICAL) == (IMAGENET_MEAN, IMAGENET_STD, r1.CLASSICAL)
+    path = research.sources["Iron_Stator"][1]["path"]
+    capture, digest = mirror.source_image(path), mirror.sha256_file(path)
+    assert np.array_equal(capture, g1.source_image(path)) and digest == artifacts.sha256_file(path)
+    ours, theirs = mirror.Restorers(), g1.Restorers()
+    for axis in ("lowlight", "blur"):
+        for severity in (3, 4, 5):
+            assert mirror.degradation_seed(digest, axis, severity) == g1.degradation_seed(digest, axis, severity)
+            state = mirror.degraded(capture, digest, axis, severity)
+            assert np.array_equal(state, g1.degraded(capture, digest, axis, severity))
+            for size in g3.SIZES:
+                view = mirror.view(state, size)
+                assert np.array_equal(view, g1.view(state, size))
+                assert np.array_equal(mirror.normalised(view), to_tensor(view).numpy())
+                for restoration in ("none", *mirror.CLASSICAL):
+                    assert np.array_equal(ours.restore(view, restoration), theirs.restore(view, restoration))
+    p = np.array([0., 1e-9, .2, .5, .93, 1.])
+    assert np.array_equal(mirror.logit(p), g3.logit(p)) and torch.is_tensor(to_tensor(capture))
+
+
+@pytest.fixture(scope="module")
+def onnx_bundles(research, tmp_path_factory):
+    """The confirmed-shape bundle, with samples, and its ONNX conversion."""
+    pytest.importorskip("onnxruntime")
+    pytest.importorskip("onnx")
+    from activevision.deploy.onnx_export import export_onnx
+    root = tmp_path_factory.mktemp("onnx")
+    samples = {c: {f"{'anomalous' if s['label'] else 'normal'}_{s['source_sha256'][:8]}.png": s["path"]
+                   for s in research.sources[c][:1]} for c in CATEGORIES}
+    source = _bundle(research, root / "torch", TABLES["confirmed shape"], samples=samples)
+    return source, export_onnx(source.root, root / "onnx")
+
+
+def test_the_onnx_bundle_carries_the_same_policy_and_reaches_the_research_outcomes(research, onnx_bundles):
+    from activevision.deploy.onnx_export import export_onnx
+    source, onnx = onnx_bundles
+    m = onnx.manifest
+    assert m["runtime"] == "onnx" and m["derived_from"]["bundle_sha256"] == source.sha256
+    assert {k: v for k, v in m.items() if k in source.manifest and k not in ("files", "created_at")} == \
+           {k: v for k, v in source.manifest.items() if k not in ("files", "created_at")}
+    assert set(m["files"]) == {"restorer.onnx", "recogniser.npz", *(f"looks/{c}_{s}.onnx" for c in CATEGORIES
+                                                                   for s in g3.SIZES),
+                               *(f for f in source.manifest["files"] if f.startswith("samples/"))}
+    assert m["conversion_check"]["max_probability_gap"] < 1e-4 and m["conversion_check"]["max_restored_pixel_gap"] <= 1
+    assert m["look_calibration"]["Iron_Stator_128"] == {"temperature": 1.3, "threshold": .5}
+    with pytest.raises(FileExistsError):
+        export_onnx(source.root, onnx.root)
+    with pytest.raises(ValueError, match="must be a PyTorch bundle"):
+        export_onnx(onnx.root, onnx.root.parent / "again")
+
+    w = g5.prepare(research.ledger, research.maps, research.shifts)
+    table = TABLES["confirmed shape"]
+    applied = g5.TablePolicy(research.model, {k: tuple(v) for k, v in table.items()}, PRICES["gate"]) \
+        .apply(w, PRICES).set_index("state_id")
+    inspector = runtime.Inspector(onnx, device="cpu")
+    assert inspector.device == "onnx-cpu"
+    inspector.warm_up()
+    for c in CATEGORIES:
+        for s in research.sources[c]:
+            capture, digest = runtime.read_capture(s["path"])
+            for axis, severity in g4.conditions(digest):
+                d = inspector.inspect(runtime.simulate(capture, digest, axis, severity) if severity else capture, c)
+                r = applied.loc[g1.state_id(digest, axis, severity)]
+                assert (d.restoration, d.second_look) == (r.restoration, bool(r.reinspect))
+                assert d.confidence == pytest.approx(r.final_conf, abs=1e-4)
+                assert (d.label == "anomalous") == (bool(r.final_correct) == bool(r.label))
+                assert d.automated == (1 - r.final_conf <= REVIEW["threshold"])
+
+
+def test_an_onnx_bundle_loads_and_inspects_without_torch_pandas_or_sklearn(research, onnx_bundles, tmp_path):
+    import subprocess
+    import sys
+    _, onnx = onnx_bundles
+    script = tmp_path / "no_torch.py"
+    script.write_text(
+        "import json, sys\n"
+        "for name in ('torch', 'torchvision', 'timm', 'pandas', 'sklearn', 'scipy'):\n"
+        "    sys.modules[name] = None  # any import of these now fails\n"
+        "from activevision.deploy import bundle, cli, inspector, reviews\n"
+        "loaded = bundle.load(sys.argv[1])\n"
+        "decision, digest = cli.inspect_one(inspector.Inspector(loaded), sys.argv[2], 'Iron_Stator', ('lowlight', 4))\n"
+        "print(json.dumps({'verdict': decision.verdict, 'restoration': decision.restoration}))\n", encoding="utf-8")
+    done = subprocess.run([sys.executable, "-I", str(script), str(onnx.root), research.sources["Iron_Stator"][0]["path"]],
+                          capture_output=True, text=True, timeout=300)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)["verdict"] in ("NORMAL", "ANOMALOUS", "REVIEW")
+
+
+def test_a_critical_part_sends_every_normal_to_a_person_and_nothing_else_changes(research, tmp_path):
+    inspector = runtime.Inspector(_bundle(research, tmp_path / "bundle", TABLES["confirmed shape"]), device="cpu")
+    seen = set()
+    for c in CATEGORIES:
+        for s in research.sources[c]:
+            capture, digest = runtime.read_capture(s["path"])
+            for axis, severity in g4.conditions(digest):
+                state = g1.degraded(capture, digest, axis, severity)
+                usual, critical = inspector.inspect(state, c), inspector.inspect(state, c, critical=True)
+                assert critical.critical and not usual.critical and critical.label == usual.label
+                assert critical.confidence == usual.confidence and critical.cost_units == usual.cost_units
+                if usual.verdict == "NORMAL":
+                    assert critical.verdict == "REVIEW" and critical.steps[-1].startswith("Critical part")
+                else:
+                    assert critical.verdict == usual.verdict and critical.steps == usual.steps
+                seen.add(usual.verdict)
+    assert "NORMAL" in seen  # the rule was exercised
+
+
+def test_a_persons_labels_are_logged_beside_the_decision_summarised_and_exported(research, tmp_path, capsys):
+    from activevision.deploy import reviews
+    samples = {"Iron_Stator": {"normal_x.png": research.sources["Iron_Stator"][0]["path"]}}
+    bundle = _bundle(research, tmp_path / "bundle", TABLES["confirmed shape"], samples=samples)
+    log = tmp_path / "reviews.jsonl"
+    base = ["--bundle", str(bundle.root), "--device", "cpu", "--log", str(log)]
+    sources = research.sources["Iron_Stator"]
+    for path, label, extra in ((sources[0]["path"], "normal", []), (sources[1]["path"], "anomalous", ["--critical"]),
+                               (sources[1]["path"], "normal", ["--simulate", "blur:4"])):
+        assert cli.main(["review", path, "--category", "Iron_Stator", "--label", label, "--reviewer", "qa1", *extra,
+                         *base]) == 0
+    entries = reviews.load(log)
+    assert [e["person_label"] for e in entries] == ["normal", "anomalous", "normal"]
+    assert [e["bundle_sample"] for e in entries] == [True, False, False]
+    assert entries[1]["critical"] and entries[2]["simulated"] == "blur:4" and {e["reviewer"] for e in entries} == {"qa1"}
+    for e in entries:
+        assert e["reason"] == ("audit" if e["policy_verdict"] != "REVIEW" else "review")
+        assert e["agrees"] == (e["policy_label"] == e["person_label"])
+    capsys.readouterr()
+    assert cli.main(["reviews", "--bundle", str(bundle.root), "--log", str(log), "--export", str(tmp_path / "l.csv")]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert (summary["entries"], summary["on_bundle_samples"], summary["parts"]) == (3, 1, 1)
+    assert summary["parts_with_conflicting_labels"] == 1  # the same part, labelled both ways
+    exported = pd.read_csv(tmp_path / "l.csv")
+    assert len(exported) == 2 and set(exported.conflicting) == {False, True}
+    assert exported.set_index("image_sha256").loc[sources[1]["source_sha256"], "person_label"] == "normal"  # the latest
+    capture, digest = runtime.read_capture(sources[0]["path"])
+    decision = runtime.Inspector(bundle, device="cpu").inspect(capture, "Iron_Stator")
+    with pytest.raises(ValueError, match="one of"):
+        reviews.entry(bundle, decision, sources[0]["path"], digest, "defective")
+    with open(log, "a", encoding="utf-8") as handle:
+        handle.write("{broken\n")
+    with pytest.raises(ValueError, match="line 4"):
+        reviews.load(log)
+
+
 def test_the_recorded_parity_check_covers_the_whole_holdout_under_the_committed_seal():
     record = json.loads((g1.ROOT / "artifacts/deploy_parity_cad3_g5.json").read_text())
     seal = (g1.ROOT / "artifacts/cad3_g5_confirmation_seal.json").read_bytes().replace(b"\r\n", b"\n")
@@ -274,3 +424,14 @@ def test_the_recorded_parity_check_covers_the_whole_holdout_under_the_committed_
     assert record["agreement"]["decision"] == record["agreement"]["restoration"] == 1.
     assert record["identical_states"] >= record["states"] - 3
     assert record["states_the_scope_guard_sent_to_review"] == 0  # the guard is inert on the confirmed population
+
+
+def test_the_onnx_parity_check_covers_the_whole_holdout_and_keeps_the_confirmed_figures():
+    torch_record = json.loads((g1.ROOT / "artifacts/deploy_parity_cad3_g5.json").read_text())
+    record = json.loads((g1.ROOT / "artifacts/deploy_parity_cad3_g5_onnx.json").read_text())
+    assert record["seal_sha256"] == torch_record["seal_sha256"] and record["bundle_sha256"] != torch_record["bundle_sha256"]
+    assert record["device"].startswith("onnx-") and (record["states"], record["sources"]) == (3150, 1050)
+    assert record["agreement"]["restoration"] == 1. and record["identical_states"] >= record["states"] - 5
+    assert record["states_the_scope_guard_sent_to_review"] == 0
+    assert record["inspector"]["accuracy"] == pytest.approx(record["recorded"]["accuracy"], abs=1e-3)
+    assert record["inspector"]["automated_error_rate"] <= .10  # still under the gate's ceiling

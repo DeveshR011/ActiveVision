@@ -15,16 +15,22 @@ graph TD
     end
     subgraph Deployment ["Deployment: activevision.deploy"]
         EXPORT[export-bundle] --> BUNDLE[Bundle<br/>manifest + weights, by sha256]
+        BUNDLE --> ONNX[export-onnx<br/>conversion checked]
+        ONNX --> OBUNDLE[ONNX bundle]
         BUNDLE --> INSPECTOR[Inspector<br/>one capture at a time]
-        INSPECTOR --> CLI[activevision inspect]
+        OBUNDLE --> INSPECTOR
+        INSPECTOR --> CLI[activevision inspect / review]
         INSPECTOR --> APP[Desktop application<br/>ActiveVision.exe]
         CLI --> AUDIT[(Audit log, JSONL)]
         APP --> AUDIT
+        CLI --> REVIEWS[(Review log, JSONL)]
+        APP --> REVIEWS
     end
+    REVIEWS -. labelled data for a later design .-> SPEC
     SEAL -- must still verify --> EXPORT
     RESULT -- must authorise deployment --> EXPORT
     RUN -. same image, gate and look functions .-> INSPECTOR
-    PARITY[Parity check<br/>scripts/deploy/parity.py] -. inspector against recorded outcomes .-> INSPECTOR
+    PARITY[Parity checks<br/>scripts/deploy/parity.py] -. each runtime against recorded outcomes .-> INSPECTOR
 ```
 
 ## The path from a design to a decision
@@ -51,20 +57,22 @@ its gate cannot reach step 5.
 - **Context.** One developer, one machine, and research code whose exact bytes are
   bound by seals.
 - **Decision.** Deployment lives in `activevision.deploy`, beside the research code,
-  and imports the research modules' functions for image handling, the gate
-  statistics, the tree walk, the restorers and the look loader.
+  and imports the research modules' functions for the gate statistics, the tree walk,
+  the degradations, the classical restorers, the calibration and, on the PyTorch
+  runtime, the look and restorer loaders. A few small helpers are copied instead
+  (decision 5).
 - **Why.** The inspector must compute the same numbers the confirmation measured.
   Calling the same functions makes that true by construction; a separate
   re-implementation would have to be proved equal and kept equal.
-- **Cost accepted.** The application ships the research modules, and pandas with
-  them. The sealed runners are large files that cannot be split without voiding
+- **Cost accepted.** The PyTorch application ships the research modules, and pandas
+  with them. The sealed runners are large files that cannot be split without voiding
   their seals.
 
 ### 2. A bundle of plain files, verified by hash
 
-- **Decision.** The bundle holds torch state dicts (loaded with `weights_only`), an
-  `.npz` of the recogniser's trees and one JSON manifest. No pickle is loaded at
-  deployment.
+- **Decision.** The bundle holds torch state dicts (loaded with `weights_only`) or, in
+  an ONNX bundle, ONNX graphs, plus an `.npz` of the recogniser's trees and one JSON
+  manifest. No pickle is loaded at deployment.
 - **Why.** The research policy is a joblib pickle of scikit-learn objects, which can
   run code when loaded and breaks across library versions. The recogniser's trees are
   exported as arrays and walked by the same vectorised code the gate price was
@@ -91,9 +99,39 @@ its gate cannot reach step 5.
 - **Decision.** The desktop application uses Tkinter from the standard library and is
   packaged with PyInstaller as a folder (`ActiveVision.exe` plus its libraries).
 - **Why.** No new dependency, and the window is a thin shell: all logic is in the
-  inspector, which the tests cover. A single-file executable is not possible, because
-  PyTorch with its CUDA libraries exceeds the 4 GB limit of a Windows executable.
-- **Cost accepted.** The application folder is several gigabytes.
+  inspector, which the tests cover. A single folder also keeps the bundle beside the
+  executable, where it is verified at start.
+- **Cost accepted.** The PyTorch build is several gigabytes, because it carries PyTorch's
+  CUDA libraries; that is too large for a single-file executable. Decision 5 makes the
+  default build much smaller.
+
+### 5. A second runtime, ONNX, checked twice
+
+- **Context.** PyTorch with its CUDA libraries was 4.2 GB of the 5.1 GB application.
+  Inspection needs only two kinds of network pass, and runs one capture at a time.
+- **Decision.** `activevision export-onnx` converts a verified PyTorch bundle into an
+  ONNX bundle with the same manifest, the source bundle's hash and its authorisation.
+  The inspector runs either through one interface (`deploy/backends.py`). On ONNX
+  Runtime it imports neither PyTorch nor pandas. The few helpers that live in research
+  modules importing torch are copied into `deploy/mirror.py`: reading and resizing an
+  image, the degradation seed, the logit, the input normalisation, the file hash and
+  the classical-restoration table.
+- **How it is kept honest.**
+  - The export compares every converted network with its PyTorch original on the CPU,
+    and refuses above 1e-4 in probability or one level in a restored pixel. This
+    check caught a real bug: torch 2.10's newer exporter converts `pixel_unshuffle`
+    wrongly, so the export uses the TorchScript exporter.
+  - Tests compare each copied helper with its research original for exact equality,
+    and run the ONNX inspection with PyTorch, pandas and scikit-learn blocked.
+  - A parity check ran the ONNX inspector on all 3,150 hold-out states against the
+    recorded confirmation outcomes (`artifacts/deploy_parity_cad3_g5_onnx.json`).
+    3,145 were identical. The other five sat close to one of the policy's thresholds,
+    where small numeric differences decide the side: the confirmation ran in half
+    precision on the GPU and ONNX Runtime runs in single precision on the CPU. Two
+    decisions differ, one each way, and accuracy is the same.
+- **Cost accepted.** These helpers are copies, kept equal by tests rather than by
+  construction. ONNX Runtime here runs on the CPU, so a capture takes longer than on
+  the GPU build.
 
 ## What deployment does not do
 
@@ -104,4 +142,6 @@ its gate cannot reach step 5.
   blurred. An image outside that scope still gets an answer, and nothing measured says
   how good that answer is.
 - It does not decide everything. Decisions below the review threshold go to a person, and so does a capture whose
-  gate statistics fall outside the range the policy was built from.
+  gate statistics fall outside the range the policy was built from. A critical part sends every NORMAL to a person.
+- It does not learn from what people decide. The review log is data for a later design, which needs its own
+  pre-registration and confirmation.

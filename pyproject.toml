@@ -43,7 +43,13 @@ restoration = [
 deploy = [
     "timm>=1.0,<2.0",
 ]
+# Converting a bundle for ONNX Runtime (onnx, with torch), and running one (onnxruntime alone: no torch needed).
+onnx = [
+    "onnx>=1.17",
+    "onnxruntime>=1.20",
+]
 dev = [
+    "packaging>=24",
     "pytest>=9.0",
     "ruff>=0.12",
 ]

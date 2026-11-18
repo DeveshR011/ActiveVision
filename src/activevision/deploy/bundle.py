@@ -10,7 +10,9 @@ Layout::
     samples/<category>/      optional demonstration images
 
 :func:`export_g5` builds it from 3CAD g5's sealed artifacts and refuses unless the seal still verifies and the recorded
-confirmation authorised deployment. :func:`load` verifies every hash before anything is used.
+confirmation authorised deployment. :func:`load` verifies every hash before anything is used. An ONNX bundle
+(``"runtime": "onnx"``, from :mod:`activevision.deploy.onnx_export`) has the same layout with ``.onnx`` networks.
+Loading a bundle needs neither PyTorch nor pandas.
 """
 
 import json
@@ -21,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from activevision.artifacts import atomic_write_json, sha256_file
+from activevision.deploy.mirror import sha256_file
 
 SCHEMA = "activevision_bundle_v1"
 MANIFEST = "manifest.json"
@@ -53,14 +55,16 @@ def recogniser_arrays(fast):
 
 
 def write(output, *, looks, restorer, recogniser, manifest, samples=None):
-    """Write a bundle: ``looks`` maps (category, px) to a checkpoint path; ``manifest`` holds the policy fields."""
+    """Write a bundle: ``looks`` maps (category, px) to a network file (``.pt`` or ``.onnx``, kept as named);
+    ``manifest`` holds the policy fields."""
+    from activevision.artifacts import atomic_write_json
     output = Path(output)
     if output.exists():
         raise FileExistsError("a bundle is written once, to a new directory")
     (output / "looks").mkdir(parents=True)
     for (category, size), source in looks.items():
-        shutil.copyfile(source, output / "looks" / f"{category}_{size}.pt")
-    shutil.copyfile(restorer, output / "restorer.pt")
+        shutil.copyfile(source, output / "looks" / f"{category}_{size}{Path(source).suffix}")
+    shutil.copyfile(restorer, output / f"restorer{Path(restorer).suffix}")
     np.savez(output / "recogniser.npz", **recogniser)
     for category, paths in (samples or {}).items():
         (output / "samples" / category).mkdir(parents=True)
