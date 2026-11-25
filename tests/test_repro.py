@@ -52,11 +52,38 @@ def test_a_backup_is_verified_and_restores_only_missing_files(tmp_path):
         repro.restore(dest, root=root)
 
 
-@pytest.mark.skipif(not (repro.ROOT / repro.SEAL).is_file(), reason="needs the sealed g5 outputs")
-def test_the_backup_covers_every_file_the_g5_seal_binds():
+def test_the_backup_lists_what_both_seals_and_every_plan_bind(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    _tree(root, {"outputs/g5/policy.json": "p5", "outputs/g4/ledger.csv": "l", "outputs/g6/plan_input.json": "i",
+                 "outputs/g6_policy/policy.json": "p6", "outputs/g6_policy/extra.log": "x", "docs/spec.md": "s"})
+
+    def bound(*names):
+        return {n: {"path": str(root / n), "sha256": "-"} for n in names}
+    _tree(root, {"outputs/g5_seal.json": json.dumps({"files": bound("outputs/g5/policy.json")}),
+                 "outputs/g6_seal.json": json.dumps({"files": bound("outputs/g6_policy/policy.json",
+                                                                    "outputs/g5_seal.json")}),
+                 "outputs/g6/plan.json": json.dumps({"bindings": bound("outputs/g6/plan_input.json", "docs/spec.md")}),
+                 "outputs/g4/plan.json": json.dumps({"bindings": bound("outputs/g4/ledger.csv")})})
+    monkeypatch.setattr(repro, "SEALS", (Path("outputs/g5_seal.json"), Path("outputs/g6_seal.json")))
+    monkeypatch.setattr(repro, "PLANS", (Path("outputs/g6/plan.json"), Path("outputs/g4/plan.json")))
+    monkeypatch.setattr(repro, "FOLDERS", (Path("outputs/g6_policy"),))
+    monkeypatch.setattr(repro, "BUNDLES", ())
+    assert {p.as_posix() for p in repro.backup_files(root)} == {
+        "outputs/g5_seal.json", "outputs/g6_seal.json", "outputs/g5/policy.json", "outputs/g6_policy/policy.json",
+        "outputs/g6_policy/extra.log", "outputs/g6/plan_input.json", "outputs/g4/ledger.csv"}
+    (root / "outputs/g6_policy/policy.json").unlink()
+    with pytest.raises(FileNotFoundError, match="g6_policy"):
+        repro.backup_files(root)
+
+
+@pytest.mark.skipif(not all((repro.ROOT / s).is_file() for s in repro.SEALS), reason="needs the sealed g5 and g6 outputs")
+def test_the_backup_covers_every_file_the_g5_and_g6_seals_bind():
     files = {p.as_posix() for p in repro.backup_files()}
-    seal = json.loads((repro.ROOT / repro.SEAL).read_text(encoding="utf-8"))
-    for entry in seal["files"].values():
-        assert Path(entry["path"]).resolve().relative_to(repro.ROOT.resolve()).as_posix() in files
-    assert repro.SEAL.as_posix() in files and "outputs/cad3_g5_confirmation/applied.csv" in files
+    for name in repro.SEALS:
+        seal = json.loads((repro.ROOT / name).read_text(encoding="utf-8"))
+        for entry in seal["files"].values():
+            assert Path(entry["path"]).resolve().relative_to(repro.ROOT.resolve()).as_posix() in files
+        assert name.as_posix() in files
+    assert "outputs/cad3_g5_confirmation/applied.csv" in files and "outputs/cad3_g6_policy/policy.json" in files
+    assert "outputs/cad3_g6/plan.json" in files
     assert "outputs/deploy/cad3_g5/manifest.json" in files and not any(f.startswith("docs/") for f in files)

@@ -283,9 +283,10 @@ check before writing a new lock with `activevision.repro lock`.
 py -3.14 -I -m activevision.repro backup E:/ActiveVision-backup
 ```
 
-This copies every file the g5 seal, the g5 plan or the g4 plan binds, the g4 and g5
-stage folders, the seal and both bundles into a new folder, then re-hashes every copy.
-Use a different disk from the repository's, and keep one copy off the machine.
+This copies every file the g5 and g6 seals or the g6, g5 and g4 plans bind, the g4, g5
+and g6 stage folders, both seals and both bundles into a new folder, then re-hashes
+every copy. Use a different disk from the repository's, and keep one copy off the
+machine. The 2026-11-17 backup predates g6's seal, so it does not hold g6's files.
 
 The off-machine copy of the 2026-11-17 backup is the draft release
 `sealed-backup-2026-11-17` of this private repository. Its notes say how to restore from
