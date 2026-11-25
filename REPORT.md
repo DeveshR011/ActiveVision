@@ -1,6 +1,6 @@
 # ActiveVision: research report
 
-Status on 2026-11-18. Every number here comes from a record in this repository;
+Status on 2026-11-25. Every number here comes from a record in this repository;
 section 9 lists them. `RESULTS.md` covers the MVTec phase in more depth, and
 `RESUME.md` lists every stage.
 
@@ -435,7 +435,11 @@ Not supported:
 ## 7. Evidence still unread
 
 - 297 hold-out and 149 calibration sources on MPDD. Two designs, m1 and g5's, stopped
-  on its development pool, and a third would have to disclose both;
+  on its development pool. On 2026-11-25 their records were checked for a third. In
+  `bracket_black`, STOP's look calls no development capture anomalous under any
+  condition, so no restoration can gain there, and every category fold must. The
+  recommendation is to leave both pools unread
+  (`docs/superpowers/specs/2026-11-25-mpdd-third-design-recommendation.md`);
 - 300 hold-out sources on MVTec r1.
 
 3CAD's 1,050 hold-out sources were read on 2026-11-09 by g5's confirmation, and its
@@ -475,7 +479,9 @@ The candidates left:
   existed, and the change is recorded in its design.
 - **History rewrite.** Commit hashes changed on 2026-11-07, when co-author trailers
   were removed from history. `artifacts/commit_hash_map_2026-11-07.json` maps old
-  hashes to new.
+  hashes to new. On 2026-11-25, before they were pushed, MPDD g5's three commits were rebased
+  onto master. `artifacts/commit_hash_map_2026-11-25.json` maps the hashes its records
+  name to the new ones.
 - **Line endings.** On 2026-11-07 a checkout rewrote 125 files' line endings. Every
   file was restored to the bytes its records bind, and `.gitattributes` now pins them.
   One m1 contract hash was amended before any outcome was read
@@ -492,6 +498,7 @@ The candidates left:
 | Restoration r1 | `artifacts/restoration_r1_development_result.json` |
 | MPDD m1 | `artifacts/mpdd_m1_development_result.json`, `artifacts/mpdd_m1_contract_amendment.json` |
 | MPDD g5 | `artifacts/mpdd_g5_development_result.json`; its design, with the dated result |
+| MPDD, a third design (not pursued) | `docs/superpowers/specs/2026-11-25-mpdd-third-design-recommendation.md`, `artifacts/exploration/mpdd_third_design_bounds.json` |
 | 3CAD g1 | `artifacts/cad3_g1_development_result.json`, `artifacts/exploration/3cad_data_audit.json` |
 | 3CAD g2 | `artifacts/cad3_g2_development_result.json`, `artifacts/exploration/g2_development_bounds.json` |
 | 3CAD g3, g4 and g5 | their designs in `docs/superpowers/specs/`, each with dated results; `artifacts/exploration/g3_calibration_forecast.json`, `g4_holdout_forecast.json`, `g5_holdout_forecast.json` |
