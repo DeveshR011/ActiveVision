@@ -1,0 +1,4623 @@
+{
+ "bootstrap": {
+  "draws": 4000,
+  "fold_floor": 0.01,
+  "seed": 20261125
+ },
+ "holdout_composition": {
+  "anomalous": 8,
+  "mix": 0.26666666666666666,
+  "normal": 22
+ },
+ "inputs": {
+  "cost_weight": 0.05,
+  "gate_prices": [
+   0.0,
+   0.074
+  ],
+  "prices": {
+   "classical:bilateral": 0.1568,
+   "classical:clahe": 0.1568,
+   "classical:default": 0.1568,
+   "classical:unsharp": 0.1568,
+   "esrgan": 11.7735,
+   "stop": 0.0
+  },
+  "r1_development_ledger_sha256": "03ffd15aeb5bb3f2d86aa080a325d232eca6d69209bbb94a25bcbfcefa7054e0"
+ },
+ "populations": {
+  "clean_blur_lowlight": {
+   "deployment": {
+    "gate_lambda_1.0": {
+     "accuracy_by_label": {
+      "anomalous": 0.432,
+      "normal": 0.9085
+     },
+     "exact_bound_in_sample": null,
+     "halves": [
+      {
+       "fit_states": 1545,
+       "supported": false
+      },
+      {
+       "fit_states": 1455,
+       "supported": false
+      }
+     ],
+     "most_confident_states": {
+      "0.1": {
+       "error_rate": 0.09666666666666666,
+       "errors": 29,
+       "errors_on_anomalous": 28
+      },
+      "0.25": {
+       "error_rate": 0.148,
+       "errors": 111,
+       "errors_on_anomalous": 103
+      },
+      "0.5": {
+       "error_rate": 0.192,
+       "errors": 288,
+       "errors_on_anomalous": 257
+      }
+     },
+     "passed": false,
+     "point_risk_ceiling_coverage": 0.131
+    },
+    "gate_lambda_3.0": {
+     "accuracy_by_label": {
+      "anomalous": 0.416,
+      "normal": 0.913
+     },
+     "exact_bound_in_sample": null,
+     "halves": [
+      {
+       "fit_states": 1545,
+       "supported": false
+      },
+      {
+       "fit_states": 1455,
+       "supported": false
+      }
+     ],
+     "most_confident_states": {
+      "0.1": {
+       "error_rate": 0.1,
+       "errors": 30,
+       "errors_on_anomalous": 29
+      },
+      "0.25": {
+       "error_rate": 0.14666666666666667,
+       "errors": 110,
+       "errors_on_anomalous": 104
+      },
+      "0.5": {
+       "error_rate": 0.194,
+       "errors": 291,
+       "errors_on_anomalous": 263
+      }
+     },
+     "passed": false,
+     "point_risk_ceiling_coverage": 0.13
+    },
+    "stop": {
+     "accuracy_by_label": {
+      "anomalous": 0.327,
+      "normal": 0.907
+     },
+     "exact_bound_in_sample": null,
+     "halves": [
+      {
+       "fit_states": 1545,
+       "supported": false
+      },
+      {
+       "fit_states": 1455,
+       "supported": false
+      }
+     ],
+     "most_confident_states": {
+      "0.1": {
+       "error_rate": 0.13666666666666666,
+       "errors": 41,
+       "errors_on_anomalous": 41
+      },
+      "0.25": {
+       "error_rate": 0.18,
+       "errors": 135,
+       "errors_on_anomalous": 134
+      },
+      "0.5": {
+       "error_rate": 0.22933333333333333,
+       "errors": 344,
+       "errors_on_anomalous": 313
+      }
+     },
+     "passed": false,
+     "point_risk_ceiling_coverage": 0.017666666666666667
+    }
+   },
+   "description": {
+    "by_axis": {
+     "blur": {
+      "best_action": "classical:unsharp",
+      "best_mean_utility": 0.03299333333333334,
+      "stop_accuracy": 0.71
+     },
+     "clean": {
+      "best_action": "stop",
+      "best_mean_utility": 0.0,
+      "stop_accuracy": 0.83
+     },
+     "lowlight": {
+      "best_action": "classical:clahe",
+      "best_mean_utility": 0.05049333333333334,
+      "stop_accuracy": 0.6591666666666667
+     }
+    },
+    "states": 3000,
+    "stop_accuracy": 0.7136666666666667,
+    "stop_accuracy_by_category": {
+     "bottle": 0.87,
+     "cable": 0.74,
+     "capsule": 0.68,
+     "carpet": 0.73,
+     "grid": 0.65,
+     "hazelnut": 0.78,
+     "leather": 0.7233333333333334,
+     "metal_nut": 0.5433333333333333,
+     "transistor": 0.68,
+     "wood": 0.74
+    }
+   },
+   "gate_price_0.0": {
+    "ceiling_category_in_sample": {
+     "forecast": {
+      "expected_failing_folds": 2.14775,
+      "fold_interval_95": {
+       "bottle": [
+        0.00706133333333332,
+        0.07372800000000002
+       ],
+       "cable": [
+        -0.014506666666666663,
+        0.07882666666666668
+       ],
+       "capsule": [
+        -0.023136,
+        0.016864000000000007
+       ],
+       "carpet": [
+        0.025493333333333337,
+        0.08549333333333334
+       ],
+       "grid": [
+        -0.043136,
+        0.056864000000000005
+       ],
+       "hazelnut": [
+        0.005493333333333327,
+        0.07882666666666668
+       ],
+       "leather": [
+        0.053728000000000005,
+        0.10039466666666667
+       ],
+       "metal_nut": [
+        0.10706133333333336,
+        0.22706133333333336
+       ],
+       "transistor": [
+        -0.018037333333333343,
+        0.035296
+       ],
+       "wood": [
+        0.005493333333333333,
+        0.07216000000000002
+       ]
+      },
+      "fold_sd": {
+       "bottle": 0.018613596509003842,
+       "cable": 0.023390786410227616,
+       "capsule": 0.01030209849173135,
+       "carpet": 0.014582756560022834,
+       "grid": 0.02533712164657488,
+       "hazelnut": 0.019538610208735138,
+       "leather": 0.011039560050613935,
+       "metal_nut": 0.0321983425643136,
+       "transistor": 0.013939410158093333,
+       "wood": 0.0167769812540874
+      },
+      "p_all_folds": 0.03625,
+      "p_all_folds_gain_and_harm_reduction": 0.03625,
+      "p_each_fold": {
+       "bottle": 0.94575,
+       "cable": 0.84775,
+       "capsule": 0.24925,
+       "carpet": 0.99975,
+       "grid": 0.50725,
+       "hazelnut": 0.9555,
+       "leather": 1.0,
+       "metal_nut": 1.0,
+       "transistor": 0.38725,
+       "wood": 0.95975
+      },
+      "p_gain_and_harm_reduction": 1.0
+     },
+     "per_category": {
+      "bottle": {
+       "gain_at_holdout_mix": 0.03939466666666666,
+       "gain_natural": 0.05706133333333334
+      },
+      "cable": {
+       "gain_at_holdout_mix": 0.03282666666666668,
+       "gain_natural": 0.03549333333333334
+      },
+      "capsule": {
+       "gain_at_holdout_mix": 0.00019733333333333582,
+       "gain_natural": 0.0035306666666666685
+      },
+      "carpet": {
+       "gain_at_holdout_mix": 0.05549333333333332,
+       "gain_natural": 0.06882666666666667
+      },
+      "grid": {
+       "gain_at_holdout_mix": 0.00753066666666666,
+       "gain_natural": 0.010197333333333326
+      },
+      "hazelnut": {
+       "gain_at_holdout_mix": 0.04149333333333331,
+       "gain_natural": 0.05882666666666668
+      },
+      "leather": {
+       "gain_at_holdout_mix": 0.0790613333333333,
+       "gain_natural": 0.10039466666666667
+      },
+      "metal_nut": {
+       "gain_at_holdout_mix": 0.16606133333333334,
+       "gain_natural": 0.1303946666666667
+      },
+      "transistor": {
+       "gain_at_holdout_mix": 0.008296000000000001,
+       "gain_natural": 0.015296000000000002
+      },
+      "wood": {
+       "gain_at_holdout_mix": 0.03982666666666665,
+       "gain_natural": 0.055493333333333346
+      }
+     },
+     "pooled": {
+      "accuracy": {
+       "policy": 0.7733333333333333,
+       "stop": 0.7136666666666667
+      },
+      "actions": {
+       "classical:bilateral": 180,
+       "classical:clahe": 840,
+       "classical:default": 720,
+       "classical:unsharp": 600,
+       "stop": 660
+      },
+      "gain_over_stop_at_holdout_mix": 0.04701813333333334,
+      "gain_over_stop_natural": 0.05355146666666667,
+      "harm_at_half_anomalous": 0.02575,
+      "harmful_action_rate": 0.022333333333333334,
+      "min_restorations_per_category": 120,
+      "restoration_harm_reduction": 0.6034282737883846,
+      "restoration_net_utility": 0.06865572649572652,
+      "restoration_rate": 0.78,
+      "selected_broke_rate": 0.02863247863247863,
+      "selected_fixed_rate": 0.10512820512820513,
+      "sequential_headroom": 0.09662701666666666
+     }
+    },
+    "gate": {
+     "0.0": {
+      "forecast": {
+       "expected_failing_folds": 7.182,
+       "fold_interval_95": {
+        "bottle": [
+         -0.044860799999999985,
+         0.028472533333333334
+        ],
+        "cable": [
+         -0.03408853333333334,
+         0.039453866666666663
+        ],
+        "capsule": [
+         -0.18800274666666666,
+         -0.03445440000000005
+        ],
+        "carpet": [
+         -0.006794666666666663,
+         0.047113600000000005
+        ],
+        "grid": [
+         -0.06049386666666667,
+         0.046225066666666675
+        ],
+        "hazelnut": [
+         -0.09289293333333333,
+         0.03289173333333334
+        ],
+        "leather": [
+         -0.007003733333333339,
+         0.072944
+        ],
+        "metal_nut": [
+         -0.06710826666666667,
+         0.046643199999999996
+        ],
+        "transistor": [
+         -0.08716053333333332,
+         0.01304853333333334
+        ],
+        "wood": [
+         -0.13419306666666672,
+         0.005806933333333314
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.018742685883070518,
+        "cable": 0.018901271166775414,
+        "capsule": 0.04034002824555573,
+        "carpet": 0.014392452887449439,
+        "grid": 0.027381310031777,
+        "hazelnut": 0.03095161481978995,
+        "leather": 0.020415704493564554,
+        "metal_nut": 0.029374140863563665,
+        "transistor": 0.025976102729142653,
+        "wood": 0.0354597396341778
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.13925,
+        "cable": 0.30325,
+        "capsule": 0.00175,
+        "carpet": 0.75025,
+        "grid": 0.289,
+        "hazelnut": 0.1355,
+        "leather": 0.88575,
+        "metal_nut": 0.253,
+        "transistor": 0.038,
+        "wood": 0.02225
+       },
+       "p_gain_and_harm_reduction": 0.21
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.008680480000000004,
+        "gain_natural": 0.005295999999999997
+       },
+       "cable": {
+        "gain_at_holdout_mix": 8.394666666667315e-05,
+        "gain_natural": -0.0005722666666666698
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.11181125333333336,
+        "gain_natural": -0.07781386666666666
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.019537226666666675,
+        "gain_natural": 0.023518933333333335
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.006908213333333329,
+        "gain_natural": -0.01057226666666667
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.02345349333333334,
+        "gain_natural": -0.01010186666666667
+       },
+       "leather": {
+        "gain_at_holdout_mix": 0.0350171733333333,
+        "gain_natural": 0.05299626666666664
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.010484853333333325,
+        "gain_natural": -0.020101866666666655
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.036368426666666655,
+        "gain_natural": -0.023696533333333332
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.06227407999999998,
+        "gain_natural": -0.02091200000000003
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7503333333333333,
+        "stop": 0.7136666666666667
+       },
+       "actions": {
+        "classical:bilateral": 435,
+        "classical:clahe": 645,
+        "classical:default": 815,
+        "classical:unsharp": 621,
+        "stop": 484
+       },
+       "gain_over_stop_at_holdout_mix": 0.021265504000000005,
+       "gain_over_stop_natural": 0.030091519999999997,
+       "harm_at_half_anomalous": 0.04925,
+       "harmful_action_rate": 0.04933333333333333,
+       "min_restorations_per_category": 203,
+       "restoration_harm_reduction": 0.185269675737331,
+       "restoration_net_utility": 0.03588019077901431,
+       "restoration_rate": 0.8386666666666667,
+       "selected_broke_rate": 0.058823529411764705,
+       "selected_fixed_rate": 0.10254372019077901,
+       "sequential_headroom": 0.12008696333333334
+      }
+     },
+     "0.5": {
+      "forecast": {
+       "expected_failing_folds": 6.78575,
+       "fold_interval_95": {
+        "bottle": [
+         -0.01704557333333333,
+         0.036916266666666676
+        ],
+        "cable": [
+         -0.03387946666666667,
+         0.03966293333333334
+        ],
+        "capsule": [
+         -0.18784000000000006,
+         -0.04106880000000004
+        ],
+        "carpet": [
+         0.0002901333333333348,
+         0.05352024000000002
+        ],
+        "grid": [
+         -0.06012800000000001,
+         0.04013333333333334
+        ],
+        "hazelnut": [
+         -0.08642879999999999,
+         0.0272704
+        ],
+        "leather": [
+         -0.02007573333333334,
+         0.06643413333333335
+        ],
+        "metal_nut": [
+         -0.05971117333333335,
+         0.0474096266666672
+        ],
+        "transistor": [
+         -0.08695146666666666,
+         0.01351893333333333
+        ],
+        "wood": [
+         -0.13408853333333337,
+         -0.0009106933333333125
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.014415679139736506,
+        "cable": 0.018899766833925413,
+        "capsule": 0.03840045562234054,
+        "carpet": 0.013251142334486068,
+        "grid": 0.025975500821555666,
+        "hazelnut": 0.029871260323652282,
+        "leather": 0.021886363727627596,
+        "metal_nut": 0.027387886112628834,
+        "transistor": 0.02615348613259927,
+        "wood": 0.033368852845350204
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.54775,
+        "cable": 0.30325,
+        "capsule": 0.0005,
+        "carpet": 0.8715,
+        "grid": 0.24225,
+        "hazelnut": 0.1265,
+        "leather": 0.75475,
+        "metal_nut": 0.32125,
+        "transistor": 0.03375,
+        "wood": 0.01275
+       },
+       "p_gain_and_harm_reduction": 0.493
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": 0.00954112,
+        "gain_natural": 0.0201712
+       },
+       "cable": {
+        "gain_at_holdout_mix": 0.00030608000000000544,
+        "gain_natural": -0.0003632000000000043
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.11347792000000002,
+        "gain_natural": -0.08114719999999996
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.02520506666666667,
+        "gain_natural": 0.030525333333333342
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.009146293333333326,
+        "gain_natural": -0.013487466666666673
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.023024906666666692,
+        "gain_natural": -0.009683733333333345
+       },
+       "leather": {
+        "gain_at_holdout_mix": 0.0251739733333333,
+        "gain_natural": 0.04315306666666665
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.004002559999999995,
+        "gain_natural": -0.013278400000000001
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.03697642666666667,
+        "gain_natural": -0.023304533333333335
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.0664872,
+        "gain_natural": -0.027448000000000014
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7476666666666667,
+        "stop": 0.7136666666666667
+       },
+       "actions": {
+        "classical:bilateral": 420,
+        "classical:clahe": 579,
+        "classical:default": 724,
+        "classical:unsharp": 681,
+        "stop": 596
+       },
+       "gain_over_stop_at_holdout_mix": 0.020225125333333333,
+       "gain_over_stop_natural": 0.02771754666666667,
+       "harm_at_half_anomalous": 0.0445,
+       "harmful_action_rate": 0.043666666666666666,
+       "min_restorations_per_category": 194,
+       "restoration_harm_reduction": 0.24525605984485688,
+       "restoration_net_utility": 0.034589284525790354,
+       "restoration_rate": 0.8013333333333333,
+       "selected_broke_rate": 0.05449251247920133,
+       "selected_fixed_rate": 0.09692179700499168,
+       "sequential_headroom": 0.12246093666666666
+      }
+     },
+     "1.0": {
+      "forecast": {
+       "expected_failing_folds": 6.747,
+       "fold_interval_95": {
+        "bottle": [
+         -0.009018666666666663,
+         0.037648
+        ],
+        "cable": [
+         -0.0338272,
+         0.03976746666666667
+        ],
+        "capsule": [
+         -0.19445440000000005,
+         -0.041173333333333346
+        ],
+        "carpet": [
+         0.0004992000000000034,
+         0.053675733333333336
+        ],
+        "grid": [
+         -0.06632557333333335,
+         0.033727999999999994
+        ],
+        "hazelnut": [
+         -0.06606293333333331,
+         0.02763757333333335
+        ],
+        "leather": [
+         -0.020128000000000004,
+         0.05992426666666668
+        ],
+        "metal_nut": [
+         -0.06616746666666666,
+         0.03346797333333336
+        ],
+        "transistor": [
+         -0.07892717333333334,
+         0.020969600000000005
+        ],
+        "wood": [
+         -0.1275277066666667,
+         -0.0004925599999999746
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.011715861927715185,
+        "cable": 0.0189103382813635,
+        "capsule": 0.03862805432261507,
+        "carpet": 0.013240339069849096,
+        "grid": 0.02553295346923575,
+        "hazelnut": 0.024755067295978813,
+        "leather": 0.020975478855546268,
+        "metal_nut": 0.02451591858791442,
+        "transistor": 0.02525009472747606,
+        "wood": 0.03320390182189502
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.79675,
+        "cable": 0.30325,
+        "capsule": 0.00025,
+        "carpet": 0.8715,
+        "grid": 0.179,
+        "hazelnut": 0.148,
+        "leather": 0.71475,
+        "metal_nut": 0.15825,
+        "transistor": 0.06575,
+        "wood": 0.0155
+       },
+       "p_gain_and_harm_reduction": 0.84775
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": 0.016876799999999997,
+        "gain_natural": 0.024183999999999994
+       },
+       "cable": {
+        "gain_at_holdout_mix": 0.0004132266666666722,
+        "gain_natural": -0.00025866666666667077
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.1171445866666667,
+        "gain_natural": -0.08448053333333329
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.025403680000000005,
+        "gain_natural": 0.03073440000000001
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.01419999999999999,
+        "gain_natural": -0.0198928
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.015336160000000008,
+        "gain_natural": -0.0026512000000000016
+       },
+       "leather": {
+        "gain_at_holdout_mix": 0.02160661333333331,
+        "gain_natural": 0.03992426666666666
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.014759519999999993,
+        "gain_natural": -0.023043200000000007
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.026874773333333338,
+        "gain_natural": -0.015853866666666664
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.06426768,
+        "gain_natural": -0.02721279999999999
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7496666666666667,
+        "stop": 0.7136666666666667
+       },
+       "actions": {
+        "classical:bilateral": 399,
+        "classical:clahe": 543,
+        "classical:default": 652,
+        "classical:unsharp": 698,
+        "stop": 708
+       },
+       "gain_over_stop_at_holdout_mix": 0.023114944,
+       "gain_over_stop_natural": 0.03001024,
+       "harm_at_half_anomalous": 0.037750000000000006,
+       "harmful_action_rate": 0.03666666666666667,
+       "min_restorations_per_category": 179,
+       "restoration_harm_reduction": 0.3352767424209463,
+       "restoration_net_utility": 0.03928041884816755,
+       "restoration_rate": 0.764,
+       "selected_broke_rate": 0.04799301919720768,
+       "selected_fixed_rate": 0.09511343804537521,
+       "sequential_headroom": 0.12016824333333334
+      }
+     },
+     "2.0": {
+      "forecast": {
+       "expected_failing_folds": 7.055,
+       "fold_interval_95": {
+        "bottle": [
+         -0.002456533333333333,
+         0.011294933333333335
+        ],
+        "cable": [
+         -0.027212800000000002,
+         0.04023786666666667
+        ],
+        "capsule": [
+         -0.19429760000000007,
+         -0.03424533333333334
+        ],
+        "carpet": [
+         0.0011264000000000007,
+         0.047793066666666675
+        ],
+        "grid": [
+         -0.0528864,
+         0.040812799999999996
+        ],
+        "hazelnut": [
+         -0.052365040000000015,
+         0.034512000000000015
+        ],
+        "leather": [
+         -0.019762133333333327,
+         0.06008106666666666
+        ],
+        "metal_nut": [
+         -0.046324266666666676,
+         0.05372800000000002
+        ],
+        "transistor": [
+         -0.058769066666666654,
+         0.028158933333333327
+        ],
+        "wood": [
+         -0.14731733333333336,
+         -0.013774933333333324
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.004147351999608545,
+        "cable": 0.018279538800600268,
+        "capsule": 0.04095985266112173,
+        "carpet": 0.011622048373053829,
+        "grid": 0.02403960053738701,
+        "hazelnut": 0.02271535687899727,
+        "leather": 0.020207446487440814,
+        "metal_nut": 0.025546668641643327,
+        "transistor": 0.022743777173529333,
+        "wood": 0.033734544069161994
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.05975,
+        "cable": 0.3425,
+        "capsule": 0.001,
+        "carpet": 0.85175,
+        "grid": 0.23625,
+        "hazelnut": 0.21375,
+        "leather": 0.738,
+        "metal_nut": 0.38875,
+        "transistor": 0.109,
+        "wood": 0.00425
+       },
+       "p_gain_and_harm_reduction": 0.88775
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": 0.0005524799999999999,
+        "gain_natural": 0.0011904000000000005
+       },
+       "cable": {
+        "gain_at_holdout_mix": 0.0033516800000000097,
+        "gain_natural": 0.003335999999999997
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.11495904000000001,
+        "gain_natural": -0.08429760000000001
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.02307152000000001,
+        "gain_natural": 0.027740800000000013
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.007268213333333325,
+        "gain_natural": -0.012625066666666669
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.007430506666666684,
+        "gain_natural": 0.004564266666666654
+       },
+       "leather": {
+        "gain_at_holdout_mix": 0.02280522666666665,
+        "gain_natural": 0.04013333333333332
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": 0.0028037866666666793,
+        "gain_natural": -0.006167466666666668
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.016794026666666673,
+        "gain_natural": -0.008429333333333329
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.0827200533333333,
+        "gain_natural": -0.05033706666666669
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.745,
+        "stop": 0.7136666666666667
+       },
+       "actions": {
+        "classical:bilateral": 363,
+        "classical:clahe": 466,
+        "classical:default": 568,
+        "classical:unsharp": 724,
+        "stop": 879
+       },
+       "gain_over_stop_at_holdout_mix": 0.02022770666666666,
+       "gain_over_stop_natural": 0.025790453333333338,
+       "harm_at_half_anomalous": 0.034,
+       "harmful_action_rate": 0.03233333333333333,
+       "min_restorations_per_category": 161,
+       "restoration_harm_reduction": 0.36657694261709517,
+       "restoration_net_utility": 0.036478717586044325,
+       "restoration_rate": 0.707,
+       "selected_broke_rate": 0.04573314474304573,
+       "selected_fixed_rate": 0.09005186232909006,
+       "sequential_headroom": 0.12438803
+      }
+     },
+     "3.0": {
+      "forecast": {
+       "expected_failing_folds": 7.172,
+       "fold_interval_95": {
+        "bottle": [
+         -0.002247466666666667,
+         0.011451733333333334
+        ],
+        "cable": [
+         -0.026951466666666667,
+         0.0404992
+        ],
+        "capsule": [
+         -0.18075520000000003,
+         -0.020598400000000013
+        ],
+        "carpet": [
+         0.0010205599999999998,
+         0.041387733333333336
+        ],
+        "grid": [
+         -0.05189333333333334,
+         0.041021866666666656
+        ],
+        "hazelnut": [
+         -0.04598655999999994,
+         0.03498240000000001
+        ],
+        "leather": [
+         -0.01955306666666664,
+         0.060342400000000004
+        ],
+        "metal_nut": [
+         -0.05220693333333334,
+         0.05398933333333334
+        ],
+        "transistor": [
+         -0.051684266666666666,
+         0.02873517333333334
+        ],
+        "wood": [
+         -0.14049386666666672,
+         -0.013722666666666671
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.004143332648141751,
+        "cable": 0.01826305122546955,
+        "capsule": 0.04088195898870589,
+        "carpet": 0.01116348050880988,
+        "grid": 0.022598780785907897,
+        "hazelnut": 0.021625149595450602,
+        "leather": 0.020219578487709822,
+        "metal_nut": 0.0264882019355057,
+        "transistor": 0.02094235329150503,
+        "wood": 0.03232434410272598
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.05975,
+        "cable": 0.3425,
+        "capsule": 0.004,
+        "carpet": 0.7105,
+        "grid": 0.2305,
+        "hazelnut": 0.256,
+        "leather": 0.738,
+        "metal_nut": 0.378,
+        "transistor": 0.10625,
+        "wood": 0.0025
+       },
+       "p_gain_and_harm_reduction": 0.97325
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": 0.0006805333333333335,
+        "gain_natural": 0.0013210666666666673
+       },
+       "cable": {
+        "gain_at_holdout_mix": 0.0036652800000000064,
+        "gain_natural": 0.003649599999999998
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.10203626666666667,
+        "gain_natural": -0.07070293333333333
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.017986453333333336,
+        "gain_natural": 0.021335466666666678
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.0058971199999999935,
+        "gain_natural": -0.012259199999999998
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.003507733333333339,
+        "gain_natural": 0.00815893333333333
+       },
+       "leather": {
+        "gain_at_holdout_mix": 0.023048266666666643,
+        "gain_natural": 0.04036853333333331
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": 0.002101706666666668,
+        "gain_natural": -0.005853866666666665
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.014109333333333344,
+        "gain_natural": -0.007749866666666668
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.07888090666666667,
+        "gain_natural": -0.04684693333333334
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7473333333333333,
+        "stop": 0.7136666666666667
+       },
+       "actions": {
+        "classical:bilateral": 337,
+        "classical:clahe": 416,
+        "classical:default": 524,
+        "classical:unsharp": 730,
+        "stop": 993
+       },
+       "gain_over_stop_at_holdout_mix": 0.022890725333333337,
+       "gain_over_stop_natural": 0.02842170666666667,
+       "harm_at_half_anomalous": 0.02875,
+       "harmful_action_rate": 0.027333333333333334,
+       "min_restorations_per_category": 147,
+       "restoration_harm_reduction": 0.4341135665061482,
+       "restoration_net_utility": 0.042483866467364226,
+       "restoration_rate": 0.669,
+       "selected_broke_rate": 0.0408570004982561,
+       "selected_fixed_rate": 0.09118086696562033,
+       "sequential_headroom": 0.12175677666666666
+      }
+     }
+    },
+    "oracle_per_category": {
+     "bottle": {
+      "gain_at_holdout_mix": 0.08685805333333332,
+      "gain_natural": 0.10857256666666668
+     },
+     "cable": {
+      "gain_at_holdout_mix": 0.10273261333333333,
+      "gain_natural": 0.11849416666666665
+     },
+     "capsule": {
+      "gain_at_holdout_mix": 0.1818462,
+      "gain_natural": 0.20746455000000003
+     },
+     "carpet": {
+      "gain_at_holdout_mix": 0.07350794666666666,
+      "gain_natural": 0.08816433333333333
+     },
+     "grid": {
+      "gain_at_holdout_mix": 0.16379450666666667,
+      "gain_natural": 0.17745873333333334
+     },
+     "hazelnut": {
+      "gain_at_holdout_mix": 0.10647523999999998,
+      "gain_natural": 0.13309405
+     },
+     "leather": {
+      "gain_at_holdout_mix": 0.09888527999999999,
+      "gain_natural": 0.12236639999999999
+     },
+     "metal_nut": {
+      "gain_at_holdout_mix": 0.2764562216666667,
+      "gain_natural": 0.25763758333333336
+     },
+     "transistor": {
+      "gain_at_holdout_mix": 0.08421229333333333,
+      "gain_natural": 0.10526536666666668
+     },
+     "wood": {
+      "gain_at_holdout_mix": 0.14859798666666665,
+      "gain_natural": 0.18326708333333333
+     }
+    },
+    "table": {
+     "forecast": {
+      "expected_failing_folds": 4.37325,
+      "fold_interval_95": {
+       "bottle": [
+        -0.11293866666666666,
+        -0.012938666666666638
+       ],
+       "cable": [
+        -0.03960533333333333,
+        0.02706133333333333
+       ],
+       "capsule": [
+        -0.09293866666666667,
+        0.04039466666666667
+       ],
+       "carpet": [
+        0.027061333333333337,
+        0.08039466666666667
+       ],
+       "grid": [
+        -0.05293866666666667,
+        0.06039466666666668
+       ],
+       "hazelnut": [
+        -0.006272000000000003,
+        0.04039466666666667
+       ],
+       "leather": [
+        0.033728,
+        0.093728
+       ],
+       "metal_nut": [
+        0.06706133333333336,
+        0.16039466666666669
+       ],
+       "transistor": [
+        -0.026272,
+        0.027061333333333337
+       ],
+       "wood": [
+        0.0070613333333333405,
+        0.06706133333333333
+       ]
+      },
+      "fold_sd": {
+       "bottle": 0.02577742681753424,
+       "cable": 0.01624089479951425,
+       "capsule": 0.034302356535504806,
+       "carpet": 0.014606719914705926,
+       "grid": 0.028186747033549894,
+       "hazelnut": 0.012285015149450252,
+       "leather": 0.016279483935992017,
+       "metal_nut": 0.023783365802360457,
+       "transistor": 0.013589044198258472,
+       "wood": 0.013948227685105933
+      },
+      "p_all_folds": 0.0,
+      "p_all_folds_gain_and_harm_reduction": 0.0,
+      "p_each_fold": {
+       "bottle": 0.00175,
+       "cable": 0.1215,
+       "capsule": 0.1465,
+       "carpet": 0.999,
+       "grid": 0.4105,
+       "hazelnut": 0.71725,
+       "leather": 0.9995,
+       "metal_nut": 1.0,
+       "transistor": 0.25725,
+       "wood": 0.9735
+      },
+      "p_gain_and_harm_reduction": 0.9995
+     },
+     "in_sample": {
+      "accuracy": {
+       "policy": 0.7533333333333333,
+       "stop": 0.7136666666666667
+      },
+      "actions": {
+       "classical:clahe": 1200,
+       "classical:unsharp": 1200,
+       "stop": 600
+      },
+      "gain_over_stop_at_holdout_mix": 0.02896133333333334,
+      "gain_over_stop_natural": 0.03339466666666666,
+      "harm_at_half_anomalous": 0.0305,
+      "harmful_action_rate": 0.027,
+      "min_restorations_per_category": 240,
+      "restoration_harm_reduction": 0.5325484764542936,
+      "restoration_net_utility": 0.04174333333333335,
+      "restoration_rate": 0.8,
+      "selected_broke_rate": 0.03375,
+      "selected_fixed_rate": 0.08333333333333333,
+      "sequential_headroom": 0.11678381666666668
+     },
+     "loco_per_category": {
+      "bottle": {
+       "gain_at_holdout_mix": -0.06260533333333336,
+       "gain_natural": -0.032938666666666686
+      },
+      "cable": {
+       "gain_at_holdout_mix": -0.008272000000000003,
+       "gain_natural": -0.006271999999999997
+      },
+      "capsule": {
+       "gain_at_holdout_mix": -0.025272000000000003,
+       "gain_natural": -0.026272000000000004
+      },
+      "carpet": {
+       "gain_at_holdout_mix": 0.051727999999999996,
+       "gain_natural": 0.06372800000000002
+      },
+      "grid": {
+       "gain_at_holdout_mix": 0.003394666666666671,
+       "gain_natural": -0.002938666666666664
+      },
+      "hazelnut": {
+       "gain_at_holdout_mix": 0.016728000000000003,
+       "gain_natural": 0.023728000000000003
+      },
+      "leather": {
+       "gain_at_holdout_mix": 0.065728,
+       "gain_natural": 0.083728
+      },
+      "metal_nut": {
+       "gain_at_holdout_mix": 0.11139466666666671,
+       "gain_natural": 0.08706133333333337
+      },
+      "transistor": {
+       "gain_at_holdout_mix": 0.001394666666666669,
+       "gain_natural": 0.007061333333333337
+      },
+      "wood": {
+       "gain_at_holdout_mix": 0.03872799999999999,
+       "gain_natural": 0.05372799999999998
+      }
+     }
+    }
+   },
+   "gate_price_0.074": {
+    "ceiling_category_in_sample": {
+     "forecast": {
+      "expected_failing_folds": 2.57175,
+      "fold_interval_95": {
+       "bottle": [
+        0.0033613333333333334,
+        0.07002800000000002
+       ],
+       "cable": [
+        -0.01820666666666667,
+        0.07512666666666667
+       ],
+       "capsule": [
+        -0.02683600000000001,
+        0.013164
+       ],
+       "carpet": [
+        0.021793333333333335,
+        0.08179333333333333
+       ],
+       "grid": [
+        -0.046836000000000017,
+        0.05316399999999999
+       ],
+       "hazelnut": [
+        0.0017933333333333224,
+        0.07512666666666666
+       ],
+       "leather": [
+        0.050028,
+        0.09669466666666666
+       ],
+       "metal_nut": [
+        0.10336133333333333,
+        0.22336133333333327
+       ],
+       "transistor": [
+        -0.021737333333333338,
+        0.031596000000000006
+       ],
+       "wood": [
+        0.0017933333333333254,
+        0.06846
+       ]
+      },
+      "fold_sd": {
+       "bottle": 0.018613596509003842,
+       "cable": 0.023390786410227616,
+       "capsule": 0.01030209849173135,
+       "carpet": 0.01458275656002283,
+       "grid": 0.02533712164657488,
+       "hazelnut": 0.019538610208735135,
+       "leather": 0.011039560050613935,
+       "metal_nut": 0.032198342564313566,
+       "transistor": 0.013939410158093333,
+       "wood": 0.016776981254087397
+      },
+      "p_all_folds": 0.00825,
+      "p_all_folds_gain_and_harm_reduction": 0.00825,
+      "p_each_fold": {
+       "bottle": 0.94575,
+       "cable": 0.76575,
+       "capsule": 0.0885,
+       "carpet": 0.99725,
+       "grid": 0.41025,
+       "hazelnut": 0.91625,
+       "leather": 1.0,
+       "metal_nut": 1.0,
+       "transistor": 0.38725,
+       "wood": 0.91725
+      },
+      "p_gain_and_harm_reduction": 1.0
+     },
+     "per_category": {
+      "bottle": {
+       "gain_at_holdout_mix": 0.03569466666666666,
+       "gain_natural": 0.053361333333333316
+      },
+      "cable": {
+       "gain_at_holdout_mix": 0.029126666666666648,
+       "gain_natural": 0.03179333333333332
+      },
+      "capsule": {
+       "gain_at_holdout_mix": -0.0035026666666666713,
+       "gain_natural": -0.00016933333333333763
+      },
+      "carpet": {
+       "gain_at_holdout_mix": 0.05179333333333333,
+       "gain_natural": 0.06512666666666667
+      },
+      "grid": {
+       "gain_at_holdout_mix": 0.0038306666666666454,
+       "gain_natural": 0.0064973333333333185
+      },
+      "hazelnut": {
+       "gain_at_holdout_mix": 0.03779333333333332,
+       "gain_natural": 0.05512666666666666
+      },
+      "leather": {
+       "gain_at_holdout_mix": 0.07536133333333335,
+       "gain_natural": 0.09669466666666665
+      },
+      "metal_nut": {
+       "gain_at_holdout_mix": 0.16236133333333333,
+       "gain_natural": 0.12669466666666665
+      },
+      "transistor": {
+       "gain_at_holdout_mix": 0.004595999999999989,
+       "gain_natural": 0.011595999999999997
+      },
+      "wood": {
+       "gain_at_holdout_mix": 0.036126666666666654,
+       "gain_natural": 0.05179333333333333
+      }
+     },
+     "pooled": {
+      "accuracy": {
+       "policy": 0.7733333333333333,
+       "stop": 0.7136666666666667
+      },
+      "actions": {
+       "classical:bilateral": 180,
+       "classical:clahe": 840,
+       "classical:default": 720,
+       "classical:unsharp": 600,
+       "stop": 660
+      },
+      "gain_over_stop_at_holdout_mix": 0.043318133333333314,
+      "gain_over_stop_natural": 0.04985146666666665,
+      "harm_at_half_anomalous": 0.02575,
+      "harmful_action_rate": 0.022333333333333334,
+      "min_restorations_per_category": 120,
+      "restoration_harm_reduction": 0.6034282737883846,
+      "restoration_net_utility": 0.06495572649572649,
+      "restoration_rate": 0.78,
+      "selected_broke_rate": 0.02863247863247863,
+      "selected_fixed_rate": 0.10512820512820513,
+      "sequential_headroom": 0.10032701666666669
+     }
+    },
+    "gate": {
+     "0.0": {
+      "forecast": {
+       "expected_failing_folds": 7.7125,
+       "fold_interval_95": {
+        "bottle": [
+         -0.048560800000000015,
+         0.024772533333333333
+        ],
+        "cable": [
+         -0.03778853333333334,
+         0.035753866666666655
+        ],
+        "capsule": [
+         -0.19170274666666667,
+         -0.038154400000000026
+        ],
+        "carpet": [
+         -0.010494666666666668,
+         0.0434136
+        ],
+        "grid": [
+         -0.06419386666666668,
+         0.042525066666666674
+        ],
+        "hazelnut": [
+         -0.09659293333333337,
+         0.029191733333333327
+        ],
+        "leather": [
+         -0.010703733333333337,
+         0.06924399999999999
+        ],
+        "metal_nut": [
+         -0.07080826666666669,
+         0.04294319999999997
+        ],
+        "transistor": [
+         -0.09086053333333335,
+         0.009348533333333329
+        ],
+        "wood": [
+         -0.1378930666666667,
+         0.0021069333333332925
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.018742685883070525,
+        "cable": 0.018901271166775414,
+        "capsule": 0.04034002824555572,
+        "carpet": 0.014392452887449439,
+        "grid": 0.027381310031777,
+        "hazelnut": 0.030951614819789964,
+        "leather": 0.020415704493564547,
+        "metal_nut": 0.029374140863563665,
+        "transistor": 0.02597610272914266,
+        "wood": 0.03545973963417779
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.13925,
+        "cable": 0.1975,
+        "capsule": 0.00075,
+        "carpet": 0.61675,
+        "grid": 0.21375,
+        "hazelnut": 0.0855,
+        "leather": 0.81425,
+        "metal_nut": 0.18425,
+        "transistor": 0.02025,
+        "wood": 0.01525
+       },
+       "p_gain_and_harm_reduction": 0.2085
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.012380480000000034,
+        "gain_natural": 0.0015959999999999811
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.0036160533333333476,
+        "gain_natural": -0.004272266666666679
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.11551125333333342,
+        "gain_natural": -0.08151386666666673
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.015837226666666662,
+        "gain_natural": 0.01981893333333333
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.01060821333333336,
+        "gain_natural": -0.01427226666666669
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.027153493333333376,
+        "gain_natural": -0.013801866666666692
+       },
+       "leather": {
+        "gain_at_holdout_mix": 0.03131717333333331,
+        "gain_natural": 0.049296266666666644
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.014184853333333365,
+        "gain_natural": -0.023801866666666695
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.04006842666666672,
+        "gain_natural": -0.027396533333333365
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.06597408000000003,
+        "gain_natural": -0.024612000000000064
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7503333333333333,
+        "stop": 0.7136666666666667
+       },
+       "actions": {
+        "classical:bilateral": 435,
+        "classical:clahe": 645,
+        "classical:default": 815,
+        "classical:unsharp": 621,
+        "stop": 484
+       },
+       "gain_over_stop_at_holdout_mix": 0.017565503999999968,
+       "gain_over_stop_natural": 0.026391519999999977,
+       "harm_at_half_anomalous": 0.04925,
+       "harmful_action_rate": 0.04933333333333333,
+       "min_restorations_per_category": 203,
+       "restoration_harm_reduction": 0.185269675737331,
+       "restoration_net_utility": 0.03218019077901429,
+       "restoration_rate": 0.8386666666666667,
+       "selected_broke_rate": 0.058823529411764705,
+       "selected_fixed_rate": 0.10254372019077901,
+       "sequential_headroom": 0.12378696333333336
+      }
+     },
+     "0.5": {
+      "forecast": {
+       "expected_failing_folds": 7.36375,
+       "fold_interval_95": {
+        "bottle": [
+         -0.02074557333333334,
+         0.03321626666666667
+        ],
+        "cable": [
+         -0.03757946666666668,
+         0.03596293333333333
+        ],
+        "capsule": [
+         -0.19154000000000004,
+         -0.04476880000000004
+        ],
+        "carpet": [
+         -0.0034098666666666677,
+         0.049820240000000016
+        ],
+        "grid": [
+         -0.06382800000000001,
+         0.03643333333333334
+        ],
+        "hazelnut": [
+         -0.09012880000000004,
+         0.023570399999999995
+        ],
+        "leather": [
+         -0.023775733333333337,
+         0.06273413333333333
+        ],
+        "metal_nut": [
+         -0.06341117333333336,
+         0.04370962666666713
+        ],
+        "transistor": [
+         -0.0906514666666667,
+         0.009818933333333325
+        ],
+        "wood": [
+         -0.13778853333333335,
+         -0.004610693333333334
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.014415679139736506,
+        "cable": 0.018899766833925413,
+        "capsule": 0.038400455622340526,
+        "carpet": 0.013251142334486068,
+        "grid": 0.025975500821555666,
+        "hazelnut": 0.029871260323652293,
+        "leather": 0.021886363727627593,
+        "metal_nut": 0.02738788611262883,
+        "transistor": 0.026153486132599272,
+        "wood": 0.0333688528453502
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.40825,
+        "cable": 0.19775,
+        "capsule": 0.00025,
+        "carpet": 0.83775,
+        "grid": 0.1675,
+        "hazelnut": 0.09725,
+        "leather": 0.658,
+        "metal_nut": 0.2415,
+        "transistor": 0.02125,
+        "wood": 0.00675
+       },
+       "p_gain_and_harm_reduction": 0.47725
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": 0.005841119999999995,
+        "gain_natural": 0.016471199999999988
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.003393920000000014,
+        "gain_natural": -0.004063200000000012
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.1171779200000001,
+        "gain_natural": -0.08484720000000007
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.02150506666666666,
+        "gain_natural": 0.026825333333333326
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.012846293333333354,
+        "gain_natural": -0.017187466666666686
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.026724906666666715,
+        "gain_natural": -0.013383733333333356
+       },
+       "leather": {
+        "gain_at_holdout_mix": 0.0214739733333333,
+        "gain_natural": 0.03945306666666665
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.007702560000000035,
+        "gain_natural": -0.016978400000000032
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.04067642666666671,
+        "gain_natural": -0.027004533333333355
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.07018720000000006,
+        "gain_natural": -0.031148000000000047
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7476666666666667,
+        "stop": 0.7136666666666667
+       },
+       "actions": {
+        "classical:bilateral": 420,
+        "classical:clahe": 579,
+        "classical:default": 724,
+        "classical:unsharp": 681,
+        "stop": 596
+       },
+       "gain_over_stop_at_holdout_mix": 0.016525125333333307,
+       "gain_over_stop_natural": 0.024017546666666646,
+       "harm_at_half_anomalous": 0.0445,
+       "harmful_action_rate": 0.043666666666666666,
+       "min_restorations_per_category": 194,
+       "restoration_harm_reduction": 0.24525605984485688,
+       "restoration_net_utility": 0.030889284525790327,
+       "restoration_rate": 0.8013333333333333,
+       "selected_broke_rate": 0.05449251247920133,
+       "selected_fixed_rate": 0.09692179700499168,
+       "sequential_headroom": 0.1261609366666667
+      }
+     },
+     "1.0": {
+      "forecast": {
+       "expected_failing_folds": 7.272,
+       "fold_interval_95": {
+        "bottle": [
+         -0.012718666666666663,
+         0.033948
+        ],
+        "cable": [
+         -0.03752720000000001,
+         0.03606746666666666
+        ],
+        "capsule": [
+         -0.19815440000000004,
+         -0.04487333333333337
+        ],
+        "carpet": [
+         -0.0032008000000000006,
+         0.04997573333333333
+        ],
+        "grid": [
+         -0.07002557333333335,
+         0.03002799999999999
+        ],
+        "hazelnut": [
+         -0.06976293333333336,
+         0.023937573333333347
+        ],
+        "leather": [
+         -0.023828000000000002,
+         0.05622426666666667
+        ],
+        "metal_nut": [
+         -0.06986746666666668,
+         0.029767973333333326
+        ],
+        "transistor": [
+         -0.08262717333333336,
+         0.017269600000000006
+        ],
+        "wood": [
+         -0.13122770666666675,
+         -0.004192560000000032
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.011715861927715182,
+        "cable": 0.0189103382813635,
+        "capsule": 0.03862805432261506,
+        "carpet": 0.013240339069849096,
+        "grid": 0.02553295346923575,
+        "hazelnut": 0.024755067295978827,
+        "leather": 0.020975478855546265,
+        "metal_nut": 0.02451591858791442,
+        "transistor": 0.025250094727476066,
+        "wood": 0.03320390182189501
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.60375,
+        "cable": 0.19875,
+        "capsule": 0.00025,
+        "carpet": 0.864,
+        "grid": 0.1305,
+        "hazelnut": 0.1405,
+        "leather": 0.601,
+        "metal_nut": 0.115,
+        "transistor": 0.0655,
+        "wood": 0.00875
+       },
+       "p_gain_and_harm_reduction": 0.81425
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": 0.013176799999999989,
+        "gain_natural": 0.020483999999999995
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.0032867733333333477,
+        "gain_natural": -0.003958666666666678
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.12084458666666675,
+        "gain_natural": -0.0881805333333334
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.021703679999999996,
+        "gain_natural": 0.0270344
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.01790000000000002,
+        "gain_natural": -0.02359280000000002
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.01903616000000003,
+        "gain_natural": -0.006351200000000024
+       },
+       "leather": {
+        "gain_at_holdout_mix": 0.0179066133333333,
+        "gain_natural": 0.036224266666666644
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.018459520000000035,
+        "gain_natural": -0.02674320000000004
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.030574773333333378,
+        "gain_natural": -0.019553866666666687
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.06796768000000004,
+        "gain_natural": -0.03091280000000006
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7496666666666667,
+        "stop": 0.7136666666666667
+       },
+       "actions": {
+        "classical:bilateral": 399,
+        "classical:clahe": 543,
+        "classical:default": 652,
+        "classical:unsharp": 698,
+        "stop": 708
+       },
+       "gain_over_stop_at_holdout_mix": 0.019414943999999983,
+       "gain_over_stop_natural": 0.026310239999999985,
+       "harm_at_half_anomalous": 0.037750000000000006,
+       "harmful_action_rate": 0.03666666666666667,
+       "min_restorations_per_category": 179,
+       "restoration_harm_reduction": 0.3352767424209463,
+       "restoration_net_utility": 0.03558041884816752,
+       "restoration_rate": 0.764,
+       "selected_broke_rate": 0.04799301919720768,
+       "selected_fixed_rate": 0.09511343804537521,
+       "sequential_headroom": 0.12386824333333335
+      }
+     },
+     "2.0": {
+      "forecast": {
+       "expected_failing_folds": 7.3545,
+       "fold_interval_95": {
+        "bottle": [
+         -0.006156533333333334,
+         0.007594933333333334
+        ],
+        "cable": [
+         -0.03091280000000001,
+         0.03653786666666667
+        ],
+        "capsule": [
+         -0.19799760000000005,
+         -0.03794533333333337
+        ],
+        "carpet": [
+         -0.0025736000000000005,
+         0.044093066666666667
+        ],
+        "grid": [
+         -0.05658640000000001,
+         0.037112799999999994
+        ],
+        "hazelnut": [
+         -0.05606504000000004,
+         0.030812000000000003
+        ],
+        "leather": [
+         -0.023462133333333326,
+         0.05638106666666665
+        ],
+        "metal_nut": [
+         -0.0500242666666667,
+         0.050027999999999975
+        ],
+        "transistor": [
+         -0.06246906666666668,
+         0.02445893333333333
+        ],
+        "wood": [
+         -0.15101733333333334,
+         -0.01747493333333336
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.004147351999608545,
+        "cable": 0.018279538800600268,
+        "capsule": 0.040959852661121725,
+        "carpet": 0.011622048373053827,
+        "grid": 0.02403960053738701,
+        "hazelnut": 0.02271535687899728,
+        "leather": 0.02020744648744081,
+        "metal_nut": 0.025546668641643327,
+        "transistor": 0.022743777173529333,
+        "wood": 0.03373454406916199
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.00475,
+        "cable": 0.24275,
+        "capsule": 0.0005,
+        "carpet": 0.85175,
+        "grid": 0.2335,
+        "hazelnut": 0.2135,
+        "leather": 0.63725,
+        "metal_nut": 0.351,
+        "transistor": 0.109,
+        "wood": 0.0015
+       },
+       "p_gain_and_harm_reduction": 0.81125
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.003147520000000001,
+        "gain_natural": -0.0025096000000000016
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.0003483200000000113,
+        "gain_natural": -0.00036400000000001026
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.11865904000000009,
+        "gain_natural": -0.08799760000000005
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.01937152,
+        "gain_natural": 0.024040799999999994
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.010968213333333355,
+        "gain_natural": -0.016325066666666686
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.0111305066666667,
+        "gain_natural": 0.0008642666666666443
+       },
+       "leather": {
+        "gain_at_holdout_mix": 0.019105226666666635,
+        "gain_natural": 0.03643333333333331
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.0008962133333333608,
+        "gain_natural": -0.009867466666666701
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.020494026666666696,
+        "gain_natural": -0.012129333333333341
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.0864200533333334,
+        "gain_natural": -0.05403706666666672
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.745,
+        "stop": 0.7136666666666667
+       },
+       "actions": {
+        "classical:bilateral": 363,
+        "classical:clahe": 466,
+        "classical:default": 568,
+        "classical:unsharp": 724,
+        "stop": 879
+       },
+       "gain_over_stop_at_holdout_mix": 0.016527706666666652,
+       "gain_over_stop_natural": 0.022090453333333315,
+       "harm_at_half_anomalous": 0.034,
+       "harmful_action_rate": 0.03233333333333333,
+       "min_restorations_per_category": 161,
+       "restoration_harm_reduction": 0.36657694261709517,
+       "restoration_net_utility": 0.032778717586044295,
+       "restoration_rate": 0.707,
+       "selected_broke_rate": 0.04573314474304573,
+       "selected_fixed_rate": 0.09005186232909006,
+       "sequential_headroom": 0.12808803000000002
+      }
+     },
+     "3.0": {
+      "forecast": {
+       "expected_failing_folds": 7.348,
+       "fold_interval_95": {
+        "bottle": [
+         -0.005947466666666668,
+         0.007751733333333331
+        ],
+        "cable": [
+         -0.03065146666666668,
+         0.0367992
+        ],
+        "capsule": [
+         -0.1844552,
+         -0.02429840000000001
+        ],
+        "carpet": [
+         -0.0026794400000000017,
+         0.037687733333333334
+        ],
+        "grid": [
+         -0.05559333333333335,
+         0.03732186666666667
+        ],
+        "hazelnut": [
+         -0.049686559999999984,
+         0.0312824
+        ],
+        "leather": [
+         -0.023253066666666662,
+         0.056642399999999996
+        ],
+        "metal_nut": [
+         -0.05590693333333335,
+         0.05028933333333331
+        ],
+        "transistor": [
+         -0.055384266666666675,
+         0.025035173333333337
+        ],
+        "wood": [
+         -0.14419386666666667,
+         -0.017422666666666694
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.004143332648141751,
+        "cable": 0.01826305122546955,
+        "capsule": 0.040881958988705884,
+        "carpet": 0.011163480508809878,
+        "grid": 0.0225987807859079,
+        "hazelnut": 0.021625149595450605,
+        "leather": 0.020219578487709822,
+        "metal_nut": 0.026488201935505697,
+        "transistor": 0.02094235329150503,
+        "wood": 0.032324344102725965
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.00475,
+        "cable": 0.284,
+        "capsule": 0.00225,
+        "carpet": 0.7105,
+        "grid": 0.2305,
+        "hazelnut": 0.256,
+        "leather": 0.68625,
+        "metal_nut": 0.37025,
+        "transistor": 0.10625,
+        "wood": 0.00125
+       },
+       "p_gain_and_harm_reduction": 0.91775
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.0030194666666666678,
+        "gain_natural": -0.0023789333333333346
+       },
+       "cable": {
+        "gain_at_holdout_mix": -3.472000000001094e-05,
+        "gain_natural": -5.040000000001266e-05
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.10573626666666672,
+        "gain_natural": -0.0744029333333334
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.014286453333333329,
+        "gain_natural": 0.017635466666666662
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.009597120000000016,
+        "gain_natural": -0.015959200000000017
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.007207733333333362,
+        "gain_natural": 0.0044589333333333115
+       },
+       "leather": {
+        "gain_at_holdout_mix": 0.01934826666666665,
+        "gain_natural": 0.03666853333333331
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.001598293333333365,
+        "gain_natural": -0.009553866666666695
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.017809333333333354,
+        "gain_natural": -0.011449866666666678
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.08258090666666675,
+        "gain_natural": -0.05054693333333341
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7473333333333333,
+        "stop": 0.7136666666666667
+       },
+       "actions": {
+        "classical:bilateral": 337,
+        "classical:clahe": 416,
+        "classical:default": 524,
+        "classical:unsharp": 730,
+        "stop": 993
+       },
+       "gain_over_stop_at_holdout_mix": 0.019190725333333318,
+       "gain_over_stop_natural": 0.024721706666666652,
+       "harm_at_half_anomalous": 0.02875,
+       "harmful_action_rate": 0.027333333333333334,
+       "min_restorations_per_category": 147,
+       "restoration_harm_reduction": 0.4341135665061482,
+       "restoration_net_utility": 0.0387838664673642,
+       "restoration_rate": 0.669,
+       "selected_broke_rate": 0.0408570004982561,
+       "selected_fixed_rate": 0.09118086696562033,
+       "sequential_headroom": 0.1254567766666667
+      }
+     }
+    },
+    "oracle_per_category": {
+     "bottle": {
+      "gain_at_holdout_mix": 0.08685805333333332,
+      "gain_natural": 0.10857256666666668
+     },
+     "cable": {
+      "gain_at_holdout_mix": 0.10273261333333333,
+      "gain_natural": 0.11849416666666665
+     },
+     "capsule": {
+      "gain_at_holdout_mix": 0.1818462,
+      "gain_natural": 0.20746455000000003
+     },
+     "carpet": {
+      "gain_at_holdout_mix": 0.07350794666666666,
+      "gain_natural": 0.08816433333333333
+     },
+     "grid": {
+      "gain_at_holdout_mix": 0.16379450666666667,
+      "gain_natural": 0.17745873333333334
+     },
+     "hazelnut": {
+      "gain_at_holdout_mix": 0.10647523999999998,
+      "gain_natural": 0.13309405
+     },
+     "leather": {
+      "gain_at_holdout_mix": 0.09888527999999999,
+      "gain_natural": 0.12236639999999999
+     },
+     "metal_nut": {
+      "gain_at_holdout_mix": 0.2764562216666667,
+      "gain_natural": 0.25763758333333336
+     },
+     "transistor": {
+      "gain_at_holdout_mix": 0.08421229333333333,
+      "gain_natural": 0.10526536666666668
+     },
+     "wood": {
+      "gain_at_holdout_mix": 0.14859798666666665,
+      "gain_natural": 0.18326708333333333
+     }
+    },
+    "table": {
+     "forecast": {
+      "expected_failing_folds": 4.37325,
+      "fold_interval_95": {
+       "bottle": [
+        -0.11663866666666664,
+        -0.016638666666666684
+       ],
+       "cable": [
+        -0.043305333333333335,
+        0.023361333333333335
+       ],
+       "capsule": [
+        -0.09663866666666668,
+        0.03669466666666667
+       ],
+       "carpet": [
+        0.02336133333333333,
+        0.07669466666666666
+       ],
+       "grid": [
+        -0.056638666666666664,
+        0.056694666666666636
+       ],
+       "hazelnut": [
+        -0.009972000000000003,
+        0.03669466666666667
+       ],
+       "leather": [
+        0.030028,
+        0.090028
+       ],
+       "metal_nut": [
+        0.06336133333333331,
+        0.1566946666666667
+       ],
+       "transistor": [
+        -0.029972,
+        0.023361333333333335
+       ],
+       "wood": [
+        0.0033613333333333334,
+        0.06336133333333333
+       ]
+      },
+      "fold_sd": {
+       "bottle": 0.025777426817534227,
+       "cable": 0.01624089479951425,
+       "capsule": 0.034302356535504806,
+       "carpet": 0.014606719914705924,
+       "grid": 0.028186747033549887,
+       "hazelnut": 0.012285015149450252,
+       "leather": 0.016279483935992017,
+       "metal_nut": 0.023783365802360467,
+       "transistor": 0.013589044198258472,
+       "wood": 0.01394822768510593
+      },
+      "p_all_folds": 0.0,
+      "p_all_folds_gain_and_harm_reduction": 0.0,
+      "p_each_fold": {
+       "bottle": 0.00175,
+       "cable": 0.1215,
+       "capsule": 0.1465,
+       "carpet": 0.999,
+       "grid": 0.4105,
+       "hazelnut": 0.71725,
+       "leather": 0.9995,
+       "metal_nut": 1.0,
+       "transistor": 0.25725,
+       "wood": 0.9735
+      },
+      "p_gain_and_harm_reduction": 0.99325
+     },
+     "in_sample": {
+      "accuracy": {
+       "policy": 0.7533333333333333,
+       "stop": 0.7136666666666667
+      },
+      "actions": {
+       "classical:clahe": 1200,
+       "classical:unsharp": 1200,
+       "stop": 600
+      },
+      "gain_over_stop_at_holdout_mix": 0.025261333333333316,
+      "gain_over_stop_natural": 0.02969466666666665,
+      "harm_at_half_anomalous": 0.0305,
+      "harmful_action_rate": 0.027,
+      "min_restorations_per_category": 240,
+      "restoration_harm_reduction": 0.5325484764542936,
+      "restoration_net_utility": 0.038043333333333325,
+      "restoration_rate": 0.8,
+      "selected_broke_rate": 0.03375,
+      "selected_fixed_rate": 0.08333333333333333,
+      "sequential_headroom": 0.12048381666666669
+     },
+     "loco_per_category": {
+      "bottle": {
+       "gain_at_holdout_mix": -0.06630533333333341,
+       "gain_natural": -0.03663866666666673
+      },
+      "cable": {
+       "gain_at_holdout_mix": -0.01197200000000001,
+       "gain_natural": -0.009972000000000009
+      },
+      "capsule": {
+       "gain_at_holdout_mix": -0.028972000000000032,
+       "gain_natural": -0.02997200000000003
+      },
+      "carpet": {
+       "gain_at_holdout_mix": 0.048027999999999994,
+       "gain_natural": 0.06002799999999999
+      },
+      "grid": {
+       "gain_at_holdout_mix": -0.0003053333333333519,
+       "gain_natural": -0.006638666666666684
+      },
+      "hazelnut": {
+       "gain_at_holdout_mix": 0.01302799999999999,
+       "gain_natural": 0.020028
+      },
+      "leather": {
+       "gain_at_holdout_mix": 0.06202799999999998,
+       "gain_natural": 0.08002799999999999
+      },
+      "metal_nut": {
+       "gain_at_holdout_mix": 0.10769466666666669,
+       "gain_natural": 0.08336133333333329
+      },
+      "transistor": {
+       "gain_at_holdout_mix": -0.0023053333333333467,
+       "gain_natural": 0.0033613333333333273
+      },
+      "wood": {
+       "gain_at_holdout_mix": 0.03502799999999997,
+       "gain_natural": 0.05002799999999998
+      }
+     }
+    }
+   },
+   "table_loco_choices": {
+    "bottle": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "lowlight": "classical:default"
+    },
+    "cable": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "lowlight": "classical:clahe"
+    },
+    "capsule": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "lowlight": "classical:clahe"
+    },
+    "carpet": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "lowlight": "classical:clahe"
+    },
+    "grid": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "lowlight": "classical:clahe"
+    },
+    "hazelnut": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "lowlight": "classical:clahe"
+    },
+    "leather": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "lowlight": "classical:clahe"
+    },
+    "metal_nut": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "lowlight": "classical:clahe"
+    },
+    "transistor": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "lowlight": "classical:clahe"
+    },
+    "wood": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "lowlight": "classical:clahe"
+    }
+   }
+  },
+  "r1_eleven_conditions": {
+   "deployment": {
+    "gate_lambda_1.0": {
+     "accuracy_by_label": {
+      "anomalous": 0.49772727272727274,
+      "normal": 0.9061363636363636
+     },
+     "exact_bound_in_sample": {
+      "coverage": 0.07363636363636364,
+      "per_category": {
+       "bottle": {
+        "coverage": 0.04393939393939394,
+        "risk": 0.0
+       },
+       "cable": {
+        "coverage": 0.0,
+        "risk": null
+       },
+       "capsule": {
+        "coverage": 0.0,
+        "risk": null
+       },
+       "carpet": {
+        "coverage": 0.013636363636363636,
+        "risk": 0.0
+       },
+       "grid": {
+        "coverage": 0.04393939393939394,
+        "risk": 0.06896551724137934
+       },
+       "hazelnut": {
+        "coverage": 0.603030303030303,
+        "risk": 0.07788944723618085
+       },
+       "leather": {
+        "coverage": 0.0,
+        "risk": null
+       },
+       "metal_nut": {
+        "coverage": 0.0,
+        "risk": null
+       },
+       "transistor": {
+        "coverage": 0.031818181818181815,
+        "risk": 0.0
+       },
+       "wood": {
+        "coverage": 0.0,
+        "risk": null
+       }
+      },
+      "risk": 0.06790123456790123,
+      "threshold": 0.01
+     },
+     "halves": [
+      {
+       "evaluation_accepted": 357,
+       "evaluation_coverage": 0.11152764761012184,
+       "evaluation_n": 3201,
+       "evaluation_selective_risk": 0.09243697478991597,
+       "fit_coverage": 0.08267137393350986,
+       "supported": true,
+       "threshold": 0.02
+      },
+      {
+       "fit_states": 3201,
+       "supported": false
+      }
+     ],
+     "most_confident_states": {
+      "0.1": {
+       "error_rate": 0.08181818181818182,
+       "errors": 54,
+       "errors_on_anomalous": 53
+      },
+      "0.25": {
+       "error_rate": 0.13636363636363635,
+       "errors": 225,
+       "errors_on_anomalous": 208
+      },
+      "0.5": {
+       "error_rate": 0.18787878787878787,
+       "errors": 620,
+       "errors_on_anomalous": 523
+      }
+     },
+     "passed": false,
+     "point_risk_ceiling_coverage": 0.14181818181818182
+    },
+    "gate_lambda_3.0": {
+     "accuracy_by_label": {
+      "anomalous": 0.4713636363636364,
+      "normal": 0.9075
+     },
+     "exact_bound_in_sample": null,
+     "halves": [
+      {
+       "evaluation_accepted": 299,
+       "evaluation_coverage": 0.09340830990315527,
+       "evaluation_n": 3201,
+       "evaluation_selective_risk": 0.10702341137123746,
+       "fit_coverage": 0.06237128567225655,
+       "supported": true,
+       "threshold": 0.01
+      },
+      {
+       "fit_states": 3201,
+       "supported": false
+      }
+     ],
+     "most_confident_states": {
+      "0.1": {
+       "error_rate": 0.09393939393939393,
+       "errors": 62,
+       "errors_on_anomalous": 61
+      },
+      "0.25": {
+       "error_rate": 0.13636363636363635,
+       "errors": 225,
+       "errors_on_anomalous": 215
+      },
+      "0.5": {
+       "error_rate": 0.19272727272727272,
+       "errors": 636,
+       "errors_on_anomalous": 541
+      }
+     },
+     "passed": false,
+     "point_risk_ceiling_coverage": 0.12348484848484849
+    },
+    "stop": {
+     "accuracy_by_label": {
+      "anomalous": 0.43454545454545457,
+      "normal": 0.9006818181818181
+     },
+     "exact_bound_in_sample": null,
+     "halves": [
+      {
+       "fit_states": 3399,
+       "supported": false
+      },
+      {
+       "fit_states": 3201,
+       "supported": false
+      }
+     ],
+     "most_confident_states": {
+      "0.1": {
+       "error_rate": 0.11969696969696969,
+       "errors": 79,
+       "errors_on_anomalous": 79
+      },
+      "0.25": {
+       "error_rate": 0.1503030303030303,
+       "errors": 248,
+       "errors_on_anomalous": 241
+      },
+      "0.5": {
+       "error_rate": 0.2009090909090909,
+       "errors": 663,
+       "errors_on_anomalous": 567
+      }
+     },
+     "passed": false,
+     "point_risk_ceiling_coverage": 0.06818181818181818
+    }
+   },
+   "description": {
+    "by_axis": {
+     "blur": {
+      "best_action": "classical:unsharp",
+      "best_mean_utility": 0.03299333333333334,
+      "stop_accuracy": 0.71
+     },
+     "clean": {
+      "best_action": "stop",
+      "best_mean_utility": 0.0,
+      "stop_accuracy": 0.83
+     },
+     "downsample": {
+      "best_action": "classical:unsharp",
+      "best_mean_utility": 0.00966,
+      "stop_accuracy": 0.76
+     },
+     "jpeg": {
+      "best_action": "stop",
+      "best_mean_utility": 0.0,
+      "stop_accuracy": 0.7891666666666667
+     },
+     "lowlight": {
+      "best_action": "classical:clahe",
+      "best_mean_utility": 0.05049333333333334,
+      "stop_accuracy": 0.6591666666666667
+     },
+     "noise": {
+      "best_action": "stop",
+      "best_mean_utility": 0.0,
+      "stop_accuracy": 0.7658333333333334
+     }
+    },
+    "states": 6600,
+    "stop_accuracy": 0.7453030303030304,
+    "stop_accuracy_by_category": {
+     "bottle": 0.9,
+     "cable": 0.7681818181818182,
+     "capsule": 0.5984848484848485,
+     "carpet": 0.7757575757575758,
+     "grid": 0.6424242424242425,
+     "hazelnut": 0.8242424242424242,
+     "leather": 0.8075757575757576,
+     "metal_nut": 0.6712121212121213,
+     "transistor": 0.6803030303030303,
+     "wood": 0.7848484848484848
+    }
+   },
+   "gate_price_0.0": {
+    "ceiling_category_in_sample": {
+     "forecast": {
+      "expected_failing_folds": 1.4955,
+      "fold_interval_95": {
+       "bottle": [
+        0.009449696969696973,
+        0.051873939393939396
+       ],
+       "cable": [
+        0.004281212121212119,
+        0.058826666666666666
+       ],
+       "capsule": [
+        -0.008807878787878766,
+        0.05187393939393939
+       ],
+       "carpet": [
+        0.010162424242424242,
+        0.04349575757575758
+       ],
+       "grid": [
+        -0.028518787878787883,
+        0.0533751515151518
+       ],
+       "hazelnut": [
+        0.007311515151515147,
+        0.052766060606060594
+       ],
+       "leather": [
+        0.01693575757575758,
+        0.04723878787878788
+       ],
+       "metal_nut": [
+        0.059359999999999975,
+        0.12602666666666662
+       ],
+       "transistor": [
+        -0.014079999999999999,
+        0.03137454545454546
+       ],
+       "wood": [
+        0.00705636363636366,
+        0.03743515151515152
+       ]
+      },
+      "fold_sd": {
+       "bottle": 0.010440897437582272,
+       "cable": 0.014157872310840506,
+       "capsule": 0.015725518016785175,
+       "carpet": 0.00837307983415248,
+       "grid": 0.02117852749778153,
+       "hazelnut": 0.01121084339565375,
+       "leather": 0.007192716406664689,
+       "metal_nut": 0.017281343793801418,
+       "transistor": 0.011887483072033321,
+       "wood": 0.008213729994491291
+      },
+      "p_all_folds": 0.14375,
+      "p_all_folds_gain_and_harm_reduction": 0.14375,
+      "p_each_fold": {
+       "bottle": 0.97,
+       "cable": 0.9355,
+       "capsule": 0.704,
+       "carpet": 0.9855,
+       "grid": 0.52875,
+       "hazelnut": 0.965,
+       "leather": 0.99925,
+       "metal_nut": 1.0,
+       "transistor": 0.46425,
+       "wood": 0.95225
+      },
+      "p_gain_and_harm_reduction": 1.0
+     },
+     "per_category": {
+      "bottle": {
+       "gain_at_holdout_mix": 0.029298181818181817,
+       "gain_natural": 0.03520727272727274
+      },
+      "cable": {
+       "gain_at_holdout_mix": 0.03003878787878788,
+       "gain_natural": 0.036099393939393945
+      },
+      "capsule": {
+       "gain_at_holdout_mix": 0.019601212121212123,
+       "gain_natural": 0.018540606060606063
+      },
+      "carpet": {
+       "gain_at_holdout_mix": 0.028647272727272733,
+       "gain_natural": 0.03592000000000001
+      },
+      "grid": {
+       "gain_at_holdout_mix": 0.011632727272727272,
+       "gain_natural": 0.00936
+      },
+      "hazelnut": {
+       "gain_at_holdout_mix": 0.02958424242424242,
+       "gain_natural": 0.0406448484848485
+      },
+      "leather": {
+       "gain_at_holdout_mix": 0.0334509090909091,
+       "gain_natural": 0.04572363636363637
+      },
+      "metal_nut": {
+       "gain_at_holdout_mix": 0.0916327272727273,
+       "gain_natural": 0.07299636363636365
+      },
+      "transistor": {
+       "gain_at_holdout_mix": 0.007738181818181818,
+       "gain_natural": 0.00864727272727273
+      },
+      "wood": {
+       "gain_at_holdout_mix": 0.022738181818181817,
+       "gain_natural": 0.031374545454545454
+      }
+     },
+     "pooled": {
+      "accuracy": {
+       "policy": 0.7842424242424243,
+       "stop": 0.7453030303030304
+      },
+      "actions": {
+       "classical:bilateral": 1140,
+       "classical:clahe": 960,
+       "classical:default": 720,
+       "classical:unsharp": 1800,
+       "stop": 1980
+      },
+      "gain_over_stop_at_holdout_mix": 0.030436242424242428,
+      "gain_over_stop_natural": 0.03345139393939395,
+      "harm_at_half_anomalous": 0.02159090909090909,
+      "harmful_action_rate": 0.01818181818181818,
+      "min_restorations_per_category": 360,
+      "restoration_harm_reduction": 0.7438305866279566,
+      "restoration_net_utility": 0.04778770562770564,
+      "restoration_rate": 0.7,
+      "selected_broke_rate": 0.025974025974025976,
+      "selected_fixed_rate": 0.0816017316017316,
+      "sequential_headroom": 0.10738262424242426
+     }
+    },
+    "gate": {
+     "0.0": {
+      "forecast": {
+       "expected_failing_folds": 9.11225,
+       "fold_interval_95": {
+        "bottle": [
+         -0.06541575757575759,
+         -0.001755636363636362
+        ],
+        "cable": [
+         -0.02774545454545455,
+         0.023745939393939396
+        ],
+        "capsule": [
+         -0.14110206060606068,
+         -0.03186801212121213
+        ],
+        "carpet": [
+         -0.011430412121212125,
+         0.02754242424242426
+        ],
+        "grid": [
+         -0.04003356363636364,
+         0.029332581818181824
+        ],
+        "hazelnut": [
+         -0.11569551515151515,
+         -0.00042461818181818223
+        ],
+        "leather": [
+         -0.11342545454545457,
+         -0.025499151515151513
+        ],
+        "metal_nut": [
+         -0.07568387878787879,
+         0.021120703030303032
+        ],
+        "transistor": [
+         -0.07831030303030302,
+         -0.0052504242424242535
+        ],
+        "wood": [
+         -0.12364665454545454,
+         -0.020663272727272718
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.01682454977370733,
+        "cable": 0.012958111848052858,
+        "capsule": 0.028061277748729057,
+        "carpet": 0.0099325511994727,
+        "grid": 0.017230937811582546,
+        "hazelnut": 0.029788724877347402,
+        "leather": 0.022460631080688374,
+        "metal_nut": 0.02515738874954848,
+        "transistor": 0.01889411112819754,
+        "wood": 0.02612931784169666
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.00375,
+        "cable": 0.168,
+        "capsule": 0.0,
+        "carpet": 0.42675,
+        "grid": 0.1955,
+        "hazelnut": 0.01075,
+        "leather": 0.00025,
+        "metal_nut": 0.08025,
+        "transistor": 0.00175,
+        "wood": 0.00075
+       },
+       "p_gain_and_harm_reduction": 0.5765
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.031921406060606075,
+        "gain_natural": -0.02600993939393941
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.002160775757575755,
+        "gain_natural": -0.0050656969696969666
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.08501532121212123,
+        "gain_natural": -0.053199515151515143
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.00806918787878788,
+        "gain_natural": 0.008528484848484851
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.005300896969696967,
+        "gain_natural": -0.008369212121212118
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.05359449696969698,
+        "gain_natural": -0.04598666666666666
+       },
+       "leather": {
+        "gain_at_holdout_mix": -0.07057464242424241,
+        "gain_natural": -0.05571903030303029
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.024676072727272732,
+        "gain_natural": -0.021340363636363636
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.040995466666666674,
+        "gain_natural": -0.031126787878787882
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.07047190303030304,
+        "gain_natural": -0.043509333333333323
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7687878787878788,
+        "stop": 0.7453030303030304
+       },
+       "actions": {
+        "classical:bilateral": 1064,
+        "classical:clahe": 1102,
+        "classical:default": 1298,
+        "classical:unsharp": 1439,
+        "stop": 1697
+       },
+       "gain_over_stop_at_holdout_mix": 0.011341124848484846,
+       "gain_over_stop_natural": 0.01766067878787879,
+       "harm_at_half_anomalous": 0.04590909090909091,
+       "harmful_action_rate": 0.045454545454545456,
+       "min_restorations_per_category": 425,
+       "restoration_harm_reduction": 0.3965415614017742,
+       "restoration_net_utility": 0.023773297980828067,
+       "restoration_rate": 0.7428787878787879,
+       "selected_broke_rate": 0.061187028349989805,
+       "selected_fixed_rate": 0.09280032633081786,
+       "sequential_headroom": 0.12317333939393939
+      }
+     },
+     "0.5": {
+      "forecast": {
+       "expected_failing_folds": 9.0295,
+       "fold_interval_95": {
+        "bottle": [
+         -0.07104872727272728,
+         -0.010442072727272727
+        ],
+        "cable": [
+         -0.0269864,
+         0.021738993939393946
+        ],
+        "capsule": [
+         -0.11981866666666671,
+         -0.007578072727272734
+        ],
+        "carpet": [
+         -0.007116606060606062,
+         0.02872436363636364
+        ],
+        "grid": [
+         -0.04020105454545455,
+         0.026919381818181817
+        ],
+        "hazelnut": [
+         -0.11858624242424243,
+         -0.0029566060606060623
+        ],
+        "leather": [
+         -0.0948884606060606,
+         -0.01268778181818181
+        ],
+        "metal_nut": [
+         -0.0697420606060606,
+         0.018541200000000004
+        ],
+        "transistor": [
+         -0.0344130909090909,
+         0.011255272727272725
+        ],
+        "wood": [
+         -0.10532407272727275,
+         -0.016848375757575744
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.015723053719345265,
+        "cable": 0.0127667831852388,
+        "capsule": 0.02839948669308128,
+        "carpet": 0.008758233580135633,
+        "grid": 0.017004234386006737,
+        "hazelnut": 0.03045948318062711,
+        "leather": 0.021423081178956232,
+        "metal_nut": 0.02313793746953585,
+        "transistor": 0.011602208002869822,
+        "wood": 0.023180776444119502
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.00025,
+        "cable": 0.15925,
+        "capsule": 0.00525,
+        "carpet": 0.54475,
+        "grid": 0.1575,
+        "hazelnut": 0.0085,
+        "leather": 0.00175,
+        "metal_nut": 0.06025,
+        "transistor": 0.03175,
+        "wood": 0.00125
+       },
+       "p_gain_and_harm_reduction": 0.775
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.04022938181818183,
+        "gain_natural": -0.03311054545454547
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.001863393939393939,
+        "gain_natural": -0.004317333333333332
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.06254237575757575,
+        "gain_natural": -0.03193987878787879
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.010564993939393943,
+        "gain_natural": 0.010875151515151518
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.007222666666666661,
+        "gain_natural": -0.010900606060606055
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.05794526060606062,
+        "gain_natural": -0.051536484848484845
+       },
+       "leather": {
+        "gain_at_holdout_mix": -0.053513599999999995,
+        "gain_natural": -0.04016363636363636
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.02405653333333333,
+        "gain_natural": -0.02236848484848485
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.01120579393939394,
+        "gain_natural": -0.003931878787878789
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.05922438787878787,
+        "gain_natural": -0.035256484848484856
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7696969696969697,
+        "stop": 0.7453030303030304
+       },
+       "actions": {
+        "classical:bilateral": 895,
+        "classical:clahe": 904,
+        "classical:default": 1081,
+        "classical:unsharp": 1442,
+        "stop": 2278
+       },
+       "gain_over_stop_at_holdout_mix": 0.014344356363636363,
+       "gain_over_stop_natural": 0.019259927272727274,
+       "harm_at_half_anomalous": 0.035,
+       "harmful_action_rate": 0.03378787878787879,
+       "min_restorations_per_category": 350,
+       "restoration_harm_reduction": 0.4911285288047944,
+       "restoration_net_utility": 0.029411272559000463,
+       "restoration_rate": 0.6548484848484849,
+       "selected_broke_rate": 0.05159648310967145,
+       "selected_fixed_rate": 0.08884775566867191,
+       "sequential_headroom": 0.12157409090909091
+      }
+     },
+     "1.0": {
+      "forecast": {
+       "expected_failing_folds": 9.2275,
+       "fold_interval_95": {
+        "bottle": [
+         -0.10366992727272731,
+         -0.031202799999999996
+        ],
+        "cable": [
+         -0.020639515151515152,
+         0.01918206060606061
+        ],
+        "capsule": [
+         -0.10381187878787883,
+         0.008475636363636348
+        ],
+        "carpet": [
+         -0.009671757575757577,
+         0.023495272727272722
+        ],
+        "grid": [
+         -0.039677199999999996,
+         0.02708687272727273
+        ],
+        "hazelnut": [
+         -0.11469829090909091,
+         -2.0145454545450017e-05
+        ],
+        "leather": [
+         -0.07942690909090908,
+         -0.00629516363636364
+        ],
+        "metal_nut": [
+         -0.06351666666666665,
+         0.02190351515151515
+        ],
+        "transistor": [
+         -0.03317888484848484,
+         0.006264351515151518
+        ],
+        "wood": [
+         -0.0927021696969697,
+         -0.010550787878787883
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.01819627450000707,
+        "cable": 0.01062099765485248,
+        "capsule": 0.02867352393253925,
+        "carpet": 0.008221310971230073,
+        "grid": 0.016633799494216808,
+        "hazelnut": 0.028945721210142356,
+        "leather": 0.019258441220860824,
+        "metal_nut": 0.022061032459090874,
+        "transistor": 0.009895244109909813,
+        "wood": 0.021118763725097602
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.0,
+        "cable": 0.1355,
+        "capsule": 0.0235,
+        "carpet": 0.35175,
+        "grid": 0.15575,
+        "hazelnut": 0.008,
+        "leather": 0.00225,
+        "metal_nut": 0.08325,
+        "transistor": 0.0105,
+        "wood": 0.002
+       },
+       "p_gain_and_harm_reduction": 0.8945
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.067068,
+        "gain_natural": -0.058274181818181815
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.002103709090909088,
+        "gain_natural": -0.0036639999999999997
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.04668353939393938,
+        "gain_natural": -0.021993696969696983
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.00704426666666667,
+        "gain_natural": 0.006899878787878789
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.006517478787878786,
+        "gain_natural": -0.010663030303030297
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.05392640000000001,
+        "gain_natural": -0.04661090909090909
+       },
+       "leather": {
+        "gain_at_holdout_mix": -0.04194511515151515,
+        "gain_natural": -0.02920121212121212
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.019876121212121216,
+        "gain_natural": -0.0172409696969697
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.012542472727272727,
+        "gain_natural": -0.00753890909090909
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.05151808484848488,
+        "gain_natural": -0.03027151515151515
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.77,
+        "stop": 0.7453030303030304
+       },
+       "actions": {
+        "classical:bilateral": 751,
+        "classical:clahe": 761,
+        "classical:default": 911,
+        "classical:unsharp": 1453,
+        "stop": 2724
+       },
+       "gain_over_stop_at_holdout_mix": 0.016250324848484852,
+       "gain_over_stop_natural": 0.020092751515151518,
+       "harm_at_half_anomalous": 0.02761363636363636,
+       "harmful_action_rate": 0.026060606060606062,
+       "min_restorations_per_category": 292,
+       "restoration_harm_reduction": 0.5623442065661323,
+       "restoration_net_utility": 0.03421366357069144,
+       "restoration_rate": 0.5872727272727273,
+       "selected_broke_rate": 0.04437564499484004,
+       "selected_fixed_rate": 0.08642930856553148,
+       "sequential_headroom": 0.12074126666666665
+      }
+     },
+     "2.0": {
+      "forecast": {
+       "expected_failing_folds": 9.33475,
+       "fold_interval_95": {
+        "bottle": [
+         -0.15361648484848484,
+         -0.08711552727272728
+        ],
+        "cable": [
+         -0.019499745454545456,
+         0.01753029090909091
+        ],
+        "capsule": [
+         -0.09739490909090907,
+         0.0058498060606060566
+        ],
+        "carpet": [
+         -0.009030303030303029,
+         0.015045818181818181
+        ],
+        "grid": [
+         -0.03240436363636364,
+         0.02557586666666667
+        ],
+        "hazelnut": [
+         -0.07728932121212123,
+         0.007992739393939415
+        ],
+        "leather": [
+         -0.05754957575757575,
+         0.0031515151515151382
+        ],
+        "metal_nut": [
+         -0.05269112727272729,
+         0.02631175757575758
+        ],
+        "transistor": [
+         -0.023398412121212124,
+         0.010291878787878787
+        ],
+        "wood": [
+         -0.06178084848484847,
+         0.008581927272727262
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.01695936775023866,
+        "cable": 0.009764028364903506,
+        "capsule": 0.026945557599689477,
+        "carpet": 0.005979594557766038,
+        "grid": 0.014827290658465973,
+        "hazelnut": 0.02203789127682437,
+        "leather": 0.015252724263947186,
+        "metal_nut": 0.020059348160219318,
+        "transistor": 0.008902073399031924,
+        "wood": 0.018026972015262488
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.0,
+        "cable": 0.1295,
+        "capsule": 0.019,
+        "carpet": 0.0775,
+        "grid": 0.198,
+        "hazelnut": 0.02475,
+        "leather": 0.0075,
+        "metal_nut": 0.149,
+        "transistor": 0.03675,
+        "wood": 0.02325
+       },
+       "p_gain_and_harm_reduction": 0.82725
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.11987202424242423,
+        "gain_natural": -0.10655175757575759
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.0015331151515151527,
+        "gain_natural": -0.0026186666666666654
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.04503071515151515,
+        "gain_natural": -0.02458448484848485
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.0020754424242424253,
+        "gain_natural": 0.0016113939393939398
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.0027691636363636335,
+        "gain_natural": -0.006777454545454547
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.031200800000000008,
+        "gain_natural": -0.024210909090909085
+       },
+       "leather": {
+        "gain_at_holdout_mix": -0.0277416,
+        "gain_natural": -0.01787054545454546
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.011259781818181826,
+        "gain_natural": -0.010146909090909095
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.005266545454545458,
+        "gain_natural": -0.002066909090909091
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.025248000000000007,
+        "gain_natural": -0.008394181818181828
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7660606060606061,
+        "stop": 0.7453030303030304
+       },
+       "actions": {
+        "classical:bilateral": 567,
+        "classical:clahe": 565,
+        "classical:default": 714,
+        "classical:unsharp": 1339,
+        "stop": 3415
+       },
+       "gain_over_stop_at_holdout_mix": 0.013870734545454549,
+       "gain_over_stop_natural": 0.01697418181818182,
+       "harm_at_half_anomalous": 0.021022727272727273,
+       "harmful_action_rate": 0.019545454545454546,
+       "min_restorations_per_category": 193,
+       "restoration_harm_reduction": 0.600544618049528,
+       "restoration_net_utility": 0.035174128728414446,
+       "restoration_rate": 0.4825757575757576,
+       "selected_broke_rate": 0.04050235478806907,
+       "selected_fixed_rate": 0.08351648351648351,
+       "sequential_headroom": 0.12385983636363636
+      }
+     },
+     "3.0": {
+      "forecast": {
+       "expected_failing_folds": 9.269,
+       "fold_interval_95": {
+        "bottle": [
+         -0.15922569696969696,
+         -0.09276869090909087
+        ],
+        "cable": [
+         -0.01835938181818182,
+         0.014903272727272727
+        ],
+        "capsule": [
+         -0.08169756363636364,
+         0.011910412121212115
+        ],
+        "carpet": [
+         -0.008626424242424243,
+         0.012443151515151516
+        ],
+        "grid": [
+         -0.028281212121212117,
+         0.023115745454545457
+        ],
+        "hazelnut": [
+         -0.05863235151515152,
+         0.008462545454545453
+        ],
+        "leather": [
+         -0.05361707878787878,
+         -0.0049172242424242365
+        ],
+        "metal_nut": [
+         -0.030408727272727275,
+         0.030553696969696963
+        ],
+        "transistor": [
+         -0.014046169696969698,
+         0.007618533333333337
+        ],
+        "wood": [
+         -0.05223854545454545,
+         0.014618181818181818
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.017111132543274583,
+        "cable": 0.008229255854197573,
+        "capsule": 0.023655137554516852,
+        "carpet": 0.005329330642382451,
+        "grid": 0.013184085640154261,
+        "hazelnut": 0.01743035157739537,
+        "leather": 0.012906766071772881,
+        "metal_nut": 0.015856852738868776,
+        "transistor": 0.005919099152720914,
+        "wood": 0.01698065342970423
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.0,
+        "cable": 0.07575,
+        "capsule": 0.0255,
+        "carpet": 0.06,
+        "grid": 0.18675,
+        "hazelnut": 0.02175,
+        "leather": 0.0015,
+        "metal_nut": 0.29825,
+        "transistor": 0.02075,
+        "wood": 0.04075
+       },
+       "p_gain_and_harm_reduction": 0.6825
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.12556860606060605,
+        "gain_natural": -0.11210157575757577
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.0013711515151515156,
+        "gain_natural": -0.0020128484848484845
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.034680290909090916,
+        "gain_natural": -0.015149090909090893
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.002229866666666668,
+        "gain_natural": 0.00177769696969697
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.0021166060606060584,
+        "gain_natural": -0.005660848484848483
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.023332412121212127,
+        "gain_natural": -0.01739006060606061
+       },
+       "leather": {
+        "gain_at_holdout_mix": -0.028378254545454548,
+        "gain_natural": -0.02170327272727273
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": 0.002011296969696968,
+        "gain_natural": 0.0016113939393939374
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.0017967272727272745,
+        "gain_natural": -0.00010036363636363715
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.01918460606060607,
+        "gain_natural": -0.004912484848484858
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7621212121212121,
+        "stop": 0.7453030303030304
+       },
+       "actions": {
+        "classical:bilateral": 428,
+        "classical:clahe": 446,
+        "classical:default": 570,
+        "classical:unsharp": 1232,
+        "stop": 3924
+       },
+       "gain_over_stop_at_holdout_mix": 0.011637636363636364,
+       "gain_over_stop_natural": 0.013639418181818184,
+       "harm_at_half_anomalous": 0.015909090909090907,
+       "harmful_action_rate": 0.014545454545454545,
+       "min_restorations_per_category": 132,
+       "restoration_harm_reduction": 0.6461875366879402,
+       "restoration_net_utility": 0.03363982062780269,
+       "restoration_rate": 0.40545454545454546,
+       "selected_broke_rate": 0.03587443946188341,
+       "selected_fixed_rate": 0.0773542600896861,
+       "sequential_headroom": 0.1271946
+      }
+     }
+    },
+    "oracle_per_category": {
+     "bottle": {
+      "gain_at_holdout_mix": 0.07014769696969697,
+      "gain_natural": 0.08091989393939393
+     },
+     "cable": {
+      "gain_at_holdout_mix": 0.08677888484848485,
+      "gain_natural": 0.10170887878787878
+     },
+     "capsule": {
+      "gain_at_holdout_mix": 0.21340059090909091,
+      "gain_natural": 0.23857852272727273
+     },
+     "carpet": {
+      "gain_at_holdout_mix": 0.06766468484848485,
+      "gain_natural": 0.07725240151515152
+     },
+     "grid": {
+      "gain_at_holdout_mix": 0.14403848484848486,
+      "gain_natural": 0.15355292424242425
+     },
+     "hazelnut": {
+      "gain_at_holdout_mix": 0.09223071515151517,
+      "gain_natural": 0.11472466666666666
+     },
+     "leather": {
+      "gain_at_holdout_mix": 0.08989570909090909,
+      "gain_natural": 0.10673236363636364
+     },
+     "metal_nut": {
+      "gain_at_holdout_mix": 0.2061527416666667,
+      "gain_natural": 0.19865110606060607
+     },
+     "transistor": {
+      "gain_at_holdout_mix": 0.14486035151515153,
+      "gain_natural": 0.1771293484848485
+     },
+     "wood": {
+      "gain_at_holdout_mix": 0.13358580606060605,
+      "gain_natural": 0.15909007575757575
+     }
+    },
+    "table": {
+     "forecast": {
+      "expected_failing_folds": 5.38,
+      "fold_interval_95": {
+       "bottle": [
+        -0.05882181818181816,
+        -0.0012460606060606088
+       ],
+       "cable": [
+        -0.019427878787878786,
+        0.013905454545454545
+       ],
+       "capsule": [
+        -0.0497309090909091,
+        0.022996363636363638
+       ],
+       "carpet": [
+        0.007844848484848486,
+        0.03511757575757576
+       ],
+       "grid": [
+        -0.03154909090909091,
+        0.03511757575757576
+       ],
+       "hazelnut": [
+        -0.0028509090909090923,
+        0.018361212121212122
+       ],
+       "leather": [
+        0.013905454545454549,
+        0.03814787878787879
+       ],
+       "metal_nut": [
+        0.030482424242424255,
+        0.07290666666666668
+       ],
+       "transistor": [
+        -0.016397575757575757,
+        0.013905454545454545
+       ],
+       "wood": [
+        0.0032096969696969726,
+        0.030482424242424245
+       ]
+      },
+      "fold_sd": {
+       "bottle": 0.014493521378895953,
+       "cable": 0.008092558529804426,
+       "capsule": 0.0191989928468005,
+       "carpet": 0.007130618827441203,
+       "grid": 0.017253509710693834,
+       "hazelnut": 0.0055840977952046605,
+       "leather": 0.006709528836204279,
+       "metal_nut": 0.010810620819254754,
+       "transistor": 0.007799966447621556,
+       "wood": 0.006340103493229969
+      },
+      "p_all_folds": 0.0,
+      "p_all_folds_gain_and_harm_reduction": 0.0,
+      "p_each_fold": {
+       "bottle": 0.005,
+       "cable": 0.0575,
+       "capsule": 0.116,
+       "carpet": 0.9325,
+       "grid": 0.2885,
+       "hazelnut": 0.302,
+       "leather": 0.99275,
+       "metal_nut": 1.0,
+       "transistor": 0.06675,
+       "wood": 0.859
+      },
+      "p_gain_and_harm_reduction": 0.886
+     },
+     "in_sample": {
+      "accuracy": {
+       "policy": 0.7665151515151515,
+       "stop": 0.7453030303030304
+      },
+      "actions": {
+       "classical:clahe": 1200,
+       "classical:unsharp": 2400,
+       "stop": 3000
+      },
+      "gain_over_stop_at_holdout_mix": 0.01442060606060606,
+      "gain_over_stop_natural": 0.016935757575757573,
+      "harm_at_half_anomalous": 0.018522727272727274,
+      "harmful_action_rate": 0.01681818181818182,
+      "min_restorations_per_category": 360,
+      "restoration_harm_reduction": 0.6959055588762701,
+      "restoration_net_utility": 0.0310488888888889,
+      "restoration_rate": 0.5454545454545454,
+      "selected_broke_rate": 0.030833333333333334,
+      "selected_fixed_rate": 0.06972222222222223,
+      "sequential_headroom": 0.1238982606060606
+     },
+     "loco_per_category": {
+      "bottle": {
+       "gain_at_holdout_mix": -0.030791515151515153,
+       "gain_natural": -0.016397575757575767
+      },
+      "cable": {
+       "gain_at_holdout_mix": -0.003518787878787881,
+       "gain_natural": -0.0027612121212121205
+      },
+      "capsule": {
+       "gain_at_holdout_mix": -0.013518787878787878,
+       "gain_natural": -0.011852121212121211
+      },
+      "carpet": {
+       "gain_at_holdout_mix": 0.019663030303030307,
+       "gain_natural": 0.02451151515151516
+      },
+      "grid": {
+       "gain_at_holdout_mix": 0.0001175757575757573,
+       "gain_natural": -0.0027612121212121244
+      },
+      "hazelnut": {
+       "gain_at_holdout_mix": 0.007603636363636366,
+       "gain_natural": 0.01078545454545455
+      },
+      "leather": {
+       "gain_at_holdout_mix": 0.02739030303030303,
+       "gain_natural": 0.038147878787878786
+      },
+      "metal_nut": {
+       "gain_at_holdout_mix": 0.05063393939393942,
+       "gain_natural": 0.03957333333333334
+      },
+      "transistor": {
+       "gain_at_holdout_mix": -0.0020036363636363663,
+       "gain_natural": 0.00026909090909090974
+      },
+      "wood": {
+       "gain_at_holdout_mix": 0.017603636363636366,
+       "gain_natural": 0.024421818181818183
+      }
+     }
+    }
+   },
+   "gate_price_0.074": {
+    "ceiling_category_in_sample": {
+     "forecast": {
+      "expected_failing_folds": 2.13275,
+      "fold_interval_95": {
+       "bottle": [
+        0.005749696969696971,
+        0.048173939393939394
+       ],
+       "cable": [
+        0.0005812121212121162,
+        0.05512666666666666
+       ],
+       "capsule": [
+        -0.012507878787878774,
+        0.048173939393939394
+       ],
+       "carpet": [
+        0.006462424242424243,
+        0.039795757575757575
+       ],
+       "grid": [
+        -0.03221878787878789,
+        0.04967515151515179
+       ],
+       "hazelnut": [
+        0.003611515151515148,
+        0.049066060606060585
+       ],
+       "leather": [
+        0.013235757575757573,
+        0.04353878787878787
+       ],
+       "metal_nut": [
+        0.05565999999999999,
+        0.12232666666666672
+       ],
+       "transistor": [
+        -0.017780000000000004,
+        0.027674545454545455
+       ],
+       "wood": [
+        0.0033563636363636625,
+        0.03373515151515152
+       ]
+      },
+      "fold_sd": {
+       "bottle": 0.010440897437582274,
+       "cable": 0.014157872310840506,
+       "capsule": 0.015725518016785175,
+       "carpet": 0.008373079834152478,
+       "grid": 0.021178527497781527,
+       "hazelnut": 0.01121084339565375,
+       "leather": 0.007192716406664688,
+       "metal_nut": 0.017281343793801446,
+       "transistor": 0.011887483072033321,
+       "wood": 0.008213729994491291
+      },
+      "p_all_folds": 0.04975,
+      "p_all_folds_gain_and_harm_reduction": 0.04975,
+      "p_each_fold": {
+       "bottle": 0.9385,
+       "cable": 0.85975,
+       "capsule": 0.63125,
+       "carpet": 0.947,
+       "grid": 0.475,
+       "hazelnut": 0.90875,
+       "leather": 0.997,
+       "metal_nut": 1.0,
+       "transistor": 0.27625,
+       "wood": 0.83375
+      },
+      "p_gain_and_harm_reduction": 1.0
+     },
+     "per_category": {
+      "bottle": {
+       "gain_at_holdout_mix": 0.02559818181818181,
+       "gain_natural": 0.03150727272727272
+      },
+      "cable": {
+       "gain_at_holdout_mix": 0.026338787878787864,
+       "gain_natural": 0.03239939393939392
+      },
+      "capsule": {
+       "gain_at_holdout_mix": 0.015901212121212108,
+       "gain_natural": 0.014840606060606047
+      },
+      "carpet": {
+       "gain_at_holdout_mix": 0.024947272727272724,
+       "gain_natural": 0.03221999999999999
+      },
+      "grid": {
+       "gain_at_holdout_mix": 0.007932727272727256,
+       "gain_natural": 0.005659999999999986
+      },
+      "hazelnut": {
+       "gain_at_holdout_mix": 0.02588424242424241,
+       "gain_natural": 0.03694484848484848
+      },
+      "leather": {
+       "gain_at_holdout_mix": 0.02975090909090908,
+       "gain_natural": 0.04202363636363635
+      },
+      "metal_nut": {
+       "gain_at_holdout_mix": 0.08793272727272727,
+       "gain_natural": 0.06929636363636363
+      },
+      "transistor": {
+       "gain_at_holdout_mix": 0.004038181818181809,
+       "gain_natural": 0.004947272727272721
+      },
+      "wood": {
+       "gain_at_holdout_mix": 0.019038181818181815,
+       "gain_natural": 0.027674545454545455
+      }
+     },
+     "pooled": {
+      "accuracy": {
+       "policy": 0.7842424242424243,
+       "stop": 0.7453030303030304
+      },
+      "actions": {
+       "classical:bilateral": 1140,
+       "classical:clahe": 960,
+       "classical:default": 720,
+       "classical:unsharp": 1800,
+       "stop": 1980
+      },
+      "gain_over_stop_at_holdout_mix": 0.026736242424242423,
+      "gain_over_stop_natural": 0.029751393939393928,
+      "harm_at_half_anomalous": 0.02159090909090909,
+      "harmful_action_rate": 0.01818181818181818,
+      "min_restorations_per_category": 360,
+      "restoration_harm_reduction": 0.7438305866279566,
+      "restoration_net_utility": 0.044087705627705615,
+      "restoration_rate": 0.7,
+      "selected_broke_rate": 0.025974025974025976,
+      "selected_fixed_rate": 0.0816017316017316,
+      "sequential_headroom": 0.11108262424242428
+     }
+    },
+    "gate": {
+     "0.0": {
+      "forecast": {
+       "expected_failing_folds": 9.41275,
+       "fold_interval_95": {
+        "bottle": [
+         -0.06911575757575762,
+         -0.0054556363636363665
+        ],
+        "cable": [
+         -0.031445454545454554,
+         0.020045939393939394
+        ],
+        "capsule": [
+         -0.14480206060606063,
+         -0.035568012121212134
+        ],
+        "carpet": [
+         -0.015130412121212125,
+         0.023842424242424266
+        ],
+        "grid": [
+         -0.04373356363636365,
+         0.02563258181818182
+        ],
+        "hazelnut": [
+         -0.11939551515151517,
+         -0.004124618181818178
+        ],
+        "leather": [
+         -0.11712545454545457,
+         -0.029199151515151536
+        ],
+        "metal_nut": [
+         -0.0793838787878788,
+         0.01742070303030302
+        ],
+        "transistor": [
+         -0.08201030303030303,
+         -0.008950424242424248
+        ],
+        "wood": [
+         -0.12734665454545455,
+         -0.02436327272727276
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.016824549773707332,
+        "cable": 0.012958111848052857,
+        "capsule": 0.028061277748729054,
+        "carpet": 0.0099325511994727,
+        "grid": 0.017230937811582546,
+        "hazelnut": 0.02978872487734741,
+        "leather": 0.02246063108068837,
+        "metal_nut": 0.02515738874954848,
+        "transistor": 0.018894111128197544,
+        "wood": 0.02612931784169666
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.001,
+        "cable": 0.1155,
+        "capsule": 0.0,
+        "carpet": 0.25025,
+        "grid": 0.1495,
+        "hazelnut": 0.00875,
+        "leather": 0.00025,
+        "metal_nut": 0.0605,
+        "transistor": 0.001,
+        "wood": 0.0005
+       },
+       "p_gain_and_harm_reduction": 0.35775
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.0356214060606061,
+        "gain_natural": -0.02970993939393942
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.005860775757575767,
+        "gain_natural": -0.008765696969696979
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.0887153212121213,
+        "gain_natural": -0.056899515151515215
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.004369187878787874,
+        "gain_natural": 0.0048284848484848415
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.009000896969696994,
+        "gain_natural": -0.012069212121212142
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.05729449696969702,
+        "gain_natural": -0.0496866666666667
+       },
+       "leather": {
+        "gain_at_holdout_mix": -0.07427464242424248,
+        "gain_natural": -0.059419030303030335
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.028376072727272758,
+        "gain_natural": -0.02504036363636367
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.0446954666666667,
+        "gain_natural": -0.0348267878787879
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.07417190303030305,
+        "gain_natural": -0.04720933333333337
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7687878787878788,
+        "stop": 0.7453030303030304
+       },
+       "actions": {
+        "classical:bilateral": 1064,
+        "classical:clahe": 1102,
+        "classical:default": 1298,
+        "classical:unsharp": 1439,
+        "stop": 1697
+       },
+       "gain_over_stop_at_holdout_mix": 0.00764112484848483,
+       "gain_over_stop_natural": 0.013960678787878763,
+       "harm_at_half_anomalous": 0.04590909090909091,
+       "harmful_action_rate": 0.045454545454545456,
+       "min_restorations_per_category": 425,
+       "restoration_harm_reduction": 0.3965415614017742,
+       "restoration_net_utility": 0.02007329798082804,
+       "restoration_rate": 0.7428787878787879,
+       "selected_broke_rate": 0.061187028349989805,
+       "selected_fixed_rate": 0.09280032633081786,
+       "sequential_headroom": 0.1268733393939394
+      }
+     },
+     "0.5": {
+      "forecast": {
+       "expected_failing_folds": 9.32375,
+       "fold_interval_95": {
+        "bottle": [
+         -0.0747487272727273,
+         -0.014142072727272722
+        ],
+        "cable": [
+         -0.030686400000000013,
+         0.018038993939393944
+        ],
+        "capsule": [
+         -0.12351866666666668,
+         -0.011278072727272756
+        ],
+        "carpet": [
+         -0.010816606060606063,
+         0.025024363636363633
+        ],
+        "grid": [
+         -0.04390105454545456,
+         0.023219381818181815
+        ],
+        "hazelnut": [
+         -0.12228624242424244,
+         -0.0066566060606060625
+        ],
+        "leather": [
+         -0.09858846060606062,
+         -0.016387781818181842
+        ],
+        "metal_nut": [
+         -0.07344206060606062,
+         0.014841199999999992
+        ],
+        "transistor": [
+         -0.03811309090909091,
+         0.00755527272727273
+        ],
+        "wood": [
+         -0.10902407272727276,
+         -0.020548375757575756
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.01572305371934527,
+        "cable": 0.012766783185238799,
+        "capsule": 0.02839948669308126,
+        "carpet": 0.008758233580135633,
+        "grid": 0.01700423438600674,
+        "hazelnut": 0.030459483180627113,
+        "leather": 0.021423081178956235,
+        "metal_nut": 0.02313793746953585,
+        "transistor": 0.011602208002869823,
+        "wood": 0.023180776444119505
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.00025,
+        "cable": 0.10525,
+        "capsule": 0.00325,
+        "carpet": 0.3835,
+        "grid": 0.12025,
+        "hazelnut": 0.0065,
+        "leather": 0.001,
+        "metal_nut": 0.0425,
+        "transistor": 0.01325,
+        "wood": 0.0005
+       },
+       "p_gain_and_harm_reduction": 0.53875
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.04392938181818187,
+        "gain_natural": -0.03681054545454548
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.005563393939393948,
+        "gain_natural": -0.008017333333333345
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.06624237575757584,
+        "gain_natural": -0.035639878787878845
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.006864993939393937,
+        "gain_natural": 0.007175151515151512
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.010922666666666685,
+        "gain_natural": -0.014600606060606074
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.06164526060606065,
+        "gain_natural": -0.05523648484848488
+       },
+       "leather": {
+        "gain_at_holdout_mix": -0.057213600000000045,
+        "gain_natural": -0.043863636363636396
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.027756533333333364,
+        "gain_natural": -0.02606848484848488
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.014905793939393952,
+        "gain_natural": -0.007631878787878799
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.06292438787878793,
+        "gain_natural": -0.03895648484848487
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7696969696969697,
+        "stop": 0.7453030303030304
+       },
+       "actions": {
+        "classical:bilateral": 895,
+        "classical:clahe": 904,
+        "classical:default": 1081,
+        "classical:unsharp": 1442,
+        "stop": 2278
+       },
+       "gain_over_stop_at_holdout_mix": 0.01064435636363635,
+       "gain_over_stop_natural": 0.015559927272727255,
+       "harm_at_half_anomalous": 0.035,
+       "harmful_action_rate": 0.03378787878787879,
+       "min_restorations_per_category": 350,
+       "restoration_harm_reduction": 0.4911285288047944,
+       "restoration_net_utility": 0.025711272559000437,
+       "restoration_rate": 0.6548484848484849,
+       "selected_broke_rate": 0.05159648310967145,
+       "selected_fixed_rate": 0.08884775566867191,
+       "sequential_headroom": 0.12527409090909092
+      }
+     },
+     "1.0": {
+      "forecast": {
+       "expected_failing_folds": 9.5185,
+       "fold_interval_95": {
+        "bottle": [
+         -0.10736992727272732,
+         -0.03490279999999999
+        ],
+        "cable": [
+         -0.024339515151515154,
+         0.015482060606060605
+        ],
+        "capsule": [
+         -0.10751187878787886,
+         0.004775636363636348
+        ],
+        "carpet": [
+         -0.013371757575757575,
+         0.019795272727272724
+        ],
+        "grid": [
+         -0.04337720000000001,
+         0.023386872727272724
+        ],
+        "hazelnut": [
+         -0.11839829090909092,
+         -0.0037201454545454553
+        ],
+        "leather": [
+         -0.08312690909090911,
+         -0.009995163636363625
+        ],
+        "metal_nut": [
+         -0.06721666666666669,
+         0.018203515151515134
+        ],
+        "transistor": [
+         -0.036878884848484846,
+         0.0025643515151515185
+        ],
+        "wood": [
+         -0.09640216969696973,
+         -0.014250787878787884
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.018196274500007072,
+        "cable": 0.010620997654852481,
+        "capsule": 0.02867352393253925,
+        "carpet": 0.008221310971230075,
+        "grid": 0.016633799494216808,
+        "hazelnut": 0.02894572121014236,
+        "leather": 0.019258441220860827,
+        "metal_nut": 0.022061032459090874,
+        "transistor": 0.009895244109909815,
+        "wood": 0.021118763725097606
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.0,
+        "cable": 0.06275,
+        "capsule": 0.01525,
+        "carpet": 0.22675,
+        "grid": 0.11525,
+        "hazelnut": 0.00575,
+        "leather": 0.00075,
+        "metal_nut": 0.0515,
+        "transistor": 0.0025,
+        "wood": 0.001
+       },
+       "p_gain_and_harm_reduction": 0.692
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.07076800000000004,
+        "gain_natural": -0.06197418181818185
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.005803709090909098,
+        "gain_natural": -0.007364000000000007
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.05038353939393945,
+        "gain_natural": -0.025693696969697016
+       },
+       "carpet": {
+        "gain_at_holdout_mix": 0.0033442666666666644,
+        "gain_natural": 0.0031998787878787845
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.010217478787878802,
+        "gain_natural": -0.014363030303030318
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.05762640000000003,
+        "gain_natural": -0.05031090909090912
+       },
+       "leather": {
+        "gain_at_holdout_mix": -0.045645115151515175,
+        "gain_natural": -0.03290121212121216
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.023576121212121243,
+        "gain_natural": -0.020940969696969725
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.016242472727272736,
+        "gain_natural": -0.011238909090909105
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.05521808484848489,
+        "gain_natural": -0.03397151515151519
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.77,
+        "stop": 0.7453030303030304
+       },
+       "actions": {
+        "classical:bilateral": 751,
+        "classical:clahe": 761,
+        "classical:default": 911,
+        "classical:unsharp": 1453,
+        "stop": 2724
+       },
+       "gain_over_stop_at_holdout_mix": 0.012550324848484838,
+       "gain_over_stop_natural": 0.016392751515151502,
+       "harm_at_half_anomalous": 0.02761363636363636,
+       "harmful_action_rate": 0.026060606060606062,
+       "min_restorations_per_category": 292,
+       "restoration_harm_reduction": 0.5623442065661323,
+       "restoration_net_utility": 0.030513663570691407,
+       "restoration_rate": 0.5872727272727273,
+       "selected_broke_rate": 0.04437564499484004,
+       "selected_fixed_rate": 0.08642930856553148,
+       "sequential_headroom": 0.12444126666666668
+      }
+     },
+     "2.0": {
+      "forecast": {
+       "expected_failing_folds": 9.5935,
+       "fold_interval_95": {
+        "bottle": [
+         -0.15731648484848484,
+         -0.09081552727272728
+        ],
+        "cable": [
+         -0.02319974545454546,
+         0.013830290909090912
+        ],
+        "capsule": [
+         -0.10109490909090911,
+         0.0021498060606060447
+        ],
+        "carpet": [
+         -0.012730303030303031,
+         0.01134581818181818
+        ],
+        "grid": [
+         -0.036104363636363636,
+         0.02187586666666667
+        ],
+        "hazelnut": [
+         -0.08098932121212123,
+         0.004292739393939413
+        ],
+        "leather": [
+         -0.06124957575757577,
+         -0.0005484848484848513
+        ],
+        "metal_nut": [
+         -0.05639112727272728,
+         0.022611757575757563
+        ],
+        "transistor": [
+         -0.027098412121212126,
+         0.0065918787878787855
+        ],
+        "wood": [
+         -0.06548084848484849,
+         0.004881927272727263
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.01695936775023866,
+        "cable": 0.009764028364903506,
+        "capsule": 0.026945557599689477,
+        "carpet": 0.005979594557766038,
+        "grid": 0.014827290658465973,
+        "hazelnut": 0.022037891276824373,
+        "leather": 0.015252724263947191,
+        "metal_nut": 0.020059348160219318,
+        "transistor": 0.008902073399031925,
+        "wood": 0.018026972015262488
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.0,
+        "cable": 0.07275,
+        "capsule": 0.015,
+        "carpet": 0.0315,
+        "grid": 0.12775,
+        "hazelnut": 0.0155,
+        "leather": 0.004,
+        "metal_nut": 0.11325,
+        "transistor": 0.01075,
+        "wood": 0.016
+       },
+       "p_gain_and_harm_reduction": 0.51375
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.12357202424242428,
+        "gain_natural": -0.11025175757575761
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.005233115151515157,
+        "gain_natural": -0.006318666666666672
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.048730715151515204,
+        "gain_natural": -0.02828448484848488
+       },
+       "carpet": {
+        "gain_at_holdout_mix": -0.0016245575757575766,
+        "gain_natural": -0.0020886060606060642
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.006469163636363653,
+        "gain_natural": -0.01047745454545456
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.034900800000000023,
+        "gain_natural": -0.02791090909090911
+       },
+       "leather": {
+        "gain_at_holdout_mix": -0.03144160000000002,
+        "gain_natural": -0.021570545454545478
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.014959781818181844,
+        "gain_natural": -0.013846909090909116
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.008966545454545467,
+        "gain_natural": -0.005766909090909099
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.02894800000000003,
+        "gain_natural": -0.01209418181818184
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7660606060606061,
+        "stop": 0.7453030303030304
+       },
+       "actions": {
+        "classical:bilateral": 567,
+        "classical:clahe": 565,
+        "classical:default": 714,
+        "classical:unsharp": 1339,
+        "stop": 3415
+       },
+       "gain_over_stop_at_holdout_mix": 0.010170734545454535,
+       "gain_over_stop_natural": 0.01327418181818181,
+       "harm_at_half_anomalous": 0.021022727272727273,
+       "harmful_action_rate": 0.019545454545454546,
+       "min_restorations_per_category": 193,
+       "restoration_harm_reduction": 0.600544618049528,
+       "restoration_net_utility": 0.03147412872841442,
+       "restoration_rate": 0.4825757575757576,
+       "selected_broke_rate": 0.04050235478806907,
+       "selected_fixed_rate": 0.08351648351648351,
+       "sequential_headroom": 0.12755983636363638
+      }
+     },
+     "3.0": {
+      "forecast": {
+       "expected_failing_folds": 9.5215,
+       "fold_interval_95": {
+        "bottle": [
+         -0.16292569696969697,
+         -0.0964686909090909
+        ],
+        "cable": [
+         -0.02205938181818182,
+         0.011203272727272727
+        ],
+        "capsule": [
+         -0.08539756363636367,
+         0.008210412121212115
+        ],
+        "carpet": [
+         -0.012326424242424245,
+         0.008743151515151515
+        ],
+        "grid": [
+         -0.031981212121212126,
+         0.01941574545454546
+        ],
+        "hazelnut": [
+         -0.06233235151515152,
+         0.00476254545454545
+        ],
+        "leather": [
+         -0.057317078787878784,
+         -0.008617224242424245
+        ],
+        "metal_nut": [
+         -0.03410872727272728,
+         0.02685369696969697
+        ],
+        "transistor": [
+         -0.017746169696969696,
+         0.003918533333333336
+        ],
+        "wood": [
+         -0.05593854545454545,
+         0.010918181818181806
+        ]
+       },
+       "fold_sd": {
+        "bottle": 0.017111132543274583,
+        "cable": 0.008229255854197573,
+        "capsule": 0.023655137554516856,
+        "carpet": 0.005329330642382451,
+        "grid": 0.013184085640154261,
+        "hazelnut": 0.01743035157739537,
+        "leather": 0.012906766071772881,
+        "metal_nut": 0.015856852738868773,
+        "transistor": 0.005919099152720913,
+        "wood": 0.01698065342970423
+       },
+       "p_all_folds": 0.0,
+       "p_all_folds_gain_and_harm_reduction": 0.0,
+       "p_each_fold": {
+        "bottle": 0.0,
+        "cable": 0.0365,
+        "capsule": 0.01975,
+        "carpet": 0.0195,
+        "grid": 0.12525,
+        "hazelnut": 0.01275,
+        "leather": 0.00025,
+        "metal_nut": 0.23575,
+        "transistor": 0.00175,
+        "wood": 0.027
+       },
+       "p_gain_and_harm_reduction": 0.27125
+      },
+      "loco_per_category": {
+       "bottle": {
+        "gain_at_holdout_mix": -0.12926860606060608,
+        "gain_natural": -0.1158015757575758
+       },
+       "cable": {
+        "gain_at_holdout_mix": -0.005071151515151519,
+        "gain_natural": -0.005712848484848489
+       },
+       "capsule": {
+        "gain_at_holdout_mix": -0.03838029090909093,
+        "gain_natural": -0.018849090909090937
+       },
+       "carpet": {
+        "gain_at_holdout_mix": -0.0014701333333333347,
+        "gain_natural": -0.0019223030303030324
+       },
+       "grid": {
+        "gain_at_holdout_mix": -0.005816606060606074,
+        "gain_natural": -0.009360848484848498
+       },
+       "hazelnut": {
+        "gain_at_holdout_mix": -0.027032412121212147,
+        "gain_natural": -0.021090060606060626
+       },
+       "leather": {
+        "gain_at_holdout_mix": -0.03207825454545457,
+        "gain_natural": -0.025403272727272747
+       },
+       "metal_nut": {
+        "gain_at_holdout_mix": -0.0016887030303030428,
+        "gain_natural": -0.002088606060606076
+       },
+       "transistor": {
+        "gain_at_holdout_mix": -0.005496727272727278,
+        "gain_natural": -0.0038003636363636408
+       },
+       "wood": {
+        "gain_at_holdout_mix": -0.02288460606060609,
+        "gain_natural": -0.008612484848484864
+       }
+      },
+      "out_of_fold": {
+       "accuracy": {
+        "policy": 0.7621212121212121,
+        "stop": 0.7453030303030304
+       },
+       "actions": {
+        "classical:bilateral": 428,
+        "classical:clahe": 446,
+        "classical:default": 570,
+        "classical:unsharp": 1232,
+        "stop": 3924
+       },
+       "gain_over_stop_at_holdout_mix": 0.007937636363636357,
+       "gain_over_stop_natural": 0.009939418181818172,
+       "harm_at_half_anomalous": 0.015909090909090907,
+       "harmful_action_rate": 0.014545454545454545,
+       "min_restorations_per_category": 132,
+       "restoration_harm_reduction": 0.6461875366879402,
+       "restoration_net_utility": 0.029939820627802677,
+       "restoration_rate": 0.40545454545454546,
+       "selected_broke_rate": 0.03587443946188341,
+       "selected_fixed_rate": 0.0773542600896861,
+       "sequential_headroom": 0.1308946
+      }
+     }
+    },
+    "oracle_per_category": {
+     "bottle": {
+      "gain_at_holdout_mix": 0.07014769696969697,
+      "gain_natural": 0.08091989393939393
+     },
+     "cable": {
+      "gain_at_holdout_mix": 0.08677888484848485,
+      "gain_natural": 0.10170887878787878
+     },
+     "capsule": {
+      "gain_at_holdout_mix": 0.21340059090909091,
+      "gain_natural": 0.23857852272727273
+     },
+     "carpet": {
+      "gain_at_holdout_mix": 0.06766468484848485,
+      "gain_natural": 0.07725240151515152
+     },
+     "grid": {
+      "gain_at_holdout_mix": 0.14403848484848486,
+      "gain_natural": 0.15355292424242425
+     },
+     "hazelnut": {
+      "gain_at_holdout_mix": 0.09223071515151517,
+      "gain_natural": 0.11472466666666666
+     },
+     "leather": {
+      "gain_at_holdout_mix": 0.08989570909090909,
+      "gain_natural": 0.10673236363636364
+     },
+     "metal_nut": {
+      "gain_at_holdout_mix": 0.2061527416666667,
+      "gain_natural": 0.19865110606060607
+     },
+     "transistor": {
+      "gain_at_holdout_mix": 0.14486035151515153,
+      "gain_natural": 0.1771293484848485
+     },
+     "wood": {
+      "gain_at_holdout_mix": 0.13358580606060605,
+      "gain_natural": 0.15909007575757575
+     }
+    },
+    "table": {
+     "forecast": {
+      "expected_failing_folds": 5.93625,
+      "fold_interval_95": {
+       "bottle": [
+        -0.06252181818181819,
+        -0.00494606060606062
+       ],
+       "cable": [
+        -0.02312787878787879,
+        0.010205454545454545
+       ],
+       "capsule": [
+        -0.053430909090909105,
+        0.019296363636363632
+       ],
+       "carpet": [
+        0.00414484848484848,
+        0.031417575757575755
+       ],
+       "grid": [
+        -0.03524909090909092,
+        0.03141757575757575
+       ],
+       "hazelnut": [
+        -0.006550909090909093,
+        0.01466121212121212
+       ],
+       "leather": [
+        0.010205454545454537,
+        0.034447878787878784
+       ],
+       "metal_nut": [
+        0.026782424242424222,
+        0.06920666666666665
+       ],
+       "transistor": [
+        -0.020097575757575762,
+        0.010205454545454538
+       ],
+       "wood": [
+        -0.0004903030303030261,
+        0.026782424242424243
+       ]
+      },
+      "fold_sd": {
+       "bottle": 0.01449352137889596,
+       "cable": 0.008092558529804427,
+       "capsule": 0.019198992846800503,
+       "carpet": 0.0071306188274412015,
+       "grid": 0.017253509710693834,
+       "hazelnut": 0.0055840977952046605,
+       "leather": 0.00670952883620428,
+       "metal_nut": 0.010810620819254754,
+       "transistor": 0.007799966447621557,
+       "wood": 0.006340103493229969
+      },
+      "p_all_folds": 0.0,
+      "p_all_folds_gain_and_harm_reduction": 0.0,
+      "p_each_fold": {
+       "bottle": 0.00175,
+       "cable": 0.02925,
+       "capsule": 0.0865,
+       "carpet": 0.8455,
+       "grid": 0.238,
+       "hazelnut": 0.13075,
+       "leather": 0.983,
+       "metal_nut": 0.99975,
+       "transistor": 0.02575,
+       "wood": 0.7235
+      },
+      "p_gain_and_harm_reduction": 0.56775
+     },
+     "in_sample": {
+      "accuracy": {
+       "policy": 0.7665151515151515,
+       "stop": 0.7453030303030304
+      },
+      "actions": {
+       "classical:clahe": 1200,
+       "classical:unsharp": 2400,
+       "stop": 3000
+      },
+      "gain_over_stop_at_holdout_mix": 0.010720606060606054,
+      "gain_over_stop_natural": 0.013235757575757569,
+      "harm_at_half_anomalous": 0.018522727272727274,
+      "harmful_action_rate": 0.01681818181818182,
+      "min_restorations_per_category": 360,
+      "restoration_harm_reduction": 0.6959055588762701,
+      "restoration_net_utility": 0.027348888888888867,
+      "restoration_rate": 0.5454545454545454,
+      "selected_broke_rate": 0.030833333333333334,
+      "selected_fixed_rate": 0.06972222222222223,
+      "sequential_headroom": 0.1275982606060606
+     },
+     "loco_per_category": {
+      "bottle": {
+       "gain_at_holdout_mix": -0.03449151515151519,
+       "gain_natural": -0.020097575757575783
+      },
+      "cable": {
+       "gain_at_holdout_mix": -0.0072187878787878836,
+       "gain_natural": -0.0064612121212121254
+      },
+      "capsule": {
+       "gain_at_holdout_mix": -0.0172187878787879,
+       "gain_natural": -0.015552121212121229
+      },
+      "carpet": {
+       "gain_at_holdout_mix": 0.0159630303030303,
+       "gain_natural": 0.020811515151515143
+      },
+      "grid": {
+       "gain_at_holdout_mix": -0.003582424242424256,
+       "gain_natural": -0.006461212121212138
+      },
+      "hazelnut": {
+       "gain_at_holdout_mix": 0.003903636363636361,
+       "gain_natural": 0.0070854545454545415
+      },
+      "leather": {
+       "gain_at_holdout_mix": 0.02369030303030303,
+       "gain_natural": 0.03444787878787878
+      },
+      "metal_nut": {
+       "gain_at_holdout_mix": 0.04693393939393939,
+       "gain_natural": 0.03587333333333331
+      },
+      "transistor": {
+       "gain_at_holdout_mix": -0.00570363636363637,
+       "gain_natural": -0.003430909090909096
+      },
+      "wood": {
+       "gain_at_holdout_mix": 0.013903636363636358,
+       "gain_natural": 0.020721818181818178
+      }
+     }
+    }
+   },
+   "table_loco_choices": {
+    "bottle": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "downsample": "classical:unsharp",
+     "jpeg": "stop",
+     "lowlight": "classical:default",
+     "noise": "stop"
+    },
+    "cable": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "downsample": "classical:unsharp",
+     "jpeg": "stop",
+     "lowlight": "classical:clahe",
+     "noise": "stop"
+    },
+    "capsule": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "downsample": "classical:unsharp",
+     "jpeg": "stop",
+     "lowlight": "classical:clahe",
+     "noise": "stop"
+    },
+    "carpet": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "downsample": "classical:unsharp",
+     "jpeg": "stop",
+     "lowlight": "classical:clahe",
+     "noise": "stop"
+    },
+    "grid": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "downsample": "classical:unsharp",
+     "jpeg": "stop",
+     "lowlight": "classical:clahe",
+     "noise": "stop"
+    },
+    "hazelnut": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "downsample": "stop",
+     "jpeg": "stop",
+     "lowlight": "classical:clahe",
+     "noise": "stop"
+    },
+    "leather": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "downsample": "classical:unsharp",
+     "jpeg": "stop",
+     "lowlight": "classical:clahe",
+     "noise": "stop"
+    },
+    "metal_nut": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "downsample": "stop",
+     "jpeg": "stop",
+     "lowlight": "classical:clahe",
+     "noise": "stop"
+    },
+    "transistor": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "downsample": "classical:unsharp",
+     "jpeg": "stop",
+     "lowlight": "classical:clahe",
+     "noise": "stop"
+    },
+    "wood": {
+     "blur": "classical:unsharp",
+     "clean": "stop",
+     "downsample": "stop",
+     "jpeg": "stop",
+     "lowlight": "classical:clahe",
+     "noise": "stop"
+    }
+   }
+  }
+ },
+ "report_only": true,
+ "schema": "mvtec_r2_development_bounds_v1"
+}
