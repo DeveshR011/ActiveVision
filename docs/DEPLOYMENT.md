@@ -286,12 +286,19 @@ py -3.14 -I -m activevision.repro backup E:/ActiveVision-backup
 This copies every file the g5 and g6 seals or the g6, g5 and g4 plans bind, the g4, g5
 and g6 stage folders, both seals and both bundles into a new folder, then re-hashes
 every copy. Use a different disk from the repository's, and keep one copy off the
-machine. The 2026-11-17 backup predates g6's seal, so it does not hold g6's files.
+machine.
 
-The off-machine copy of the 2026-11-17 backup is the draft release
-`sealed-backup-2026-11-17` of this private repository. Its notes say how to restore from
-it. Only people who can push to the repository can see a draft release, and it stays a
-draft if the repository is made public. Never publish it, because 3CAD has no licence.
+The off-machine copy is two draft releases of this private repository. Restore them in
+order, by their notes:
+1. `sealed-backup-2026-11-17`: everything up to g5 (210 files).
+2. `sealed-backup-2026-11-25-g6`: g6's six files. A full backup on 2026-11-25 matched
+   the first release's 210 files byte for byte, so these six are all that changed.
+
+Only people who can push to the repository can see a draft release, and it stays a draft
+if the repository is made public. Never publish either, because 3CAD has no licence.
+
+The full 2026-11-25 backup is at `C:\Users\rawat\ActiveVision-backup\2026-11-25`, on a
+different disk from the repository's.
 
 ```bash
 py -3.14 -I -m activevision.repro verify E:/ActiveVision-backup
