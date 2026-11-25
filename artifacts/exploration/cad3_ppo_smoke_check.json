@@ -1,0 +1,115 @@
+{
+  "checks": {
+    "check_env": "pass",
+    "fixed_decisions": {
+      "combinations": 17,
+      "max_abs_difference_from_g5_outcomes": 2.220446049250313e-16,
+      "pass": true,
+      "states": 126
+    },
+    "g5_table": {
+      "max_abs_difference_from_g5_apply": 2.220446049250313e-16,
+      "pass": true,
+      "table": {
+        "blur": [
+          "classical:unsharp",
+          "none",
+          0.5
+        ],
+        "clean": [
+          "none",
+          "none",
+          0.8
+        ],
+        "lowlight": [
+          "task2_fused",
+          "none",
+          0.5
+        ]
+      }
+    },
+    "illegal_actions_taken_in_scripted_checks": 0,
+    "maskable_ppo": {
+      "audit_callback_saw_actions": true,
+      "illegal_actions_in_deterministic_decisions": 0,
+      "illegal_actions_in_training": 0,
+      "note": "a plumbing run of 256 steps; no utility, accuracy or gain of this policy is computed or recorded",
+      "pass": true,
+      "saved_and_reloaded": true,
+      "scored_identically_by_env_and_g5_outcomes": true,
+      "trained_timesteps": 256
+    },
+    "masks": {
+      "errors": 0,
+      "pass": true
+    }
+  },
+  "cpu_only": {
+    "CUDA_VISIBLE_DEVICES": "-1",
+    "cuda_available": false,
+    "cuda_initialized": false
+  },
+  "date": "2026-11-25T17:21:59.781537+00:00",
+  "environment": {
+    "actions": [
+      "FIRST:none",
+      "FIRST:classical:clahe",
+      "FIRST:classical:unsharp",
+      "FIRST:classical:bilateral",
+      "FIRST:classical:default",
+      "FIRST:task2_fused",
+      "STOP",
+      "SECOND:none",
+      "SECOND:same"
+    ],
+    "observation": "8 gate statistics (standardised), 3 recogniser probabilities, decision flag, first restoration one-hot (6), first look probability, confidence and fused flag, cost so far; no category, severity or label",
+    "observation_width": 22
+  },
+  "inputs": {
+    "development_ledger": {
+      "path": "outputs\\cad3_g4\\development_ledger.csv",
+      "sha256": "1cd688ce10b73180e7e66671f8cdc6641db1bb5e03f994d6ad6db6149cb4cceb"
+    },
+    "g5_policy": {
+      "path": "outputs\\cad3_g5_policy\\policy.json",
+      "sha256": "bb76703721c7e6eeec633bd6805b1e8560bffaf6455f1163c234a1e678314cc6"
+    },
+    "not_read": "the calibration ledger and the 3CAD hold-out",
+    "per_category_sources": 6,
+    "recogniser_classes": [
+      "blur",
+      "clean",
+      "lowlight"
+    ],
+    "sample_rule": "lowest sha256('cad3_ppo:smoke:' + source)",
+    "sources": 42,
+    "states": 126
+  },
+  "passed": true,
+  "processor": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+  "purpose": "report-only plumbing check for the draft 3CAD PPO design; not evidence, and no performance figure",
+  "spec": "docs/superpowers/specs/2026-11-25-cad3-ppo-design.md",
+  "timing": {
+    "cycle_seconds": 9.142966100014746,
+    "cycle_timesteps": 16384,
+    "estimated_hours_for_all_fits": 2.0151529829269696,
+    "estimated_seconds_per_fit_of_200k_timesteps": 111.60847290057063,
+    "fits_in_draft": {
+      "final": 5,
+      "leave_one_category_out": 35,
+      "out_of_fold": 25
+    },
+    "note": "one cycle on 126 states; an environment step is an array lookup, so the full ledger's 3,780 states should not change the rate",
+    "timesteps_per_second": 1791.9786446516055,
+    "torch_threads": 16
+  },
+  "versions": {
+    "gymnasium": "0.29.1",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "python": "3.14.2",
+    "sb3_contrib": "2.9.0",
+    "stable_baselines3": "2.9.0",
+    "torch": "2.10.0+cu128"
+  }
+}
