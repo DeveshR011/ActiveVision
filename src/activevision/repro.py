@@ -10,9 +10,11 @@ nothing else can rebuild them, because the hold-out has been read.
     py -3.14 -I -m activevision.repro verify DEST           re-hash a backup against its manifest
     py -3.14 -I -m activevision.repro restore DEST          copy a backup's missing files back; never overwrites
 
-A backup holds every file the g5 seal, the g5 plan and the g4 plan bind by path, the g4 and g5 stage folders, the g5
-seal, and the deployment bundles. It does not hold the 3CAD images: those are the dataset's, and the seal's source
-hashes identify them. Restore into a checkout at the same path as the original, because the seal records absolute paths.
+A backup holds every file the g5 and g6 seals and the g6, g5 and g4 plans bind by path, the g4, g5 and g6 stage
+folders, both seals, and the deployment bundles. g6 is sealed and not yet confirmed; its thresholds were fitted once, on
+a calibration ledger no later design can reuse. A backup does not hold the 3CAD images: those are the dataset's, and the
+g5 seal's source hashes identify them. Restore into a checkout at the same path as the original, because the seals
+record absolute paths.
 """
 
 import argparse
@@ -33,9 +35,12 @@ EXTRAS = ("deploy", "onnx", "dev")
 # Installed apart from the project: torch's CUDA build (pyproject leaves it out on purpose) and the application builder.
 ALSO = ("torch", "torchvision", "pyinstaller")
 SEAL = Path("outputs/cad3_g5_seal.json")
-PLANS = (Path("outputs/cad3_g5/plan.json"), Path("outputs/cad3_g4/plan.json"))
+G6_SEAL = Path("outputs/cad3_g6_seal.json")
+SEALS = (SEAL, G6_SEAL)
+PLANS = (Path("outputs/cad3_g6/plan.json"), Path("outputs/cad3_g5/plan.json"), Path("outputs/cad3_g4/plan.json"))
 FOLDERS = (Path("outputs/cad3_g4"), Path("outputs/cad3_g4_policy"), Path("outputs/cad3_g5"),
-           Path("outputs/cad3_g5_policy"), Path("outputs/cad3_g5_confirmation"))
+           Path("outputs/cad3_g5_policy"), Path("outputs/cad3_g5_confirmation"), Path("outputs/cad3_g6"),
+           Path("outputs/cad3_g6_policy"))
 BUNDLES = (Path("outputs/deploy/cad3_g5"), Path("outputs/deploy/cad3_g5_onnx"))
 BACKUP_MANIFEST = "backup.json"
 
@@ -125,9 +130,9 @@ def check(path=LOCK):
 def backup_files(root=ROOT):
     """Repository-relative paths of everything a backup holds, after checking each exists."""
     root = Path(root)
-    bound = set()
-    seal = json.loads((root / SEAL).read_text(encoding="utf-8"))
-    entries = list(seal["files"].values())
+    bound, entries = set(), []
+    for seal in SEALS:
+        entries += list(json.loads((root / seal).read_text(encoding="utf-8"))["files"].values())
     for plan in PLANS:
         entries += [e for e in json.loads((root / plan).read_text(encoding="utf-8"))["bindings"].values()
                     if isinstance(e, dict) and "path" in e]
@@ -137,7 +142,7 @@ def backup_files(root=ROOT):
             bound.add(path.resolve().relative_to(root.resolve()))
         except ValueError:
             raise ValueError(f"{path} is outside the repository; a backup holds repository files only") from None
-    bound.add(SEAL)
+    bound.update(SEALS)
     for folder in (*FOLDERS, *BUNDLES):
         if (root / folder).is_dir():
             bound.update(p.relative_to(root) for p in (root / folder).rglob("*") if p.is_file())

@@ -407,7 +407,8 @@ Not supported:
 - 300 hold-out sources on MVTec r1.
 
 3CAD's 1,050 hold-out sources were read on 2026-11-09 by g5's confirmation, and its
-840 calibration sources were used by g3, g4 and g5. Neither can test another design.
+840 calibration sources were used by g3, g4 and g5, and to fit g6's review thresholds.
+Neither can test another design.
 
 Any further attempt should be pre-registered before it reads the MPDD or MVTec pools.
 The candidates left:
@@ -416,8 +417,10 @@ The candidates left:
   (`docs/superpowers/specs/2026-11-17-cad3-g6-design.md`, pre-registered 2026-11-18)
   keeps g5 and gives NORMAL and ANOMALOUS calls their own review thresholds, so that at
   most 10% of anomalous captures pass automatically. On development data it roughly
-  halves g5's rate, at about 0.59 automatic coverage instead of 0.73. It has no runner
-  yet, and it needs new labelled 3CAD-like data to be tested;
+  halves g5's rate, at about 0.59 automatic coverage instead of 0.73. Its runner fitted
+  `t_N` = 0.09 and `t_A` = 0.41 on the calibration ledger and sealed them on
+  2026-11-18. In sample, the escape rate was 0.075 against g5's 0.126, at 0.677
+  coverage. It needs new labelled 3CAD-like data to be tested;
 - g5's design on MPDD, whose hold-out is unread;
 - PPO, which the research gate now authorizes on 3CAD. It has not been started, and it
   would need its own evaluation data.
