@@ -87,10 +87,13 @@ def station(tmp_path, monkeypatch):
     logs = tmp_path / "station"
     logs.mkdir()
     declaration = tmp_path / "period.json"
-    c.declare(_at(0), [logs / "audit.jsonl"], [logs / "reviews.jsonl"], seal, declaration, now=START - timedelta(1))
+    real = {"lowlight": tmp_path / "images" / "real_lowlight", "blur": tmp_path / "images" / "real_blur"}
+    c.declare(_at(0), [logs / "audit.jsonl"], [logs / "reviews.jsonl"], seal, declaration, now=START - timedelta(1),
+              real_lowlight=[real["lowlight"]], real_blur=[real["blur"]])
     events.clear()
     return SimpleNamespace(root=tmp_path, seal=seal, declaration=declaration, audit=logs / "audit.jsonl",
-                           reviews=logs / "reviews.jsonl", events=events, known=known, images=tmp_path / "images")
+                           reviews=logs / "reviews.jsonl", events=events, known=known, images=tmp_path / "images",
+                           real=real)
 
 
 def _populate(s, per_category=40, anomalous=30, label_up_to=36):
@@ -137,6 +140,7 @@ def test_the_period_is_declared_once_before_it_starts_and_binds_the_seal_and_thi
     assert data["starts_at"] == _at(0) and data["thresholds"] == {"t_normal": .09, "t_anomalous": .41}
     assert data["audit_logs"] == [str(station.audit.resolve())]
     assert data["minimum"] == {"sources": 250, "anomalous_sources_per_category": 30, "window_sources_per_category": 36}
+    assert data["real_conditions"] == {c: [str(station.real[c].resolve())] for c in ("lowlight", "blur")}
     with pytest.raises(FileExistsError, match="declared once"):
         c.declare(_at(60), [station.audit], [station.reviews], station.seal, station.declaration, now=START)
     other = station.root / "other.json"
@@ -147,6 +151,10 @@ def test_the_period_is_declared_once_before_it_starts_and_binds_the_seal_and_thi
         c.declare("2026-12-01T00:00:00", [station.audit], [station.reviews], station.seal, other, now=START)
     with pytest.raises(ValueError, match="audit logs and its review logs"):
         c.declare(_at(0), [], [station.reviews], station.seal, other, now=START - timedelta(1))
+    for lowlight, blur in ((station.images, station.real["blur"]), (station.real["blur"], station.real["blur"])):
+        with pytest.raises(ValueError, match="both real low light and real blur"):
+            c.declare(_at(0), [station.audit], [station.reviews], station.seal, other, now=START - timedelta(1),
+                      real_lowlight=[lowlight], real_blur=[blur])
     assert not other.exists()
 
 
@@ -351,6 +359,85 @@ def test_freeze_refuses_another_seal_and_missing_logs(station):
     assert "open" not in station.events
 
 
+# --- the real-capture arm ---------------------------------------------------------------------------------
+
+PERIOD_END = 252  # minutes: the last window (the seventh category's 36th capture) closes here in ``_populate``
+REAL_CAPTURES = (("lowlight", c.CATEGORIES[0], 100.5, "anomalous"), ("lowlight", c.CATEGORIES[1], 101.5, "normal"),
+                 ("blur", c.CATEGORIES[2], PERIOD_END, "anomalous"), ("blur", c.CATEGORIES[3], 252.5, None))
+
+
+def _real(s, captures):
+    """Captures saved into the declared real-condition folders: (condition, category, minute, label or None)."""
+    made, audits, labels = [], [], []
+    for n, (condition, category, minute, label) in enumerate(captures):
+        s.real[condition].mkdir(parents=True, exist_ok=True)
+        path = s.real[condition] / f"{category}_{n:02d}.png"
+        digest = _image(path, 6000 + n)
+        audits.append(_audit(_at(minute), path, digest, category))
+        if label:
+            labels.append(_review(_at(minute + .5), path, digest, category, label))
+        made.append((path, digest))
+    _jsonl(s.audit, audits)
+    _jsonl(s.reviews, labels)
+    return made
+
+
+def test_a_capture_is_real_only_by_the_declared_folder_it_was_saved_into(tmp_path):
+    folders = {"lowlight": [str((tmp_path / "dark").resolve())], "blur": [str((tmp_path / "shake").resolve())]}
+    assert c.real_condition(tmp_path / "dark" / "a.png", folders) == "lowlight"
+    assert c.real_condition(tmp_path / "dark" / "session2" / "a.png", folders) == "lowlight"
+    assert c.real_condition(tmp_path / "shake" / "a.png", folders) == "blur"
+    assert c.real_condition(tmp_path / "darker" / "a.png", folders) is None
+    assert c.real_condition(tmp_path / "a.png", {}) is None
+
+
+def test_real_condition_captures_stay_out_of_the_gate_and_are_frozen_up_to_the_periods_end(station):
+    made = _populate(station)
+    real = _real(station, REAL_CAPTURES)
+    data = _freeze(station)
+    out = station.root / "data"
+    manifest = pd.read_csv(out / "manifest.csv")
+    assert set(manifest.source_sha256) == {d for k in c.CATEGORIES for _, d in made[k][:36]}  # the windows as before
+    assert data["period_ends_at"] == _at(PERIOD_END)
+    frozen = pd.read_csv(out / "real.csv")
+    assert list(frozen.source_sha256) == [d for _, d in real[:3]]  # the fourth came after the end, unlabelled
+    assert list(frozen.condition) == ["lowlight", "lowlight", "blur"] and list(frozen.label) == [1, 0, 1]
+    assert data["real"] == {"after_period": 1, "waiting_for_label": 0, "lowlight": {"sources": 2, "anomalous": 1},
+                            "blur": {"sources": 1, "anomalous": 1}}
+    assert c.load_data(out)["files"]["real"]["sha256"] == sha256_file(out / "real.csv")
+
+
+def test_an_unlabelled_real_condition_capture_before_the_end_stops_the_freeze(station):
+    _populate(station)
+    (path, _), = _real(station, (("blur", c.CATEGORIES[2], 200, None),))
+    report = c.status(station.declaration, now=START + timedelta(1))
+    assert report["real"]["waiting_for_label"] == 1 and report["waiting_for_label"] == [str(path)]
+    assert not report["ready_to_freeze"]
+    with pytest.raises(ValueError, match="real_waiting_for_label"):
+        _freeze(station)
+    assert not (station.root / "data").exists()
+
+
+def test_the_real_report_is_g6s_measures_per_real_condition_and_no_part_of_the_gate():
+    applied, _ = _applied(seed=1, n=400)
+    conditions = np.random.default_rng(2).choice(["lowlight", "blur"], len(applied))
+    thresholds = {"t_normal": .09, "t_anomalous": .41}
+    report = c.real_report(applied, conditions, thresholds, .16)
+    y, pred, u = g6.calls(applied)
+    for condition in ("lowlight", "blur"):
+        mask = conditions == condition
+        expected = g6.measures(y[mask], pred[mask], u[mask], .09, .41)
+        assert {k: report[condition][k] for k in expected} == expected
+        assert report[condition]["escape_upper_bound"] == clopper_pearson_upper(expected["escapes"],
+                                                                                expected["anomalous"], .05)
+        assert report[condition]["report_only_g5_one_threshold"]["automatic"] == \
+            g6.measures(y[mask], pred[mask], u[mask], .16, .16)["automatic"]
+    assert report["report_only"] and not report["gate"]
+    assert c.real_report(applied, np.full(len(applied), "blur"), thresholds, .16)["lowlight"] is None
+    with pytest.raises(ValueError, match="one real condition per capture"):
+        c.real_report(applied, conditions[1:], thresholds, .16)
+
+
 # --- the minimum ------------------------------------------------------------------------------------------
 
 def _manifest(per_category, anomalous):
@@ -516,6 +603,24 @@ def test_confirm_reserves_each_attempt_before_its_step_and_runs_the_twelve_check
     with pytest.raises(ValueError, match="evaluated once already"):
         _confirm(station)
     assert len(list((station.root / "registry").glob("attempt-*.json"))) == 2
+
+
+def test_the_real_stratum_is_scored_as_taken_reported_apart_and_leaves_the_gate_alone(station, monkeypatch):
+    _populate(station)
+    real = _real(station, REAL_CAPTURES)
+    _freeze(station)
+    _scoring(station, monkeypatch)
+    result = _confirm(station)
+    assert (result["review"]["states"], result["review"]["escapes"]) == (756, 30) and result["confirmed"]
+    assert len(result["checks"]) == 12
+    reported = result["report_only_real_conditions"]
+    assert (reported["lowlight"]["states"], reported["lowlight"]["anomalous"]) == (2, 1)  # one state each, as taken
+    assert reported["blur"]["states"] == 1 and reported["report_only"] and not reported["gate"]
+    assert result["data"]["real"]["lowlight"] == {"sources": 2, "anomalous": 1}
+    attempt = json.loads(sorted((station.root / "registry").glob("attempt-*.json"))[0].read_text())
+    assert {d for _, d in real[:3]} <= set(attempt["source_hashes"]) and len(attempt["source_hashes"]) == 255
+    out = station.root / "confirmation"
+    assert len(pd.read_csv(out / "real_ledger.csv")) == 9 and len(pd.read_csv(out / "real_applied.csv")) == 3
 
 
 def test_confirm_refuses_below_the_minimum_without_reserving_or_opening_anything(station, monkeypatch):
