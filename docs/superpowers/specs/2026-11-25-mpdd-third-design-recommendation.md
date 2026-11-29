@@ -4,6 +4,9 @@ Dated 2026-11-25. A recommendation to the owner, not a design: nothing is pre-re
 and no runner exists. The owner asked to pursue a third MPDD design. This records why none
 is drafted.
 
+**Accepted by the owner on 2026-11-29.** No third MPDD design is pre-registered, and MPDD's
+calibration and hold-out pools stay unread. MPDD's line closes here.
+
 ## Recommendation
 
 Do not pre-register a third MPDD design under `configs/voi_protocol_v5.yaml`. Keep MPDD's
