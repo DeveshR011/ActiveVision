@@ -1,6 +1,6 @@
 # ActiveVision: research report
 
-Status on 2026-11-25. Every number here comes from a record in this repository;
+Status on 2026-11-29, final. Every number here comes from a record in this repository;
 section 9 lists them. `RESULTS.md` covers the MVTec phase in more depth, and
 `RESUME.md` lists every stage.
 
@@ -439,16 +439,26 @@ Not supported:
   `bracket_black`, STOP's look calls no development capture anomalous under any
   condition, so no restoration can gain there, and every category fold must. The
   recommendation is to leave both pools unread
-  (`docs/superpowers/specs/2026-11-25-mpdd-third-design-recommendation.md`);
-- 300 hold-out sources on MVTec r1.
+  (`docs/superpowers/specs/2026-11-25-mpdd-third-design-recommendation.md`), and the
+  owner accepted it on 2026-11-29;
+- 300 hold-out sources on MVTec r1. No design built on r1's looks can pass the
+  deployment checks or the ten category folds, even in sample. On 2026-11-29 the owner
+  decided to keep them unread
+  (`docs/superpowers/specs/2026-11-25-mvtec-r2-recommendation.md`).
 
 3CAD's 1,050 hold-out sources were read on 2026-11-09 by g5's confirmation, and its
 840 calibration sources were used by g3, g4 and g5, and to fit g6's review thresholds.
 Neither can test another design.
 
 Any further attempt should be pre-registered before it reads the MPDD or MVTec pools.
-The candidates left:
-- real rather than synthetic degradation, on new 3CAD-like data;
+
+**Where the project ends (2026-11-29).** The owner closed every line that would need new
+data, new training or new labelling. g5 is confirmed and deployed. g6 is sealed, and its
+confirmation procedure is approved and implemented (`cad3_g6_confirm.py`), but no
+labelling period is declared. What remains open, and would each need a new labelled
+period:
+- real rather than synthetic degradation. g6's confirmation procedure reports real low
+  light and blur as a report-only group;
 - fewer missed defects. g5 passed automatically 13.9% of anomalous captures. g6
   (`docs/superpowers/specs/2026-11-17-cad3-g6-design.md`, pre-registered 2026-11-18)
   keeps g5 and gives NORMAL and ANOMALOUS calls their own review thresholds, so that at
@@ -456,9 +466,13 @@ The candidates left:
   halves g5's rate, at about 0.59 automatic coverage instead of 0.73. Its runner fitted
   `t_N` = 0.09 and `t_A` = 0.41 on the calibration ledger and sealed them on
   2026-11-18. In sample, the escape rate was 0.075 against g5's 0.126, at 0.677
-  coverage. It needs new labelled 3CAD-like data to be tested;
-- PPO, which the research gate now authorizes on 3CAD. It has not been started, and it
-  would need its own evaluation data.
+  coverage. It needs new labelled 3CAD-like data to be tested. Its confirmation
+  procedure (blind labels, per-category windows, one attempt only) was approved on
+  2026-11-29;
+- PPO, which the research gate authorizes on 3CAD. A pre-registration was drafted on
+  2026-11-25 (pull request #10). The owner did not adopt it on 2026-11-29: it needs a
+  runner, training, and a second labelled period of about 1,000 captures per category,
+  which is outside this project's scope. The RL controller remains untrained.
 
 ## 8. Integrity record
 

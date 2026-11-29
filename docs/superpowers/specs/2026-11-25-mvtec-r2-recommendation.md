@@ -1,6 +1,6 @@
 # MVTec r2: a recommendation not to spend r1's hold-out
 
-**Draft, awaiting the owner's approval.** Written 2026-11-25. Nothing was fitted. No
+**Accepted by the owner on 2026-11-29** (section 6). Written 2026-11-25. Nothing was fitted. No
 calibration or hold-out image, ledger, manifest or label was opened. The only data read
 is r1's development ledger, which r1 scored on 2026-11-07.
 
@@ -179,3 +179,13 @@ at 3CAD's. Two cautions apply:
    looks and reads only pools already read. Alternative: leave MVTec as it is.
 3. **Whether to have the restoration-only option drafted.** It would be scoped as r1 was.
    Alternative: do not draft it.
+
+**Decided 2026-11-29.** The owner asked for the recommended answers, keeping the
+project's scope as it is:
+1. **Kept unread.** r1's 300 hold-out sources are not spent, and no eleven-check design
+   is pre-registered on them.
+2. **No look probe.** It would train new looks, which is new work for a claim the
+   folds already rule out.
+3. **No restoration-only draft.**
+
+MVTec's line closes here.
