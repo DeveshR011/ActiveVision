@@ -1,0 +1,9 @@
+{
+  "rewritten_on": "2026-11-25",
+  "reason": "MPDD g5's three local commits rebased onto master after PR #9 (g6) merged, before they were pushed; only REPORT.md section 7 needed merging. The spec, runner, tests and result record are byte-identical, so every file hash its records bind still holds. The records and the runner's PRE_REGISTRATION_COMMIT still name the old short hashes.",
+  "old_to_new": {
+    "6934abaecac8333acd98f5ee5b312febdd6df0b6": "9d6dea1198bf983a394a51fa8a2e316647e1c1b5",
+    "d88b79947a57832640c1551938c66726c3559913": "7d5ec55d7147f8ffd1ee60417f58f87e5881f437",
+    "83e6f62dbdd1d1de9b4086682bc2c27572dda3cf": "d264d5a60c44336aaa13e1b12f82ebd5e0622af6"
+  }
+}

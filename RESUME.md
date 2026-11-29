@@ -1,6 +1,44 @@
 # Resume: post-VOI safety-gate boundary
 
-## Current boundary: 3CAD g1 and g2 stopped in development (2026-11-08)
+## Current boundary: 3CAD g5 confirmed and g6 sealed; MPDD stopped twice (2026-11-25)
+
+**3CAD g5 passed all eleven checks of the v5 gate on its sealed hold-out.** g3 to g5
+train each category's looks on clean images only and put a restorer in front of them.
+A small recogniser names the capture condition, and a table maps it to a restoration,
+a second-look mode and a confidence bound.
+- **g3.** Sealed, never confirmed. A calibration forecast put the chance of seven
+  passing category folds near 0.02, and the owner kept the hold-out unread.
+- **g4.** Sealed, then retired when g5 was sealed. Its calibration screen passed, with
+  restoration harm reduction at 0.260 against 0.25.
+- **g5.** g4 with the learned look fused with STOP's look when unsure. The owner
+  authorized one confirmation on 2026-11-09, the first read of the 1,050-source
+  hold-out. Gain over the cascade was 0.037 (95% bootstrap 0.026 to 0.049). All 7
+  category folds passed, the lowest at 0.014. Selective risk was 0.085 at 0.735
+  coverage. Narrow margins: the Copper_Stator fold passed by 0.004, and selective risk
+  by 0.015.
+- **g6** (2026-11-18). It keeps g5 and gives NORMAL and ANOMALOUS calls their own review
+  thresholds. They were fitted once on g4's calibration ledger, `t_N` = 0.09 and `t_A` =
+  0.41, and sealed. In sample, 7.5% of anomalous captures pass automatically, against
+  g5's 12.6%, at 0.677 coverage. It needs new labelled 3CAD-like data to be tested.
+
+**MPDD stopped in development twice, and a third design is not recommended.**
+- **MPDD g5** (2026-11-18) refitted g5's looks, recogniser, shifts and table on MPDD,
+  and ended `DEVELOPMENT_NO_GO`. STOP's look was right on 83.5% of development states,
+  but nothing on g5's menu beat it under low light. All six category folds were
+  negative, and five of nine development rules failed.
+- **A third design** was checked against the development records on 2026-11-25. In
+  `bracket_black`, STOP's look calls none of 228 development captures anomalous under
+  any condition, so no restoration can gain there, and every category fold must. In
+  4,000 simulated hold-outs with a perfect low-light restorer, the six folds never all
+  passed. The recommendation is to keep MPDD's 149 calibration and 297 hold-out sources
+  unread.
+
+Records: `artifacts/cad3_g5_confirmation_result.json`,
+`artifacts/deploy_parity_cad3_g5.json`, `artifacts/mpdd_g5_development_result.json`,
+`artifacts/exploration/mpdd_third_design_bounds.json`, and the designs with their dated
+results in `docs/superpowers/specs/`. `REPORT.md` has the full account.
+
+## Earlier boundary: 3CAD g1 and g2 stopped in development (2026-11-08)
 
 **Both pre-registered attempts on 3CAD ended `DEVELOPMENT_NO_GO`.** 3CAD is a
 dataset of aluminium, copper and iron parts this project had never read. The attempts
@@ -133,11 +171,20 @@ first.
 | MPDD m1, 6 new categories, restore-first gate and exact review bound | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/mpdd_m1_development_result.json`: best gain over the cascade −0.0004 against +0.015; held-out gain negative in 4 or 5 of 6 categories; the 297 hold-out sources stay unread ([m1 design](docs/superpowers/specs/2026-11-07-mpdd-m1-design.md)) |
 | 3CAD g1, 7 new categories, restoration-aware classifiers, 128 then 256 px | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/cad3_g1_development_result.json`: best gain over the cascade −0.0007 against +0.015; the policy never re-inspected; held-out gain negative in 5 of 7 categories; the 1,050 hold-out sources stay unread ([g1 design](docs/superpowers/specs/2026-11-07-cad3-g1-design.md)) |
 | 3CAD g2, a 512 px second look and a learned re-inspection gate | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/cad3_g2_development_result.json`: accuracy 80.3% to 90.3%, but the cascade gains +0.074 and the policy −0.025 to −0.040 against it; in-sample bounds show v5 out of reach on 3CAD (`artifacts/exploration/g2_development_bounds.json`); the hold-out stays unread ([g2 design](docs/superpowers/specs/2026-11-07-cad3-g2-design.md)) |
+| 3CAD g3, clean-trained looks behind a recognised-condition restoration table | sealed, never confirmed | development passed; a calibration forecast put seven passing folds near 0.02, and the owner kept the hold-out unread (`artifacts/exploration/g3_calibration_forecast.json`, [g3 design](docs/superpowers/specs/2026-11-08-cad3-g3-design.md)) |
+| 3CAD g4, g3 on clean, low-light and blurred captures | sealed, retired | calibration screen passed, harm reduction 0.260 against 0.25; retired when g5 was sealed ([g4 design](docs/superpowers/specs/2026-11-09-cad3-g4-design.md)) |
+| 3CAD g5, g4 with the learned look fused with STOP's when unsure | **passed all eleven checks**, first sealed read of the 1,050-source hold-out | `artifacts/cad3_g5_confirmation_result.json`: gain over the cascade 0.037 (95% bootstrap 0.026 to 0.049), 7 of 7 folds, selective risk 0.085 at 0.735 coverage; deployment parity in `artifacts/deploy_parity_cad3_g5.json` ([g5 design](docs/superpowers/specs/2026-11-09-cad3-g5-design.md)) |
+| 3CAD g6, separate review thresholds for NORMAL and ANOMALOUS calls | fitted and sealed, not confirmed | `t_N` = 0.09, `t_A` = 0.41 on g4's calibration ledger; in sample, escape rate 0.075 against g5's 0.126 at 0.677 coverage; needs new labelled data ([g6 design](docs/superpowers/specs/2026-11-17-cad3-g6-design.md)) |
+| MPDD g5, g5's design refitted on MPDD | **`DEVELOPMENT_NO_GO`**, not sealed | `artifacts/mpdd_g5_development_result.json`: gain over STOP −0.006; all six folds negative; 5 of 9 rules failed; calibration and hold-out stay unread ([MPDD g5 design](docs/superpowers/specs/2026-11-18-mpdd-g5-design.md)) |
+| MPDD, a third design | not pursued | `artifacts/exploration/mpdd_third_design_bounds.json`: in `bracket_black` no restoration can gain; the six folds never all passed in 4,000 simulated hold-outs ([recommendation](docs/superpowers/specs/2026-11-25-mpdd-third-design-recommendation.md)) |
 
 Commit hashes changed on 2026-11-07, when Claude co-author trailers were removed from
 history. Trees, authors and dates are unchanged. Hashes above are the new ones. Run
 provenance under `outputs/` (for example `training_provenance.json`) still records the
 old hashes; [the hash map](artifacts/commit_hash_map_2026-11-07.json) translates them.
+MPDD g5's three commits were rebased onto master on 2026-11-25, before they were
+pushed. [A second map](artifacts/commit_hash_map_2026-11-25.json) translates the hashes
+its records name.
 
 On the re-split ledger, the cell frozen in `outputs/visa_joint_v2_1` falls from gain
 0.047 and active harm 4.3% to gain 0.026 and active harm 7.5%. Mean final classifier

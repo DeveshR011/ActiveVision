@@ -1,6 +1,6 @@
 # ActiveVision: research report
 
-Status on 2026-11-11. Every number here comes from a record in this repository;
+Status on 2026-11-25. Every number here comes from a record in this repository;
 section 9 lists them. `RESULTS.md` covers the MVTec phase in more depth, and
 `RESUME.md` lists every stage.
 
@@ -18,15 +18,16 @@ images were scored.
 |---|---|
 | Selective re-inspection beats fixed inspection | **Passed on VisA**, first sealed evaluation, 252 sources: gain over STOP 0.081, over a tuned cascade +0.016, harm 3.7%. The cascade margin's 95% bootstrap interval, −0.013 to +0.043, includes zero. |
 | A sharper second look pays | **Development only, on 3CAD.** A 512 px second look lifted accuracy from 80.3% to 90.3% for about one first look's cost. A plain confidence cascade turns it into +0.074 over STOP, and no policy beat that cascade. Not sealed. |
-| Restoration is worth its cost | **Passed on 3CAD (g5), for cheap restoration only.** On a sealed hold-out of 1,050 parts, a policy that restores blurred and low-light captures beat a tuned cascade by 0.037 (95% bootstrap 0.026 to 0.049). Its restorations fixed 9.2% of the captures they touched and broke 2.4%. The restorers are unsharp masking and a small task-trained network. Generative restoration cannot pay at the frozen cost weight. Gated classical restoration fixed more than it broke on MVTec, but gained 0.008 against the pre-registered 0.015. On MPDD it did not pay. On 3CAD it added nothing once a second look was available. |
+| Restoration is worth its cost | **Passed on 3CAD (g5), for cheap restoration only.** On a sealed hold-out of 1,050 parts, a policy that restores blurred and low-light captures beat a tuned cascade by 0.037 (95% bootstrap 0.026 to 0.049). Its restorations fixed 9.2% of the captures they touched and broke 2.4%. The restorers are unsharp masking and a small task-trained network. Generative restoration cannot pay at the frozen cost weight. Gated classical restoration fixed more than it broke on MVTec, but gained 0.008 against the pre-registered 0.015. On MPDD it did not pay, under m1's gate or under g5's design. On 3CAD it added nothing once a second look was available. |
 | Restoration disagreement flags unreliable answers | **Not shown.** Cheap parameter jitter beat diffusion on every metric, and neither reached the pre-registered recall. |
-| Policies transfer to unseen categories | **Passed on 3CAD (g5), for the policy table only.** A table fitted on six categories gained at least 0.014 over STOP on the seventh, in all seven folds. Each category still has its own classifiers. Category-held-out gain failed on MVTec, MPDD and 3CAD g1 and g2, and trailed the cascade in an exploratory VisA check. |
+| Policies transfer to unseen categories | **Passed on 3CAD (g5), for the policy table only.** A table fitted on six categories gained at least 0.014 over STOP on the seventh, in all seven folds. Each category still has its own classifiers. Category-held-out gain failed on MVTec, on MPDD (m1, and g5's design) and on 3CAD g1 and g2, and trailed the cascade in an exploratory VisA check. |
 | Autonomous decisions meet a 10% selective-risk target | **Passed on 3CAD (g5).** 73.5% of hold-out captures were decided automatically, and 8.5% of those were wrong. The margin under the 10% ceiling is 0.015. |
 
 One design has passed all eleven checks of the gate on sealed data: 3CAD g5, on
 2026-11-09 (section 3.9). That authorizes the research claim and deployment within
 g5's scope: seven 3CAD categories under clean, low-light and blurred captures, with
-synthetic degradation. It does not carry to other datasets. Before g5, four of the
+synthetic degradation. It does not carry to other datasets: refitted on MPDD, g5's
+design stopped in development (section 3.10). Before g5, four of the
 eleven checks had passed on sealed data, all in the inspection group, on VisA. The RL
 controller has still not been trained.
 
@@ -63,7 +64,7 @@ needs the two deployment checks.
 |---|---|---|
 | MVTec AD | Phase 3 headroom and baselines (5 categories); restoration r1 (the 10 others) | 15 categories |
 | VisA | VOI policies v1 to v5 | 12 categories, 10,821 images |
-| MPDD | m1, every check on one population | 6 categories, 1,346 images |
+| MPDD | m1, then g5's design; every check on one population | 6 categories, 1,346 images |
 | 3CAD | g1 and g2, every check on one population | 7 of 8 categories; 16,121 of 27,039 images after exclusions |
 
 Images are degraded synthetically on five axes: blur, downsampling, noise, JPEG and
@@ -216,6 +217,7 @@ That makes it a way to prioritise review, not an error detector.
 | MVTec, corrected estimator | 2 of 5 folds ≥ 0.01 |
 | VisA, category-free gate (exploratory) | trailed the global cascade by 1.1 to 4 points |
 | MPDD m1 | 0 of 6 folds ≥ 0.01 at every λ; negative in 4 or 5 |
+| MPDD g5 | all 6 folds negative; every 95% upper bound below 0.015 |
 | 3CAD g1 | negative in 5 of 7 folds at every λ |
 | 3CAD g2 | 4 of 7 folds ≥ 0.01 at every λ; Aluminum_Ipad and Aluminum_Pc negative throughout |
 
@@ -331,6 +333,34 @@ it one capture at a time. On all 3,150 hold-out states its decisions matched the
 recorded outcomes, and 3,149 states matched in every respect
 (`artifacts/deploy_parity_cad3_g5.json`).
 
+### 3.10 MPDD g5: g5's design does not carry to MPDD
+
+On 2026-11-18 g5's design was applied to MPDD, which no design had read past
+development. Its looks, recogniser, gate price, shifts and policy were refitted on m1's
+frozen pools, and its menu, fusion, prices and table rule were carried over unchanged
+(`docs/superpowers/specs/2026-11-18-mpdd-g5-design.md`, pre-registered before any
+runner existed). It stopped at its development rules.
+
+The new looks are much stronger than m1's: STOP's 128 px look was right on 83.5% of
+development states, against 71.8%. But nothing on the menu improved on it at the
+frozen prices:
+
+| axis | STOP, 128 px | best restored first look | 512 px second look |
+|---|---|---|---|
+| clean | 0.902 | none | 0.909 |
+| blur | 0.870 | unsharp 0.874 | 0.811 |
+| low light | 0.786 | CLAHE and default 0.779, `task2_fused` 0.775 | 0.621 |
+
+Out of fold, the policy gained −0.006 over STOP. The cascade never took a second look.
+All six category folds were negative, and each one's 95% bootstrap upper bound was
+below 0.015. Five of the nine development rules failed. Fitting the table on the same
+states it is scored on still left it 0.0009 below STOP after the gate (report-only).
+
+On MPDD no restoration helps the 128 px look under low light, and 3CAD's learned
+restorer did not transfer. The clean-trained 512 px looks degrade faster than the
+128 px view. Nothing was sealed. MPDD's calibration and hold-out pools are still
+unscored.
+
 ## 4. Scorecard
 
 | check | sealed evidence | best development evidence |
@@ -380,7 +410,8 @@ Not supported:
 - a trained RL controller;
 - generative restoration paying for itself;
 - g5's result on other datasets, on other degradations, or on real rather than
-  synthetic low light and blur;
+  synthetic low light and blur. Refitted on MPDD, its design stopped in development
+  (section 3.10);
 - transfer of the classifiers themselves to unseen categories: each 3CAD category has
   its own looks;
 - a policy beating a confidence cascade with degradation-trained looks: in-sample
@@ -403,7 +434,12 @@ Not supported:
 
 ## 7. Evidence still unread
 
-- 297 hold-out and 149 calibration sources on MPDD;
+- 297 hold-out and 149 calibration sources on MPDD. Two designs, m1 and g5's, stopped
+  on its development pool. On 2026-11-25 their records were checked for a third. In
+  `bracket_black`, STOP's look calls no development capture anomalous under any
+  condition, so no restoration can gain there, and every category fold must. The
+  recommendation is to leave both pools unread
+  (`docs/superpowers/specs/2026-11-25-mpdd-third-design-recommendation.md`);
 - 300 hold-out sources on MVTec r1.
 
 3CAD's 1,050 hold-out sources were read on 2026-11-09 by g5's confirmation, and its
@@ -421,7 +457,6 @@ The candidates left:
   `t_N` = 0.09 and `t_A` = 0.41 on the calibration ledger and sealed them on
   2026-11-18. In sample, the escape rate was 0.075 against g5's 0.126, at 0.677
   coverage. It needs new labelled 3CAD-like data to be tested;
-- g5's design on MPDD, whose hold-out is unread;
 - PPO, which the research gate now authorizes on 3CAD. It has not been started, and it
   would need its own evaluation data.
 
@@ -434,8 +469,8 @@ The candidates left:
   - VisA v5, pass;
   - 3CAD g5, pass on all eleven checks. Its registry records one generation and one
     evaluation reservation, and no earlier 3CAD registry records any.
-- **Development stops.** VisA v1 (at calibration), VisA v2, MVTec r1, MPDD m1, and
-  3CAD g1 and g2.
+- **Development stops.** VisA v1 (at calibration), VisA v2, MVTec r1, MPDD m1 and g5,
+  and 3CAD g1 and g2.
 - **Sealed and never confirmed.** 3CAD g3 (the owner kept the hold-out unread) and
   3CAD g4 (retired when g5 was sealed, by a rule fixed before any g5 calibration
   outcome existed). Only one design could read the hold-out, and only g5 did.
@@ -444,7 +479,9 @@ The candidates left:
   existed, and the change is recorded in its design.
 - **History rewrite.** Commit hashes changed on 2026-11-07, when co-author trailers
   were removed from history. `artifacts/commit_hash_map_2026-11-07.json` maps old
-  hashes to new.
+  hashes to new. On 2026-11-25, before they were pushed, MPDD g5's three commits were rebased
+  onto master. `artifacts/commit_hash_map_2026-11-25.json` maps the hashes its records
+  name to the new ones.
 - **Line endings.** On 2026-11-07 a checkout rewrote 125 files' line endings. Every
   file was restored to the bytes its records bind, and `.gitattributes` now pins them.
   One m1 contract hash was amended before any outcome was read
@@ -460,6 +497,8 @@ The candidates left:
 | Confirmation attempts | `artifacts/voi_confirmation_attempts_v5/` |
 | Restoration r1 | `artifacts/restoration_r1_development_result.json` |
 | MPDD m1 | `artifacts/mpdd_m1_development_result.json`, `artifacts/mpdd_m1_contract_amendment.json` |
+| MPDD g5 | `artifacts/mpdd_g5_development_result.json`; its design, with the dated result |
+| MPDD, a third design (not pursued) | `docs/superpowers/specs/2026-11-25-mpdd-third-design-recommendation.md`, `artifacts/exploration/mpdd_third_design_bounds.json` |
 | 3CAD g1 | `artifacts/cad3_g1_development_result.json`, `artifacts/exploration/3cad_data_audit.json` |
 | 3CAD g2 | `artifacts/cad3_g2_development_result.json`, `artifacts/exploration/g2_development_bounds.json` |
 | 3CAD g3, g4 and g5 | their designs in `docs/superpowers/specs/`, each with dated results; `artifacts/exploration/g3_calibration_forecast.json`, `g4_holdout_forecast.json`, `g5_holdout_forecast.json` |
