@@ -113,14 +113,24 @@ def test_vram_returns_to_baseline_after_the_model_is_released(
     """Spec section 11.2: silent VRAM leaks are the usual cause of a 3-hour OOM."""
     from activevision.vram import empty_cache
 
+    def load_and_predict() -> ClassifierRunner:
+        runner = ClassifierRunner(
+            BinaryClassifier("mobilenetv3_small", pretrained=False), device="cuda"
+        )
+        runner.predict(torch.randn(4, 3, 64, 64))
+        return runner
+
+    # The first matrix multiply makes PyTorch allocate a cuBLAS workspace that
+    # it keeps for the life of the process (about 9 MiB on PyTorch 2.10). That
+    # is not a leak, so a warm-up model claims it before the baseline is read.
+    runner = load_and_predict()
+    del runner
     empty_cache()
     baseline = snapshot().allocated_mb
 
-    model = BinaryClassifier("mobilenetv3_small", pretrained=False)
-    runner = ClassifierRunner(model, device="cuda")
-    runner.predict(torch.randn(4, 3, 64, 64))
+    runner = load_and_predict()
     assert snapshot().allocated_mb > baseline
 
-    del runner, model
+    del runner
     empty_cache()
     assert snapshot().allocated_mb <= baseline + 1.0
